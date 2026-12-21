@@ -1311,5 +1311,8 @@
   "phone.cap.ai.needs_transcript": "Nécessite une transcription, que cet appel n’a pas.",
   "phone.cap.ai.no_transcript": "Aucune transcription à analyser.",
   "phone.cap.ai.insufficient_credits": "Crédits insuffisants au moment de l’analyse.",
-  "phone.cap.ai.failed": "L’analyse a échoué après plusieurs tentatives."
+  "phone.cap.ai.failed": "L’analyse a échoué après plusieurs tentatives.",
+  "phone.analytics.byOutcome": "Comment les appels se sont terminés",
+  "phone.analytics.byConsent": "Consentement à l’avis d’enregistrement",
+  "phone.analytics.awaitingMatch": "{n} appels terminés attendent encore le rapprochement avec la facture de l’opérateur."
 }

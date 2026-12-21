@@ -1311,5 +1311,8 @@
   "phone.cap.ai.needs_transcript": "Needs a transcript, which this call does not have.",
   "phone.cap.ai.no_transcript": "There was no transcript to analyse.",
   "phone.cap.ai.insufficient_credits": "Not enough credits when the analysis ran.",
-  "phone.cap.ai.failed": "The analysis failed after several attempts."
+  "phone.cap.ai.failed": "The analysis failed after several attempts.",
+  "phone.analytics.byOutcome": "How calls ended",
+  "phone.analytics.byConsent": "Recording-notice consent",
+  "phone.analytics.awaitingMatch": "{n} completed calls are still waiting to be matched with the carrier invoice."
 }

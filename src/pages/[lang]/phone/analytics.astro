@@ -111,6 +111,15 @@ const t = useTranslations(lang);
         <h2 class="text-sm font-semibold">{t('phone.analytics.byProject')}</h2>
         <div id="by-project" class="mt-3"></div>
       </section>
+      <section class="card">
+        <h2 class="text-sm font-semibold">{t('phone.analytics.byOutcome')}</h2>
+        <div id="by-outcome" class="mt-3"></div>
+      </section>
+      <section class="card">
+        <h2 class="text-sm font-semibold">{t('phone.analytics.byConsent')}</h2>
+        <div id="by-consent" class="mt-3"></div>
+        <p id="awaiting-match" class="mt-3 hidden text-xs text-muted"></p>
+      </section>
     </div>
   </div>
 </BaseLayout>
@@ -200,6 +209,15 @@ const t = useTranslations(lang);
       fill('by-language', data.by_language);
       fill('by-tier', data.by_tier);
       fill('by-project', data.by_project);
+      fill('by-outcome', data.by_outcome ?? []);
+      fill('by-consent', data.by_consent ?? []);
+      const awaiting = $('awaiting-match');
+      const open = data.calls_awaiting_carrier_match ?? 0;
+      if (awaiting) {
+        awaiting.textContent =
+          open > 0 ? t('phone.analytics.awaitingMatch').replace('{n}', String(open)) : '';
+        awaiting.classList.toggle('hidden', open === 0);
+      }
     };
     windowSel?.addEventListener('change', () => void render(Number(windowSel.value)));
     await render(30);

@@ -1763,6 +1763,11 @@ export interface VoipAnalytics {
   by_language: VoipBucket[];
   by_tier: VoipBucket[];
   by_project: VoipBucket[];
+  /** How calls ended (hangup cause, failure reason or status) and how consent went. */
+  by_outcome?: VoipBucket[];
+  by_consent?: VoipBucket[];
+  /** Completed calls whose carrier cost has not been matched yet. */
+  calls_awaiting_carrier_match?: number;
   calls_by_day: { day: string; calls: number }[];
   /** From the ledger: what was actually PAID, including numbers bought and renewed. */
   telephony_credits_spent: number;
