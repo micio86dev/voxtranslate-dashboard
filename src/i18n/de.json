@@ -1091,7 +1091,15 @@
         "Stale": "Tarif älter als üblich (Sicherheitsaufschlag angewendet)",
         "NoRow": "Kein Tarif für dieses Ziel",
         "Expired": "Tarif zu alt, um verwendet zu werden"
-      }
+      },
+      "rateRaw": "Netztarif (roh)",
+      "rateAge": "Alter des Tarifs",
+      "rateRefresh": "Tarif abgerufen → aktuell bis",
+      "stale": "älter als üblich, {p}% Sicherheitsaufschlag angewendet",
+      "markup": "Unser Aufschlag",
+      "hold": "Guthabenreservierung",
+      "holdValue": "{n} Guthaben für {m} Min.",
+      "build": "Dashboard {dash} · Server {srv} · Angemeldet als {who}"
     },
     "cap": {
       "title": "Status der Aufzeichnungen",
@@ -1123,7 +1131,15 @@
       }
     },
     "keypadFailed": "Die Taste konnte nicht gesendet werden. Der Anruf ist möglicherweise beendet.",
-    "callerShown": "Der Empfänger sieht {n}"
+    "callerShown": "Der Empfänger sieht {n}",
+    "breakdown": {
+      "title": "So setzt sich dieser Preis zusammen",
+      "translation": "Übersetzung (beide Richtungen)",
+      "destination": "Ziel (Tarif des Netzbetreibers)",
+      "staleMargin": "Sicherheitsaufschlag (Tarif nicht aktuell)",
+      "other": "Plattform & Medien",
+      "total": "Gesamt pro Minute"
+    }
   },
   "live": {
     "nav": "Live Connect",

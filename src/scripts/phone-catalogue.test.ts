@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  formatAge,
   engineById,
   groupedLanguageOptions,
   keepLanguage,
@@ -377,5 +378,18 @@ describe('tiers on a phone call', () => {
     expect(tierLabel(all, 'gemini_live_translate')).toBe('Premium');
     expect(tierLabel(all, 'retired-tier')).toBe('retired-tier');
     expect(tierLabel(all, null)).toBe('');
+  });
+});
+
+describe('formatAge', () => {
+  it('reads as days+hours, hours+minutes or minutes', () => {
+    expect(formatAge(3 * 86400 + 4 * 3600)).toBe('3 d 4 h');
+    expect(formatAge(5 * 3600 + 12 * 60)).toBe('5 h 12 min');
+    expect(formatAge(42 * 60)).toBe('42 min');
+  });
+  it('is a dash when the age is unknown or nonsensical', () => {
+    expect(formatAge(null)).toBe('—');
+    expect(formatAge(undefined)).toBe('—');
+    expect(formatAge(-5)).toBe('—');
   });
 });

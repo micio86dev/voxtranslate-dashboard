@@ -303,3 +303,14 @@ export function shouldOfferSave(call: { status: string; contact_id: string | nul
   if (call.contact_id) return false;
   return call.status === 'completed' || call.status === 'failed';
 }
+
+/** "3 d 4 h", "5 h 12 min", "42 min" — an age in seconds, for diagnostics. */
+export function formatAge(secs: number | null | undefined): string {
+  if (secs === null || secs === undefined || !Number.isFinite(secs) || secs < 0) return '—';
+  const m = Math.floor(secs / 60);
+  const d = Math.floor(m / 1440);
+  const h = Math.floor((m % 1440) / 60);
+  if (d > 0) return `${d} d ${h} h`;
+  if (h > 0) return `${h} h ${m % 60} min`;
+  return `${m} min`;
+}

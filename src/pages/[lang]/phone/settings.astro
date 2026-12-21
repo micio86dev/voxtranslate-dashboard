@@ -166,6 +166,7 @@ const t = useTranslations(lang);
       </div>
       <p id="diag-error" class="hidden text-sm text-danger" role="alert"></p>
       <dl id="diag-out" class="hidden grid gap-1 text-sm"></dl>
+      <p id="build-info" class="border-t border-border pt-2 text-xs text-muted"></p>
     </section>
 
     <div class="flex flex-wrap items-center gap-3">
@@ -182,6 +183,8 @@ const t = useTranslations(lang);
   import {
     currentOrgId,
     getEngines,
+    getMe,
+    getServerVersion,
     getVoipDiagnostics,
     getVoipSettings,
     saveVoipSettings,
@@ -189,7 +192,7 @@ const t = useTranslations(lang);
   } from '../../../lib/api';
   import { useTranslations, type Locale } from '../../../lib/i18n';
   import { refusalKey } from '../../../scripts/phone-dialer';
-  import { tierLabel } from '../../../scripts/phone-catalogue';
+  import { formatAge, tierLabel } from '../../../scripts/phone-catalogue';
 
   onPage('settings-form', async () => {
     const ctx = await boot();
@@ -342,6 +345,22 @@ const t = useTranslations(lang);
       saved?.classList.remove('hidden');
     });
 
+    // ---- build info: which dashboard and server answered, and whose account this is ----
+    const buildInfo = $('build-info');
+    if (buildInfo) {
+      const [me, server] = await Promise.all([getMe(), getServerVersion()]);
+      const dash = `${__APP_VERSION__}${__APP_COMMIT__ ? ` · ${__APP_COMMIT__}` : ''}`;
+      const srv = server
+        ? `${server.version} · ${server.commit.slice(0, 7)}${
+            server.started_at ? ` · ${new Date(server.started_at).toLocaleString(ctx.lang)}` : ''
+          }`
+        : '—';
+      buildInfo.textContent = t('phone.diag.build')
+        .replace('{dash}', dash)
+        .replace('{srv}', srv)
+        .replace('{who}', me.data?.email ?? '—');
+    }
+
     // ---- diagnostics (admin): why would a call to this number be priced or refused? ----
     const diagTier = sel('diag-tier');
     const engineList = (await getEngines()).data?.engines ?? [];
@@ -373,7 +392,10 @@ const t = useTranslations(lang);
       }
       const d = r.data;
       const rows: [string, string][] = [
-        [t('phone.diag.destination'), `${d.destination} · ${d.country}`],
+        [
+          t('phone.diag.destination'),
+          `${d.normalized_destination ?? d.destination} · ${d.country}`,
+        ],
         [
           t('phone.diag.allowed'),
           d.permission.allowed
@@ -389,13 +411,53 @@ const t = useTranslations(lang);
           ].join(' · '),
         ],
         [
+          t('phone.diag.rateRaw'),
+          d.rate.raw_cost_per_minute != null
+            ? `$${Number(d.rate.raw_cost_per_minute).toFixed(4)} ${t('phone.perMinute')}`
+            : '—',
+        ],
+        [
+          t('phone.diag.rateAge'),
+          d.rate.age_secs != null
+            ? `${formatAge(d.rate.age_secs)}${
+                d.rate.stale
+                  ? ` · ${t('phone.diag.stale').replace('{p}', String(d.rate.stale_margin_percent ?? ''))}`
+                  : ''
+              }`
+            : '—',
+        ],
+        [
+          t('phone.diag.rateRefresh'),
+          d.rate.fetched_at
+            ? `${new Date(d.rate.fetched_at).toLocaleString(ctx.lang)} → ${
+                d.rate.fresh_until ? new Date(d.rate.fresh_until).toLocaleDateString(ctx.lang) : '—'
+              }`
+            : '—',
+        ],
+        [
           t('phone.diag.tier'),
-          d.engine.id ? tierLabel(engineList, d.engine.id) : (d.engine.error ?? '—'),
+          d.engine.id
+            ? (d.engine.display_name ?? tierLabel(engineList, d.engine.id))
+            : (d.engine.error ?? '—'),
         ],
         [
           t('phone.diag.price'),
           d.quote && d.quote.ok
             ? `$${Number(d.quote.price_per_minute).toFixed(4)} ${t('phone.perMinute')}`
+            : '—',
+        ],
+        [
+          t('phone.diag.markup'),
+          d.quote && d.quote.ok && d.quote.markup_amount != null
+            ? `$${Number(d.quote.markup_amount).toFixed(4)} ${t('phone.perMinute')} (${Number(d.quote.markup_percent ?? 0).toFixed(1)}%)`
+            : '—',
+        ],
+        [
+          t('phone.diag.hold'),
+          d.quote && d.quote.ok
+            ? t('phone.diag.holdValue')
+                .replace('{n}', String(d.quote.reserve_credits))
+                .replace('{m}', String(d.quote.estimated_minutes))
             : '—',
         ],
         [
