@@ -1311,5 +1311,8 @@
   "phone.cap.ai.needs_transcript": "Benötigt ein Transkript, das dieser Anruf nicht hat.",
   "phone.cap.ai.no_transcript": "Es gab kein Transkript zum Analysieren.",
   "phone.cap.ai.insufficient_credits": "Nicht genug Guthaben bei der Analyse.",
-  "phone.cap.ai.failed": "Die Analyse ist nach mehreren Versuchen fehlgeschlagen."
+  "phone.cap.ai.failed": "Die Analyse ist nach mehreren Versuchen fehlgeschlagen.",
+  "phone.analytics.byOutcome": "Wie die Anrufe endeten",
+  "phone.analytics.byConsent": "Einwilligung zum Aufzeichnungshinweis",
+  "phone.analytics.awaitingMatch": "{n} abgeschlossene Anrufe warten noch auf den Abgleich mit der Anbieterrechnung."
 }
