@@ -100,6 +100,14 @@ async function stubApi(page: Page, opts: StubOptions = {}) {
       destination: '+39••••4567',
       country: 'IT',
       price_per_minute: '0.0468',
+      breakdown: {
+        translation: '0.0200',
+        destination: '0.0150',
+        stale_margin: '0.0040',
+        other: '0.0078',
+        total: '0.0468',
+        markup_percent: '42.00',
+      },
       currency: 'USD',
       reserve_credits: 47,
       estimated_minutes: 10,
@@ -1783,4 +1791,24 @@ test('a live number does not keep warning about paperwork it already cleared', a
   // And the state words are copy, not enum values.
   await expect(row).toContainText('Active');
   await expect(row).not.toContainText('verified');
+});
+
+test('the estimate explains itself: its lines add up to the per-minute price', async ({ page }) => {
+  await openDialer(page);
+  await page.fill('#number', '+393201234567');
+  await expect(page.locator('#rate')).toHaveText('$0.0468', { timeout: 10_000 });
+  await expect(page.locator('#quote-breakdown')).toBeVisible();
+  const n = async (id: string) => Number((await page.locator(id).textContent())!.replace('$', ''));
+  const parts =
+    (await n('#bd-translation')) +
+    (await n('#bd-destination')) +
+    (await n('#bd-stale')) +
+    (await n('#bd-other'));
+  expect(Math.round(parts * 1e4)).toBe(Math.round((await n('#bd-total')) * 1e4));
+  expect(await n('#bd-total')).toBe(await n('#rate'));
+  // The stale line shows only when there is a stale margin to show.
+  await expect(page.locator('#bd-stale-row')).toBeVisible();
+  // The tier picker no longer prints a second, different per-minute figure.
+  const tierText = await page.locator('#tier option').first().textContent();
+  expect(tierText).not.toMatch(/\$/);
 });

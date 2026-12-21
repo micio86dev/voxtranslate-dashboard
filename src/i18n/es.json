@@ -1091,7 +1091,15 @@
         "Stale": "Tarifa más antigua de lo normal (margen de seguridad aplicado)",
         "NoRow": "Sin tarifa para este destino",
         "Expired": "Tarifa demasiado antigua para usarla"
-      }
+      },
+      "rateRaw": "Tarifa del operador (bruta)",
+      "rateAge": "Antigüedad de la tarifa",
+      "rateRefresh": "Tarifa obtenida → vigente hasta",
+      "stale": "más antigua de lo normal, margen de seguridad del {p}% aplicado",
+      "markup": "Nuestro margen",
+      "hold": "Retención de créditos",
+      "holdValue": "{n} créditos por {m} min",
+      "build": "Panel {dash} · Servidor {srv} · Sesión de {who}"
     },
     "cap": {
       "title": "Estado de las capturas",
@@ -1123,7 +1131,15 @@
       }
     },
     "keypadFailed": "No se pudo enviar la tecla. Es posible que la llamada haya terminado.",
-    "callerShown": "El destinatario verá {n}"
+    "callerShown": "El destinatario verá {n}",
+    "breakdown": {
+      "title": "Cómo se compone este precio",
+      "translation": "Traducción (en ambos sentidos)",
+      "destination": "Destino (tarifa del operador)",
+      "staleMargin": "Margen de seguridad (tarifa no reciente)",
+      "other": "Plataforma y medios",
+      "total": "Total por minuto"
+    }
   },
   "live": {
     "nav": "Live Connect",

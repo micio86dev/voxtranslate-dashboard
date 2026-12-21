@@ -1162,6 +1162,17 @@ export interface VoipQuote {
   /** Priced from a rate older than the fresh window, with a safety margin added. */
   rate_stale?: boolean;
   rate_age_days?: number | null;
+  /** Per-minute price split into lines that sum to `price_per_minute`. */
+  breakdown?: {
+    translation: string;
+    destination: string;
+    stale_margin: string;
+    other: string;
+    total: string;
+    markup_percent: string;
+  } | null;
+  /** Numbers that may be presented, the org's default first. */
+  caller_id_options?: { e164: string; default: boolean; source: 'organization' | 'deployment' }[];
   /** The number the recipient's phone will show; null while no caller id resolves. */
   caller_id_presented?: string | null;
   /** Per capture, why it is NOT on for this quote (null = it is). */
@@ -1518,11 +1529,14 @@ export async function uploadRequirementDocument(
 /** `GET …/voip/diagnostics` (admin) — why a destination would or would not be dialled. */
 export interface VoipDiagnostics {
   destination: string;
+  /** The number as the carrier would be asked to dial it (admin-only route). */
+  normalized_destination?: string;
   country: string;
   number_type: string | null;
   provider: { id: string; region: string; eu_telephony: boolean };
   engine: {
     id?: string;
+    display_name?: string;
     ignored_default?: string | null;
     requested?: string | null;
     error?: string;
@@ -1533,6 +1547,9 @@ export interface VoipDiagnostics {
         price_per_minute: string | number;
         reserve_credits: number;
         estimated_minutes: number;
+        provider_cost_per_minute?: string | number;
+        markup_amount?: string | number | null;
+        markup_percent?: string | number | null;
       }
     | { ok: false; refusal: string }
     | null;
@@ -1544,6 +1561,12 @@ export interface VoipDiagnostics {
     age_secs: number | null;
     origination: string | null;
     stale: boolean | null;
+    /** The carrier's deck rate before any stale margin. */
+    raw_cost_per_minute?: string | number | null;
+    stale_margin_percent?: number | null;
+    fetched_at?: string | null;
+    fresh_until?: string | null;
+    expires_at?: string | null;
   };
   balance_credits: number;
 }
@@ -2274,5 +2297,31 @@ export function setCurrentOrgId(id: string): void {
     localStorage.setItem(ORG_KEY, id);
   } catch {
     /* ignore */
+  }
+}
+
+/** The signed-in user's own profile. Only the fields the dashboard shows. */
+export interface MeProfile {
+  email: string;
+  name: string;
+}
+
+export function getMe(): Promise<ApiResult<MeProfile>> {
+  return request('GET', '/api/user/me');
+}
+
+export interface ServerVersion {
+  version: string;
+  commit: string;
+  started_at?: string;
+}
+
+/** Public, unauthenticated: which server build is answering. */
+export async function getServerVersion(): Promise<ServerVersion | null> {
+  try {
+    const res = await fetch(`${API_BASE}/version`);
+    return res.ok ? ((await res.json()) as ServerVersion) : null;
+  } catch {
+    return null;
   }
 }

@@ -1091,7 +1091,15 @@
         "Stale": "Tariffa meno recente del solito (margine di sicurezza applicato)",
         "NoRow": "Nessuna tariffa per questa destinazione",
         "Expired": "Tariffa troppo vecchia per essere usata"
-      }
+      },
+      "rateRaw": "Tariffa operatore (grezza)",
+      "rateAge": "Età della tariffa",
+      "rateRefresh": "Tariffa acquisita → valida fino al",
+      "stale": "più vecchia del solito, applicato un margine di sicurezza del {p}%",
+      "markup": "Il nostro ricarico",
+      "hold": "Blocco crediti",
+      "holdValue": "{n} crediti per {m} min",
+      "build": "Dashboard {dash} · Server {srv} · Accesso come {who}"
     },
     "cap": {
       "title": "Stato delle acquisizioni",
@@ -1123,7 +1131,15 @@
       }
     },
     "keypadFailed": "Impossibile inviare il tasto. La chiamata potrebbe essere terminata.",
-    "callerShown": "Il destinatario vedrà {n}"
+    "callerShown": "Il destinatario vedrà {n}",
+    "breakdown": {
+      "title": "Come si compone questo prezzo",
+      "translation": "Traduzione (in entrambe le direzioni)",
+      "destination": "Destinazione (tariffa dell’operatore)",
+      "staleMargin": "Margine di sicurezza (tariffa non recente)",
+      "other": "Piattaforma e media",
+      "total": "Totale al minuto"
+    }
   },
   "live": {
     "nav": "Live Connect",

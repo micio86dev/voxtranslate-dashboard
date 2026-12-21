@@ -1091,7 +1091,15 @@
         "Stale": "Rate older than usual (safety margin applied)",
         "NoRow": "No rate for this destination",
         "Expired": "Rate too old to use"
-      }
+      },
+      "rateRaw": "Carrier rate (raw)",
+      "rateAge": "Rate age",
+      "rateRefresh": "Rate fetched → fresh until",
+      "stale": "older than usual, +{p}% safety margin applied",
+      "markup": "Our markup",
+      "hold": "Credit hold",
+      "holdValue": "{n} credits for {m} min",
+      "build": "Dashboard {dash} · Server {srv} · Signed in as {who}"
     },
     "cap": {
       "title": "Capture status",
@@ -1123,7 +1131,15 @@
       }
     },
     "keypadFailed": "The key could not be sent. The call may have ended.",
-    "callerShown": "Shown to the recipient as {n}"
+    "callerShown": "Shown to the recipient as {n}",
+    "breakdown": {
+      "title": "How this price is made up",
+      "translation": "Translation (both directions)",
+      "destination": "Destination (carrier rate)",
+      "staleMargin": "Safety margin (carrier rate is not recent)",
+      "other": "Platform & media",
+      "total": "Total per minute"
+    }
   },
   "live": {
     "nav": "Live Connect",
