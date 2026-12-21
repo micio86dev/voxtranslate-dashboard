@@ -744,6 +744,21 @@
       "targetLanguageRequired": "Elige el idioma que habla el destinatario.",
       "tierRequired": "Elige un nivel de traducción."
     },
+    "refusalDetail": {
+      "subscription_inactive": "Tu organización no tiene una suscripción Business o Enterprise activa.",
+      "org_disabled": "Las llamadas telefónicas están desactivadas en los ajustes de tu organización.",
+      "rollout_disabled": "Las llamadas telefónicas aún no están disponibles en este entorno.",
+      "not_in_rollout_list": "Tu organización no está en la lista de acceso anticipado a las llamadas telefónicas.",
+      "country_blocked_globally": "Este país está bloqueado en este entorno.",
+      "country_blocked_by_org": "Este país está en la lista de países bloqueados de tu organización.",
+      "country_not_in_global_allowlist": "Este país no está en la lista de países permitidos de este entorno.",
+      "country_not_in_org_allowlist": "Este país no está en la lista de países permitidos de tu organización.",
+      "international_disabled": "Las llamadas internacionales están desactivadas para tu organización.",
+      "china_disabled": "Las llamadas a China no están habilitadas en este entorno.",
+      "china_route_unvalidated": "Las llamadas a China requieren una ruta validada y no hay ninguna registrada.",
+      "rate_missing": "No hay ningún precio guardado para este destino. Un administrador debe actualizar la tarifa.",
+      "rate_expired": "El precio guardado para este destino es demasiado antiguo. Un administrador debe actualizar la tarifa."
+    },
     "reason": {
       "generic": "No se ha podido realizar la llamada. Inténtalo de nuevo.",
       "busy": "La línea estaba ocupada.",

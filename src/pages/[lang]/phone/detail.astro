@@ -58,6 +58,10 @@ const t = useTranslations(lang);
           <dt class="text-muted">{t('phone.contacts.title')}</dt>
           <dd id="contact-name"></dd>
         </div>
+        <div id="project-row" class="hidden flex justify-between gap-2">
+          <dt class="text-muted">{t('phone.project')}</dt>
+          <dd id="project-name"></dd>
+        </div>
         <div class="flex justify-between gap-2">
           <dt class="text-muted">{t('phone.detail.languages')}</dt>
           <dd id="languages"></dd>
@@ -238,6 +242,12 @@ const t = useTranslations(lang);
       pending: 'phone.detail.consentPending',
     };
     set('consent', t(CONSENT_COPY[call.consent_status] ?? 'phone.detail.consentPending'));
+
+    if (call.project_name) {
+      set('project-name', call.project_name);
+      $('project-row')?.classList.remove('hidden');
+      $('project-row')?.classList.add('flex');
+    }
 
     if (call.contact_name) {
       set('contact-name', call.contact_name);

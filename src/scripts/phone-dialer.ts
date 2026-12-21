@@ -187,6 +187,43 @@ export function refusalKey(
   return hasReasonCopy(code) ? `phone.reason.${code}` : fallback;
 }
 
+const KNOWN_REFUSAL_DETAILS = new Set([
+  'subscription_inactive',
+  'org_disabled',
+  'rollout_disabled',
+  'not_in_rollout_list',
+  'country_blocked_globally',
+  'country_blocked_by_org',
+  'country_not_in_global_allowlist',
+  'country_not_in_org_allowlist',
+  'international_disabled',
+  'china_disabled',
+  'china_route_unvalidated',
+  'rate_missing',
+  'rate_expired',
+]);
+
+/**
+ * Translation key for the specific cause behind a refusal (`reason_detail` on the quote and
+ * dial error body), or `null` when the server named none or named one this build has no
+ * copy for. The `error` code stays the headline; this explains it — an expired
+ * subscription used to read as "this destination is not permitted".
+ */
+export function refusalDetailKey(detail: string | null | undefined): string | null {
+  return detail && KNOWN_REFUSAL_DETAILS.has(detail) ? `phone.refusalDetail.${detail}` : null;
+}
+
+/**
+ * The credits to show next to a refused quote. The server sends `balance_credits` on a
+ * refusal too; a dash is only right when it really did not.
+ */
+export function refusedBalance(
+  body: { balance_credits?: unknown } | null | undefined,
+): number | null {
+  const b = body?.balance_credits;
+  return typeof b === 'number' && Number.isFinite(b) ? b : null;
+}
+
 const KNOWN_REASONS = new Set([
   'busy',
   'rejected',

@@ -744,6 +744,21 @@
       "targetLanguageRequired": "Sprache der Gegenstelle wählen.",
       "tierRequired": "Übersetzungsstufe wählen."
     },
+    "refusalDetail": {
+      "subscription_inactive": "Ihre Organisation hat kein aktives Business- oder Enterprise-Abonnement.",
+      "org_disabled": "Telefonanrufe sind in den Einstellungen Ihrer Organisation deaktiviert.",
+      "rollout_disabled": "Telefonanrufe sind in dieser Umgebung noch nicht verfügbar.",
+      "not_in_rollout_list": "Ihre Organisation steht nicht auf der Early-Access-Liste für Telefonanrufe.",
+      "country_blocked_globally": "Dieses Land ist in dieser Umgebung gesperrt.",
+      "country_blocked_by_org": "Dieses Land steht auf der Sperrliste Ihrer Organisation.",
+      "country_not_in_global_allowlist": "Dieses Land steht nicht auf der Liste der erlaubten Länder dieser Umgebung.",
+      "country_not_in_org_allowlist": "Dieses Land steht nicht auf der Liste der erlaubten Länder Ihrer Organisation.",
+      "international_disabled": "Internationale Anrufe sind für Ihre Organisation deaktiviert.",
+      "china_disabled": "Anrufe nach China sind in dieser Umgebung nicht aktiviert.",
+      "china_route_unvalidated": "Anrufe nach China erfordern eine validierte Route, und es ist keine hinterlegt.",
+      "rate_missing": "Für dieses Ziel ist kein Preis gespeichert. Ein Administrator muss die Preisliste aktualisieren.",
+      "rate_expired": "Der gespeicherte Preis für dieses Ziel ist zu alt. Ein Administrator muss die Preisliste aktualisieren."
+    },
     "reason": {
       "generic": "Der Anruf konnte nicht hergestellt werden. Bitte erneut versuchen.",
       "busy": "Die Leitung war besetzt.",
