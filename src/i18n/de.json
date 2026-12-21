@@ -819,7 +819,10 @@
       "requirements_unsupported": "Diese Installation kann Anforderungen nicht über den Anbieter verwalten. Wenden Sie sich an einen Administrator.",
       "provider_rate_limited": "Der Telefonanbieter begrenzt derzeit die Anfragen. Versuchen Sie es in Kürze erneut.",
       "refresh_too_soon": "Warten Sie einen Moment, bevor Sie erneut aktualisieren.",
-      "too_many_requests": "Zu viele Anfragen in kurzer Zeit. Warten Sie eine Minute und versuchen Sie es erneut."
+      "too_many_requests": "Zu viele Anfragen in kurzer Zeit. Warten Sie eine Minute und versuchen Sie es erneut.",
+      "engine_not_available_on_phone": "Diese Stufe kann bei Telefonanrufen nicht verwendet werden. Wählen Sie eine andere.",
+      "engine_not_available": "Diese Stufe ist nicht verfügbar. Wählen Sie eine andere.",
+      "bad_attempt_key": "Beim Senden der Anfrage ist etwas schiefgelaufen. Bitte versuchen Sie es erneut."
     },
     "settings": {
       "title": "Einstellungen für Telefonanrufe",
@@ -1048,6 +1051,23 @@
       "timezone": "Zeitzone",
       "title": "Öffnungszeiten",
       "to": "Bis"
+    },
+    "rateStale": "Dieser Preis beruht auf einem etwas älteren Netztarif und enthält deshalb einen Sicherheitsaufschlag.",
+    "defaultTierIgnored": "Die Standardstufe Ihrer Organisation kann bei Telefonanrufen nicht verwendet werden, daher wird Standard berechnet.",
+    "diag": {
+      "title": "Ziel prüfen",
+      "hint": "Zeigt, wie eine Nummer berechnet würde und ob sie erlaubt wäre. Es wird kein Anruf getätigt und nichts berechnet.",
+      "run": "Prüfen",
+      "destination": "Ziel",
+      "allowed": "Erlaubt",
+      "yes": "Ja",
+      "no": "Nein",
+      "rate": "Netztarif",
+      "tier": "Stufe",
+      "price": "Preis",
+      "callerId": "Anruferkennung",
+      "provider": "Anbieter",
+      "notAllowed": "Nur Administratoren der Organisation können diese Prüfung ausführen."
     }
   },
   "live": {

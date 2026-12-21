@@ -309,6 +309,10 @@ const KNOWN_REASONS = new Set([
   'invalid_timezone',
   // Hotfix 0.16.1: the VoIP-specific call recording, distinct from a room recording.
   'recording_unavailable',
+  // Tier integrity: a phone call runs the tier it names or is refused.
+  'engine_not_available',
+  'engine_not_available_on_phone',
+  'bad_attempt_key',
   // Spec 0119, number-order regulatory requirements (dashboard self-service panel).
   'regulatory_not_required',
   'regulatory_unlinked',

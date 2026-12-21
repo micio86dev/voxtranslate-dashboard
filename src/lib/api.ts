@@ -1157,6 +1157,11 @@ export interface VoipQuote {
   consent_policy: string;
   /** Set when an announcement will be played, and in which language. */
   disclosure_language: string | null;
+  /** The org's stored default tier, set aside because a phone call cannot run it. */
+  ignored_default_engine?: string | null;
+  /** Priced from a rate older than the fresh window, with a safety margin added. */
+  rate_stale?: boolean;
+  rate_age_days?: number | null;
 }
 
 export interface VoipCallSummary {
@@ -1189,6 +1194,30 @@ export interface VoipCallDetail extends Omit<VoipCallSummary, 'recipient_masked'
   /** The full E.164 number. This endpoint is the only place it is returned. */
   recipient_e164: string;
   quoted_price_per_min: string | null;
+  /** When the callee picked up; null if they never did. */
+  answered_at?: string | null;
+  /** The number the call was placed FROM, as the recipient saw it. */
+  caller_e164?: string | null;
+  /** Credits held when the call was placed; null on calls that predate the field. */
+  reserved_credits?: number | null;
+  /** The provider's own reason the call ended, and the SIP code. Null = not reported. */
+  hangup_cause?: string | null;
+  sip_code?: number | null;
+  consent_method?: string | null;
+  /** What the customer was shown when they pressed Call. */
+  quote_snapshot?: {
+    engine_id: string;
+    price_per_minute: string;
+    estimated_minutes: number;
+    reserve_credits: number;
+    rate: {
+      outcome: string;
+      stale: boolean;
+      matched_prefix: string | null;
+      age_secs: number | null;
+    };
+  } | null;
+  provider_leg_ids?: string[];
   /**
    * `'pending'` until the provider rates the leg, then `'final'`.
    *
@@ -1456,6 +1485,50 @@ export async function uploadRequirementDocument(
   } catch {
     return { ok: false, status: 0, data: null };
   }
+}
+
+/** `GET …/voip/diagnostics` (admin) — why a destination would or would not be dialled. */
+export interface VoipDiagnostics {
+  destination: string;
+  country: string;
+  number_type: string | null;
+  provider: { id: string; region: string; eu_telephony: boolean };
+  engine: {
+    id?: string;
+    ignored_default?: string | null;
+    requested?: string | null;
+    error?: string;
+  };
+  quote:
+    | {
+        ok: true;
+        price_per_minute: string | number;
+        reserve_credits: number;
+        estimated_minutes: number;
+      }
+    | { ok: false; refusal: string }
+    | null;
+  caller_id: { ok: boolean; resolved: string | null };
+  permission: { allowed: boolean; reason: string | null; detail: string | null };
+  rate: {
+    outcome: string;
+    matched_prefix: string | null;
+    age_secs: number | null;
+    origination: string | null;
+    stale: boolean | null;
+  };
+  balance_credits: number;
+}
+
+export function getVoipDiagnostics(
+  orgId: string,
+  to: string,
+  engineId?: string,
+): Promise<ApiResult<VoipDiagnostics>> {
+  // `+` MUST be percent-encoded: a bare one reaches the server as a space.
+  const q = new URLSearchParams({ to });
+  if (engineId) q.set('engine_id', engineId);
+  return request('GET', `/api/business/organizations/${orgId}/voip/diagnostics?${q.toString()}`);
 }
 
 export function getVoipSettings(orgId: string): Promise<ApiResult<VoipSettings>> {
@@ -2103,6 +2176,8 @@ export interface EngineInfo {
   rate_per_minute: number;
   input_languages: string[];
   output_languages: string[];
+  /** Absent on an older server, which is read as "can serve a phone call". */
+  capabilities?: { client_direct?: boolean };
 }
 
 export interface LanguageMetaDto {

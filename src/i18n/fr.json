@@ -819,7 +819,10 @@
       "requirements_unsupported": "Cette installation ne peut pas gérer les exigences via l'opérateur. Contactez un administrateur.",
       "provider_rate_limited": "L'opérateur téléphonique limite actuellement les requêtes. Réessayez sous peu.",
       "refresh_too_soon": "Attendez un instant avant d'actualiser à nouveau.",
-      "too_many_requests": "Trop de requêtes en peu de temps. Patientez une minute puis réessayez."
+      "too_many_requests": "Trop de requêtes en peu de temps. Patientez une minute puis réessayez.",
+      "engine_not_available_on_phone": "Ce niveau ne peut pas être utilisé pour les appels téléphoniques. Choisissez-en un autre.",
+      "engine_not_available": "Ce niveau n'est pas disponible. Choisissez-en un autre.",
+      "bad_attempt_key": "Un problème est survenu lors de l'envoi de la demande. Réessayez."
     },
     "settings": {
       "title": "Paramètres des appels téléphoniques",
@@ -1048,6 +1051,23 @@
       "timezone": "Fuseau horaire",
       "title": "Horaires",
       "to": "À"
+    },
+    "rateStale": "Ce prix repose sur un tarif d'opérateur un peu ancien ; une marge de sécurité est donc incluse.",
+    "defaultTierIgnored": "Le niveau par défaut de votre organisation ne peut pas être utilisé pour les appels téléphoniques ; Standard est donc proposé.",
+    "diag": {
+      "title": "Vérifier une destination",
+      "hint": "Indique comment un numéro serait facturé et s'il serait autorisé. N'émet aucun appel et ne coûte rien.",
+      "run": "Vérifier",
+      "destination": "Destination",
+      "allowed": "Autorisée",
+      "yes": "Oui",
+      "no": "Non",
+      "rate": "Tarif opérateur",
+      "tier": "Niveau",
+      "price": "Prix",
+      "callerId": "Numéro affiché",
+      "provider": "Fournisseur",
+      "notAllowed": "Seuls les administrateurs de l'organisation peuvent lancer cette vérification."
     }
   },
   "live": {

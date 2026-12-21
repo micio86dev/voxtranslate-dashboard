@@ -819,7 +819,10 @@
       "requirements_unsupported": "This deployment cannot manage requirements through the provider. Ask an administrator.",
       "provider_rate_limited": "The phone provider is rate-limiting requests. Try again shortly.",
       "refresh_too_soon": "Wait a moment before refreshing again.",
-      "too_many_requests": "Too many requests in a short time. Wait a minute and try again."
+      "too_many_requests": "Too many requests in a short time. Wait a minute and try again.",
+      "engine_not_available_on_phone": "This tier can't be used on phone calls. Choose another one.",
+      "engine_not_available": "That tier isn't available. Choose another one.",
+      "bad_attempt_key": "Something went wrong sending the request. Please try again."
     },
     "settings": {
       "title": "Phone call settings",
@@ -1048,6 +1051,23 @@
       "timezone": "Timezone",
       "title": "Office hours",
       "to": "To"
+    },
+    "rateStale": "This price rests on a carrier rate that is a little old, so a safety margin is included.",
+    "defaultTierIgnored": "Your organization's default tier can't be used on phone calls, so Standard is quoted.",
+    "diag": {
+      "title": "Check a destination",
+      "hint": "See how a number would be priced and whether it would be allowed. Places no call and costs nothing.",
+      "run": "Check",
+      "destination": "Destination",
+      "allowed": "Allowed",
+      "yes": "Yes",
+      "no": "No",
+      "rate": "Carrier rate",
+      "tier": "Tier",
+      "price": "Price",
+      "callerId": "Caller ID",
+      "provider": "Provider",
+      "notAllowed": "Only organization admins can run this check."
     }
   },
   "live": {
