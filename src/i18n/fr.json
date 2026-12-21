@@ -1316,5 +1316,6 @@
   "phone.analytics.byConsent": "Consentement à l’avis d’enregistrement",
   "phone.analytics.awaitingMatch": "{n} appels terminés attendent encore le rapprochement avec la facture de l’opérateur.",
   "phone.keypad": "Clavier",
-  "phone.keypadFailed": "La touche n’a pas pu être envoyée. L’appel est peut-être terminé."
+  "phone.keypadFailed": "La touche n’a pas pu être envoyée. L’appel est peut-être terminé.",
+  "phone.callerShown": "Le destinataire verra {n}"
 }

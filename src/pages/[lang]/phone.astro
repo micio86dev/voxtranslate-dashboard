@@ -214,6 +214,7 @@ const t = useTranslations(lang);
         </dl>
         <p class="mt-2 text-xs text-muted">{t('phone.reserveHint')}</p>
         <p id="quote-notes" class="mt-2 hidden text-xs text-warn" role="status"></p>
+        <p id="quote-caller" class="hidden text-xs text-muted"></p>
       </section>
 
       <section class="card" aria-labelledby="recent-h">
@@ -529,6 +530,13 @@ const t = useTranslations(lang);
             notes.push(t(`phone.cap.reason.${why}`));
           }
         }
+      }
+      const shown = $('quote-caller');
+      if (shown) {
+        shown.textContent = q.caller_id_presented
+          ? t('phone.callerShown').replace('{n}', q.caller_id_presented)
+          : '';
+        shown.classList.toggle('hidden', !q.caller_id_presented);
       }
       el.textContent = [...new Set(notes)].join(' ');
       el.classList.toggle('hidden', notes.length === 0);

@@ -1162,6 +1162,8 @@ export interface VoipQuote {
   /** Priced from a rate older than the fresh window, with a safety margin added. */
   rate_stale?: boolean;
   rate_age_days?: number | null;
+  /** The number the recipient's phone will show; null while no caller id resolves. */
+  caller_id_presented?: string | null;
   /** Per capture, why it is NOT on for this quote (null = it is). */
   capture_blocked?: {
     recording: string | null;

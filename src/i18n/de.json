@@ -1316,5 +1316,6 @@
   "phone.analytics.byConsent": "Einwilligung zum Aufzeichnungshinweis",
   "phone.analytics.awaitingMatch": "{n} abgeschlossene Anrufe warten noch auf den Abgleich mit der Anbieterrechnung.",
   "phone.keypad": "Tastenfeld",
-  "phone.keypadFailed": "Die Taste konnte nicht gesendet werden. Der Anruf ist möglicherweise beendet."
+  "phone.keypadFailed": "Die Taste konnte nicht gesendet werden. Der Anruf ist möglicherweise beendet.",
+  "phone.callerShown": "Der Empfänger sieht {n}"
 }
