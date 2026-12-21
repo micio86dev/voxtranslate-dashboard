@@ -332,6 +332,15 @@ const KNOWN_REASONS = new Set([
   'provider_rate_limited',
   'refresh_too_soon',
   'too_many_requests',
+  // Operator room, inbound and recording deletion.
+  'answer_failed',
+  'bad_dtmf',
+  'call_not_connected',
+  'dtmf_unsupported',
+  'dtmf_failed',
+  'recording_delete_failed',
+  'forward_not_supported',
+  'outside_business_hours',
 ]);
 
 export function hasReasonCopy(code: string | null | undefined): boolean {

@@ -1320,5 +1320,13 @@
   "phone.callerShown": "El destinatario verá {n}",
   "phone.numbers.stopRenewal": "No renovar",
   "phone.numbers.resumeRenewal": "Seguir renovando",
-  "phone.numbers.endsOn": "Termina el {date}"
+  "phone.numbers.endsOn": "Termina el {date}",
+  "phone.reason.answer_failed": "No se pudo conectar la llamada. Inténtalo de nuevo.",
+  "phone.reason.bad_dtmf": "Esas teclas no se pueden enviar.",
+  "phone.reason.call_not_connected": "La llamada no está conectada.",
+  "phone.reason.dtmf_unsupported": "Esta línea no puede enviar tonos del teclado.",
+  "phone.reason.dtmf_failed": "Las teclas no se enviaron. Inténtalo de nuevo.",
+  "phone.reason.recording_delete_failed": "No se pudo eliminar la grabación. Inténtalo de nuevo.",
+  "phone.reason.forward_not_supported": "El desvío aún no está disponible, así que se liberó al llamante.",
+  "phone.reason.outside_business_hours": "Fuera del horario de atención."
 }
