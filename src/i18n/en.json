@@ -1316,5 +1316,6 @@
   "phone.analytics.byConsent": "Recording-notice consent",
   "phone.analytics.awaitingMatch": "{n} completed calls are still waiting to be matched with the carrier invoice.",
   "phone.keypad": "Keypad",
-  "phone.keypadFailed": "The key could not be sent. The call may have ended."
+  "phone.keypadFailed": "The key could not be sent. The call may have ended.",
+  "phone.callerShown": "Shown to the recipient as {n}"
 }
