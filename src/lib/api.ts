@@ -1276,6 +1276,8 @@ export interface VoipCallDetail extends Omit<VoipCallSummary, 'recipient_masked'
 }
 
 export interface VoipSettings {
+  /** Set when a stored default tier (Enhanced) was moved to Standard and nobody has seen it. */
+  default_engine_notice?: { from: string; to: string | null } | null;
   enabled: boolean;
   home_country: string | null;
   allowed_countries: string[];
@@ -2325,3 +2327,7 @@ export async function getServerVersion(): Promise<ServerVersion | null> {
     return null;
   }
 }
+
+/** Admin has seen that the default tier changed; the notice stops showing. */
+export const dismissVoipEngineNotice = (orgId: string) =>
+  request<null>('DELETE', `/api/business/organizations/${orgId}/voip/settings/engine-notice`);

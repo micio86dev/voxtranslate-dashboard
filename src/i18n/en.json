@@ -863,7 +863,9 @@
       "requireProject": "Require a project on every call",
       "saved": "Settings saved.",
       "retentionDays": "Keep recordings for (days)",
-      "retentionHint": "0 keeps them until you delete them. Older recordings are removed automatically."
+      "retentionHint": "0 keeps them until you delete them. Older recordings are removed automatically.",
+      "engineNotice": "Your default tier was {from}, which is not available for phone calls. It is now {to}, so calls keep their usual price. Choose Premium here if you prefer it.",
+      "engineNoticeOk": "Got it"
     },
     "detail": {
       "title": "Call detail",
@@ -1139,7 +1141,8 @@
       "staleMargin": "Safety margin (carrier rate is not recent)",
       "other": "Platform & media",
       "total": "Total per minute"
-    }
+    },
+    "engineMigrated": "Your default tier was Enhanced, which is not available for phone calls. It is now Standard; change it in Phone settings if you prefer Premium."
   },
   "live": {
     "nav": "Live Connect",

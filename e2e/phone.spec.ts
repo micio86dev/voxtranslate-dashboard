@@ -88,6 +88,8 @@ interface StubOptions {
   dial?: Record<string, unknown> | Failure;
   /** Statuses returned by successive polls of the call detail endpoint. */
   callStatuses?: string[];
+  /** Extra fields merged into the `/voip/settings` payload. */
+  settingsExtra?: Record<string, unknown>;
   calls?: unknown[];
   /** The `/video-invite` response. A `Failure` here proves video stays an enhancement. */
   videoInvite?: Record<string, unknown> | Failure;
@@ -127,6 +129,7 @@ async function stubApi(page: Page, opts: StubOptions = {}) {
       price_per_minute: '0.0468',
     },
     callStatuses = ['ringing', 'answered', 'completed'],
+    settingsExtra = {},
     calls = [],
     videoInvite = {
       url: 'https://api.test/api/voip/video/tok.sig',
@@ -165,6 +168,7 @@ async function stubApi(page: Page, opts: StubOptions = {}) {
         max_concurrent_per_org: 10,
         default_engine_id: 'standard',
         require_project: false,
+        ...settingsExtra,
       });
     }
     if (url.includes('/voip/contacts/lookup')) {
@@ -775,6 +779,48 @@ test('the settings page exists and round-trips what an admin saves', async ({ pa
   await expect(page.locator('#saved')).toBeVisible();
   expect(saved).toBeTruthy();
   expect(saved!.blocked_countries).toEqual(['RU', 'BY']);
+});
+
+test('phone settings never offer Enhanced and say when a default was moved off it', async ({
+  page,
+}) => {
+  await signIn(page);
+  await stubApi(page, {
+    settingsExtra: { default_engine_notice: { from: 'cartesia', to: 'standard' } },
+  });
+  const engines = {
+    engines: [
+      ...ENGINES,
+      {
+        ...ENGINES[0],
+        id: 'cartesia',
+        display_name: 'Enhanced',
+        capabilities: { client_direct: true },
+      },
+    ],
+  };
+  await page.route(ENGINES_ROUTE, (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(engines) }),
+  );
+  let dismissed = false;
+  await page.route('**/voip/settings/engine-notice', (route) => {
+    dismissed = true;
+    return route.fulfill({ status: 204 });
+  });
+  await page.goto('/en/phone/settings/');
+  await expect(page.locator('#settings-form')).toBeVisible();
+  const options = await page.locator('#default-tier option').allTextContents();
+  expect(options).toContain('Standard');
+  expect(options).not.toContain('Enhanced');
+  await expect(page.locator('#default-tier')).toHaveValue('standard');
+
+  // The change of default is stated with the old and the new name, never silent.
+  await expect(page.locator('#engine-notice')).toBeVisible();
+  await expect(page.locator('#engine-notice-text')).toContainText('Enhanced');
+  await expect(page.locator('#engine-notice-text')).toContainText('Standard');
+  await page.click('#engine-notice-ok');
+  await expect(page.locator('#engine-notice')).toBeHidden();
+  expect(dismissed).toBe(true);
 });
 
 test('the call detail page shows what was charged and never our margin', async ({ page }) => {
