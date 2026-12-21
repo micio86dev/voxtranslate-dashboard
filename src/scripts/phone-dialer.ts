@@ -62,6 +62,39 @@ export function canHangUp(phase: CallPhase): boolean {
   );
 }
 
+/**
+ * Whether a press of "Call" may leave the browser.
+ *
+ * Not while a request is already on its way, and not while a call is already in progress:
+ * the shipped dialer left the button enabled during `preparing`, so a double click or an
+ * Enter key sent two POSTs and placed two calls.
+ */
+export function canSubmitDial(phase: CallPhase, inFlight: boolean): boolean {
+  if (inFlight) return false;
+  return phase === 'idle' || phase === 'failed' || phase === 'completed';
+}
+
+/** One key per click of "Call". Printable, 8-100 characters, as the server requires. */
+export function newAttemptKey(): string {
+  const id =
+    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID()
+      : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+  return `dial-${id}`;
+}
+
+/**
+ * The key to send for the next press.
+ *
+ * Kept when the last request got NO answer (network drop, timeout): the call may exist, and
+ * re-sending the same key returns it instead of dialling a second time. Dropped as soon as
+ * the server has answered either way, so the next deliberate press is a new call.
+ */
+export function nextAttemptKey(current: string | null, lastAnswered: boolean | null): string {
+  if (current && lastAnswered === false) return current;
+  return newAttemptKey();
+}
+
 /** Whether the microphone is live, i.e. whether the far end can hear the user. */
 export function isMicLive(phase: CallPhase): boolean {
   return phase === 'connected' || phase === 'reconnecting';

@@ -21,6 +21,9 @@ import {
   refusalKey,
   willAskConsent,
   type CallPhase,
+  canSubmitDial,
+  newAttemptKey,
+  nextAttemptKey,
 } from './phone-dialer';
 
 describe('phaseFromStatus', () => {
@@ -416,5 +419,40 @@ describe('refused balance', () => {
     expect(refusedBalance(null)).toBeNull();
     expect(refusedBalance({})).toBeNull();
     expect(refusedBalance({ balance_credits: 'x' })).toBeNull();
+  });
+});
+
+describe('one click, one call', () => {
+  it('lets a press through only when idle or finished, and never while a request is in flight', () => {
+    expect(canSubmitDial('idle', false)).toBe(true);
+    expect(canSubmitDial('failed', false)).toBe(true);
+    expect(canSubmitDial('completed', false)).toBe(true);
+    expect(canSubmitDial('idle', true)).toBe(false);
+    for (const p of [
+      'preparing',
+      'dialing',
+      'ringing',
+      'connected',
+      'reconnecting',
+      'ending',
+    ] as const) {
+      expect(canSubmitDial(p, false)).toBe(false);
+    }
+  });
+
+  it('makes keys the server accepts: 8-100 printable ASCII, different every time', () => {
+    const a = newAttemptKey();
+    const b = newAttemptKey();
+    expect(a).not.toBe(b);
+    expect(a.length).toBeGreaterThanOrEqual(8);
+    expect(a.length).toBeLessThanOrEqual(100);
+    expect(/^[\x21-\x7e]+$/.test(a)).toBe(true);
+  });
+
+  it('keeps the key when the last request got no answer, and renews it otherwise', () => {
+    expect(nextAttemptKey('dial-abc12345', false)).toBe('dial-abc12345');
+    expect(nextAttemptKey('dial-abc12345', true)).not.toBe('dial-abc12345');
+    expect(nextAttemptKey('dial-abc12345', null)).not.toBe('dial-abc12345');
+    expect(nextAttemptKey(null, false)).toMatch(/^dial-/);
   });
 });

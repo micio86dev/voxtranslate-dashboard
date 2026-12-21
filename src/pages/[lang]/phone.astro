@@ -230,6 +230,8 @@ const t = useTranslations(lang);
   import {
     announcement,
     canHangUp,
+    canSubmitDial,
+    nextAttemptKey,
     canJoin,
     disclosureSummaryKey,
     formatCredits,
@@ -313,6 +315,11 @@ const t = useTranslations(lang);
 
     let phase: CallPhase = 'idle';
     let activeCall: string | null = null;
+    // One request at a time; the key survives a request that got no answer so a retry cannot
+    // place a second call.
+    let dialInFlight = false;
+    let attemptKey: string | null = null;
+    let lastAnswered: boolean | null = null;
     let activeRoom: string | null = null;
     let poll: number | undefined;
 
@@ -327,6 +334,8 @@ const t = useTranslations(lang);
       // Announced once per change, not on every poll.
       if (said && phaseLive) phaseLive.textContent = said;
       if (callBtn) callBtn.classList.toggle('hidden', canHangUp(next));
+      // Not clickable while the request is in flight: a second press would be a second call.
+      if (callBtn) callBtn.disabled = next === 'preparing';
       if (endBtn) endBtn.classList.toggle('hidden', !canHangUp(next));
 
       // The join link is offered only while the call is live. Afterwards it would lead
@@ -689,9 +698,15 @@ const t = useTranslations(lang);
         return;
       }
 
+      // One request at a time, and none while a call is live: a double click or a held
+      // Enter would otherwise place two calls.
+      if (!canSubmitDial(phase, dialInFlight)) return;
+      dialInFlight = true;
+      attemptKey = nextAttemptKey(attemptKey, lastAnswered);
       setPhase('preparing');
 
       const res = await dialVoipCall(org, {
+        attempt_key: attemptKey,
         destination: normaliseDestination(number?.value ?? ''),
         // No `?? 'en'` here: `validateDial` above has already refused an unset language,
         // and the fallback was what hid the bug in the first place.
@@ -704,6 +719,11 @@ const t = useTranslations(lang);
         transcribe: !!optTranscribe?.checked,
         ai_analysis: !!optAi?.checked,
       });
+
+      dialInFlight = false;
+      // Status 0 = no answer at all (network drop): the call may exist, so the same key must
+      // be re-sent. Any HTTP status, a refusal included, is an answer.
+      lastAnswered = res.status !== 0;
 
       if (!res.ok || !res.data) {
         const body = res.data as unknown as {
