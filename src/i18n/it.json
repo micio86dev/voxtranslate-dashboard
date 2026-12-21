@@ -1290,5 +1290,26 @@
       "button": "Stampa",
       "qrAlt": "QR per avviare una conversazione"
     }
-  }
+  },
+  "phone.cap.title": "Stato delle acquisizioni",
+  "phone.cap.recording": "Registrazione",
+  "phone.cap.transcript": "Trascrizione",
+  "phone.cap.analysis": "Riassunto e sentiment AI",
+  "phone.cap.state.available": "Disponibile",
+  "phone.cap.state.inProgress": "In corso",
+  "phone.cap.state.off": "Disattivata",
+  "phone.cap.state.failed": "Non riuscita",
+  "phone.cap.state.deleted": "Eliminata",
+  "phone.cap.reason.not_requested": "Non richiesta per questa chiamata.",
+  "phone.cap.reason.org_disabled": "Disattivata per la tua organizzazione.",
+  "phone.cap.reason.deployment_disabled": "Non disponibile su questo ambiente.",
+  "phone.cap.reason.unknown": "Nessun motivo registrato (chiamata effettuata prima di questo tracciamento).",
+  "phone.cap.recordingFailed": "Il provider non è riuscito a registrare questa chiamata.",
+  "phone.cap.recordingDeleted": "La registrazione è stata eliminata.",
+  "phone.cap.noSpeech": "La chiamata si è chiusa senza parlato acquisito.",
+  "phone.cap.transcriptFailed": "Non è stato possibile produrre la trascrizione.",
+  "phone.cap.ai.needs_transcript": "Richiede una trascrizione, che questa chiamata non ha.",
+  "phone.cap.ai.no_transcript": "Non c’era nessuna trascrizione da analizzare.",
+  "phone.cap.ai.insufficient_credits": "Crediti insufficienti al momento dell’analisi.",
+  "phone.cap.ai.failed": "L’analisi non è riuscita dopo diversi tentativi."
 }
