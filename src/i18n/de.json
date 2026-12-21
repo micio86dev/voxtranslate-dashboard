@@ -1320,5 +1320,13 @@
   "phone.callerShown": "Der Empfänger sieht {n}",
   "phone.numbers.stopRenewal": "Nicht verlängern",
   "phone.numbers.resumeRenewal": "Weiter verlängern",
-  "phone.numbers.endsOn": "Endet am {date}"
+  "phone.numbers.endsOn": "Endet am {date}",
+  "phone.reason.answer_failed": "Der Anruf konnte nicht verbunden werden. Versuche es erneut.",
+  "phone.reason.bad_dtmf": "Diese Tasten können nicht gesendet werden.",
+  "phone.reason.call_not_connected": "Der Anruf ist nicht verbunden.",
+  "phone.reason.dtmf_unsupported": "Diese Leitung kann keine Tastentöne senden.",
+  "phone.reason.dtmf_failed": "Die Tasten wurden nicht gesendet. Versuche es erneut.",
+  "phone.reason.recording_delete_failed": "Die Aufnahme konnte nicht gelöscht werden. Versuche es erneut.",
+  "phone.reason.forward_not_supported": "Die Weiterleitung ist noch nicht verfügbar, der Anrufer wurde freigegeben.",
+  "phone.reason.outside_business_hours": "Außerhalb der Geschäftszeiten."
 }

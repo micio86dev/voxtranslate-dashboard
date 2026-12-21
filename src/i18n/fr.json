@@ -1320,5 +1320,13 @@
   "phone.callerShown": "Le destinataire verra {n}",
   "phone.numbers.stopRenewal": "Ne pas renouveler",
   "phone.numbers.resumeRenewal": "Continuer à renouveler",
-  "phone.numbers.endsOn": "Se termine le {date}"
+  "phone.numbers.endsOn": "Se termine le {date}",
+  "phone.reason.answer_failed": "L'appel n'a pas pu être connecté. Réessayez.",
+  "phone.reason.bad_dtmf": "Ces touches ne peuvent pas être envoyées.",
+  "phone.reason.call_not_connected": "L'appel n'est pas connecté.",
+  "phone.reason.dtmf_unsupported": "Cette ligne ne peut pas envoyer de tonalités.",
+  "phone.reason.dtmf_failed": "Les touches n'ont pas été envoyées. Réessayez.",
+  "phone.reason.recording_delete_failed": "L'enregistrement n'a pas pu être supprimé. Réessayez.",
+  "phone.reason.forward_not_supported": "Le transfert n'est pas encore disponible : l'appelant a été libéré.",
+  "phone.reason.outside_business_hours": "Hors des heures ouvrables."
 }

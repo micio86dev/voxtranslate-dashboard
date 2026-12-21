@@ -1320,5 +1320,13 @@
   "phone.callerShown": "Il destinatario vedrà {n}",
   "phone.numbers.stopRenewal": "Non rinnovare",
   "phone.numbers.resumeRenewal": "Continua a rinnovare",
-  "phone.numbers.endsOn": "Termina il {date}"
+  "phone.numbers.endsOn": "Termina il {date}",
+  "phone.reason.answer_failed": "Impossibile collegare la chiamata. Riprova.",
+  "phone.reason.bad_dtmf": "Questi tasti non possono essere inviati.",
+  "phone.reason.call_not_connected": "La chiamata non è connessa.",
+  "phone.reason.dtmf_unsupported": "Questa linea non può inviare toni del tastierino.",
+  "phone.reason.dtmf_failed": "I tasti non sono stati inviati. Riprova.",
+  "phone.reason.recording_delete_failed": "Impossibile eliminare la registrazione. Riprova.",
+  "phone.reason.forward_not_supported": "L'inoltro non è ancora disponibile: il chiamante è stato rilasciato.",
+  "phone.reason.outside_business_hours": "Fuori orario di apertura."
 }

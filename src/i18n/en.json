@@ -1320,5 +1320,13 @@
   "phone.callerShown": "Shown to the recipient as {n}",
   "phone.numbers.stopRenewal": "Stop renewing",
   "phone.numbers.resumeRenewal": "Keep renewing",
-  "phone.numbers.endsOn": "Ends on {date}"
+  "phone.numbers.endsOn": "Ends on {date}",
+  "phone.reason.answer_failed": "The call could not be connected. Try again.",
+  "phone.reason.bad_dtmf": "Those keys cannot be sent.",
+  "phone.reason.call_not_connected": "The call is not connected.",
+  "phone.reason.dtmf_unsupported": "This line cannot send keypad tones.",
+  "phone.reason.dtmf_failed": "The keys were not sent. Try again.",
+  "phone.reason.recording_delete_failed": "The recording could not be deleted. Try again.",
+  "phone.reason.forward_not_supported": "Forwarding is not available yet, so the caller was released.",
+  "phone.reason.outside_business_hours": "Outside business hours."
 }
