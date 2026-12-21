@@ -822,7 +822,16 @@
       "too_many_requests": "Troppe richieste in poco tempo. Attendi un minuto e riprova.",
       "engine_not_available_on_phone": "Questo livello non è utilizzabile nelle chiamate telefoniche. Scegline un altro.",
       "engine_not_available": "Questo livello non è disponibile. Scegline un altro.",
-      "bad_attempt_key": "Qualcosa è andato storto nell'invio della richiesta. Riprova."
+      "bad_attempt_key": "Qualcosa è andato storto nell'invio della richiesta. Riprova.",
+      "answer_failed": "Impossibile collegare la chiamata. Riprova.",
+      "bad_dtmf": "Questi tasti non possono essere inviati.",
+      "call_not_connected": "La chiamata non è connessa.",
+      "dtmf_unsupported": "Questa linea non può inviare toni del tastierino.",
+      "dtmf_failed": "I tasti non sono stati inviati. Riprova.",
+      "recording_delete_failed": "Impossibile eliminare la registrazione. Riprova.",
+      "forward_not_supported": "L'inoltro non è ancora disponibile: il chiamante è stato rilasciato.",
+      "outside_business_hours": "Fuori orario di apertura.",
+      "bad_retention": "Il periodo di conservazione deve essere tra 0 e 3650 giorni."
     },
     "settings": {
       "title": "Impostazioni chiamate telefoniche",
@@ -852,7 +861,9 @@
       "perOrg": "Chiamate contemporanee per l'organizzazione",
       "defaultTier": "Livello di traduzione predefinito",
       "requireProject": "Richiedi un progetto su ogni chiamata",
-      "saved": "Impostazioni salvate."
+      "saved": "Impostazioni salvate.",
+      "retentionDays": "Conserva le registrazioni per (giorni)",
+      "retentionHint": "0 le conserva finché non le elimini. Le registrazioni più vecchie vengono rimosse automaticamente."
     },
     "detail": {
       "title": "Dettaglio chiamata",
@@ -999,7 +1010,10 @@
       "tab": "Numeri",
       "title": "Numeri",
       "verify": "Verifica",
-      "verifying": "Verifica avviata"
+      "verifying": "Verifica avviata",
+      "stopRenewal": "Non rinnovare",
+      "resumeRenewal": "Continua a rinnovare",
+      "endsOn": "Termina il {date}"
     },
     "routing": {
       "answer": "Rispondi",
@@ -1038,7 +1052,10 @@
       "spent": "Speso in telefonia",
       "tab": "Statistiche",
       "title": "Statistiche telefono",
-      "window": "Ultimi 30 giorni"
+      "window": "Ultimi 30 giorni",
+      "byOutcome": "Come sono finite le chiamate",
+      "byConsent": "Consenso all’avviso di registrazione",
+      "awaitingMatch": "{n} chiamate concluse attendono ancora l’abbinamento con la fattura del carrier."
     },
     "hours": {
       "always": "Aperto a ogni ora",
@@ -1067,8 +1084,46 @@
       "price": "Prezzo",
       "callerId": "ID chiamante",
       "provider": "Provider",
-      "notAllowed": "Solo gli amministratori dell'organizzazione possono eseguire questa verifica."
-    }
+      "notAllowed": "Solo gli amministratori dell'organizzazione possono eseguire questa verifica.",
+      "rateRow": "riga tariffa",
+      "outcome": {
+        "Found": "Tariffa trovata",
+        "Stale": "Tariffa meno recente del solito (margine di sicurezza applicato)",
+        "NoRow": "Nessuna tariffa per questa destinazione",
+        "Expired": "Tariffa troppo vecchia per essere usata"
+      }
+    },
+    "cap": {
+      "title": "Stato delle acquisizioni",
+      "recording": "Registrazione",
+      "transcript": "Trascrizione",
+      "analysis": "Riassunto e sentiment AI",
+      "state": {
+        "available": "Disponibile",
+        "inProgress": "In corso",
+        "off": "Disattivata",
+        "failed": "Non riuscita",
+        "deleted": "Eliminata"
+      },
+      "reason": {
+        "not_requested": "Non richiesta per questa chiamata.",
+        "org_disabled": "Disattivata per la tua organizzazione.",
+        "deployment_disabled": "Non disponibile su questo ambiente.",
+        "unknown": "Nessun motivo registrato (chiamata effettuata prima di questo tracciamento)."
+      },
+      "recordingFailed": "Il provider non è riuscito a registrare questa chiamata.",
+      "recordingDeleted": "La registrazione è stata eliminata.",
+      "noSpeech": "La chiamata si è chiusa senza parlato acquisito.",
+      "transcriptFailed": "Non è stato possibile produrre la trascrizione.",
+      "ai": {
+        "needs_transcript": "Richiede una trascrizione, che questa chiamata non ha.",
+        "no_transcript": "Non c’era nessuna trascrizione da analizzare.",
+        "insufficient_credits": "Crediti insufficienti al momento dell’analisi.",
+        "failed": "L’analisi non è riuscita dopo diversi tentativi."
+      }
+    },
+    "keypadFailed": "Impossibile inviare il tasto. La chiamata potrebbe essere terminata.",
+    "callerShown": "Il destinatario vedrà {n}"
   },
   "live": {
     "nav": "Live Connect",
@@ -1290,46 +1345,5 @@
       "button": "Stampa",
       "qrAlt": "QR per avviare una conversazione"
     }
-  },
-  "phone.cap.title": "Stato delle acquisizioni",
-  "phone.cap.recording": "Registrazione",
-  "phone.cap.transcript": "Trascrizione",
-  "phone.cap.analysis": "Riassunto e sentiment AI",
-  "phone.cap.state.available": "Disponibile",
-  "phone.cap.state.inProgress": "In corso",
-  "phone.cap.state.off": "Disattivata",
-  "phone.cap.state.failed": "Non riuscita",
-  "phone.cap.state.deleted": "Eliminata",
-  "phone.cap.reason.not_requested": "Non richiesta per questa chiamata.",
-  "phone.cap.reason.org_disabled": "Disattivata per la tua organizzazione.",
-  "phone.cap.reason.deployment_disabled": "Non disponibile su questo ambiente.",
-  "phone.cap.reason.unknown": "Nessun motivo registrato (chiamata effettuata prima di questo tracciamento).",
-  "phone.cap.recordingFailed": "Il provider non è riuscito a registrare questa chiamata.",
-  "phone.cap.recordingDeleted": "La registrazione è stata eliminata.",
-  "phone.cap.noSpeech": "La chiamata si è chiusa senza parlato acquisito.",
-  "phone.cap.transcriptFailed": "Non è stato possibile produrre la trascrizione.",
-  "phone.cap.ai.needs_transcript": "Richiede una trascrizione, che questa chiamata non ha.",
-  "phone.cap.ai.no_transcript": "Non c’era nessuna trascrizione da analizzare.",
-  "phone.cap.ai.insufficient_credits": "Crediti insufficienti al momento dell’analisi.",
-  "phone.cap.ai.failed": "L’analisi non è riuscita dopo diversi tentativi.",
-  "phone.analytics.byOutcome": "Come sono finite le chiamate",
-  "phone.analytics.byConsent": "Consenso all’avviso di registrazione",
-  "phone.analytics.awaitingMatch": "{n} chiamate concluse attendono ancora l’abbinamento con la fattura del carrier.",
-  "phone.keypad": "Tastierino",
-  "phone.keypadFailed": "Impossibile inviare il tasto. La chiamata potrebbe essere terminata.",
-  "phone.callerShown": "Il destinatario vedrà {n}",
-  "phone.numbers.stopRenewal": "Non rinnovare",
-  "phone.numbers.resumeRenewal": "Continua a rinnovare",
-  "phone.numbers.endsOn": "Termina il {date}",
-  "phone.reason.answer_failed": "Impossibile collegare la chiamata. Riprova.",
-  "phone.reason.bad_dtmf": "Questi tasti non possono essere inviati.",
-  "phone.reason.call_not_connected": "La chiamata non è connessa.",
-  "phone.reason.dtmf_unsupported": "Questa linea non può inviare toni del tastierino.",
-  "phone.reason.dtmf_failed": "I tasti non sono stati inviati. Riprova.",
-  "phone.reason.recording_delete_failed": "Impossibile eliminare la registrazione. Riprova.",
-  "phone.reason.forward_not_supported": "L'inoltro non è ancora disponibile: il chiamante è stato rilasciato.",
-  "phone.reason.outside_business_hours": "Fuori orario di apertura.",
-  "phone.settings.retentionDays": "Conserva le registrazioni per (giorni)",
-  "phone.settings.retentionHint": "0 le conserva finché non le elimini. Le registrazioni più vecchie vengono rimosse automaticamente.",
-  "phone.reason.bad_retention": "Il periodo di conservazione deve essere tra 0 e 3650 giorni."
+  }
 }

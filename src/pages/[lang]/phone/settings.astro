@@ -189,6 +189,7 @@ const t = useTranslations(lang);
   } from '../../../lib/api';
   import { useTranslations, type Locale } from '../../../lib/i18n';
   import { refusalKey } from '../../../scripts/phone-dialer';
+  import { tierLabel } from '../../../scripts/phone-catalogue';
 
   onPage('settings-form', async () => {
     const ctx = await boot();
@@ -344,6 +345,11 @@ const t = useTranslations(lang);
     // ---- diagnostics (admin): why would a call to this number be priced or refused? ----
     const diagTier = sel('diag-tier');
     const engineList = (await getEngines()).data?.engines ?? [];
+    const outcomeLabel = (o: string) => {
+      const key = `phone.diag.outcome.${o}`;
+      const text = t(key);
+      return text === key ? o : text;
+    };
     for (const e of engineList.filter((x) => x.capabilities?.client_direct !== true)) {
       const el = document.createElement('option');
       el.value = e.id;
@@ -376,9 +382,16 @@ const t = useTranslations(lang);
         ],
         [
           t('phone.diag.rate'),
-          `${d.rate.outcome} · ${d.rate.matched_prefix ?? '—'} · ${d.rate.origination ?? '—'}`,
+          [
+            outcomeLabel(d.rate.outcome),
+            d.rate.matched_prefix ? `${t('phone.diag.rateRow')} ${d.rate.matched_prefix}` : '—',
+            d.rate.origination || '—',
+          ].join(' · '),
         ],
-        [t('phone.diag.tier'), d.engine.id ?? d.engine.error ?? '—'],
+        [
+          t('phone.diag.tier'),
+          d.engine.id ? tierLabel(engineList, d.engine.id) : (d.engine.error ?? '—'),
+        ],
         [
           t('phone.diag.price'),
           d.quote && d.quote.ok

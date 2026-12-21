@@ -10,6 +10,7 @@ import { expect, test, type Page } from '@playwright/test';
  */
 
 const ORG = '11111111-1111-4111-8111-111111111111';
+const CALL = '22222222-2222-4222-8222-222222222222';
 
 /**
  * Routes are matched on the PATH, not on an origin.
@@ -110,7 +111,7 @@ async function stubApi(page: Page, opts: StubOptions = {}) {
       disclosure_language: 'it',
     },
     dial = {
-      call_id: 'c-1',
+      call_id: CALL,
       session_id: 's-1',
       room: 'ph-abc123',
       status: 'dialing',
@@ -329,7 +330,7 @@ async function stubApi(page: Page, opts: StubOptions = {}) {
     }
     if (url.match(/\/voip\/calls\/[^/]+$/)) {
       const status = callStatuses[Math.min(poll++, callStatuses.length - 1)];
-      return json({ id: 'c-1', status, failure_reason: null, duration_seconds: 12 });
+      return json({ id: CALL, status, failure_reason: null, duration_seconds: 12 });
     }
     if (url.includes('/voip/calls') && route.request().method() === 'POST') {
       const d = dial as Partial<Failure>;
@@ -503,7 +504,14 @@ test('a live call offers a way into the room, and stops offering it once it ends
   await page.click('#call');
   const join = page.locator('#join');
   await expect(join).toBeVisible({ timeout: 10_000 });
-  await expect(join).toHaveAttribute('href', /\/\?room=ph-abc123$/);
+  // The operator joins by CALL id, not by the room code: the app re-reads the call from the
+  // server (members only) and joins with the operator's own session, so the link carries no
+  // room and no guest terms gate.
+  await expect(join).toHaveAttribute(
+    'href',
+    new RegExp(`/\\?phone_org=${ORG}&phone_call=${CALL}$`),
+  );
+  await expect(join).not.toHaveAttribute('href', /ph-abc123/);
   // A new tab, so hanging up from here stays available while the call is in the app.
   await expect(join).toHaveAttribute('target', '_blank');
   await expect(join).toHaveAttribute('rel', /noopener/);
@@ -517,7 +525,7 @@ test('a call that never returns a room offers no way in', async ({ page }) => {
   // broken call rather than a server that did not answer the question.
   await openDialer(page, {
     dial: {
-      call_id: 'c-1',
+      call_id: CALL,
       session_id: 's-1',
       status: 'dialing',
       reserved_credits: 1,
@@ -1760,9 +1768,7 @@ test('leaving a number always open clears its hours rather than storing an empty
 
 // ---- regulatory notice keyed off status, not the write-once marker (spec 0121) --------
 
-test('a live number does not keep warning about paperwork it already cleared', async ({
-  page,
-}) => {
+test('a live number does not keep warning about paperwork it already cleared', async ({ page }) => {
   // The reported defect: `regulatory_requirement` is never cleared (by design), so a
   // banner keyed off its presence warned forever on a number carrying calls.
   await signIn(page);
