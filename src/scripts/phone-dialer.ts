@@ -62,6 +62,39 @@ export function canHangUp(phase: CallPhase): boolean {
   );
 }
 
+/**
+ * Whether a press of "Call" may leave the browser.
+ *
+ * Not while a request is already on its way, and not while a call is already in progress:
+ * the shipped dialer left the button enabled during `preparing`, so a double click or an
+ * Enter key sent two POSTs and placed two calls.
+ */
+export function canSubmitDial(phase: CallPhase, inFlight: boolean): boolean {
+  if (inFlight) return false;
+  return phase === 'idle' || phase === 'failed' || phase === 'completed';
+}
+
+/** One key per click of "Call". Printable, 8-100 characters, as the server requires. */
+export function newAttemptKey(): string {
+  const id =
+    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID()
+      : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+  return `dial-${id}`;
+}
+
+/**
+ * The key to send for the next press.
+ *
+ * Kept when the last request got NO answer (network drop, timeout): the call may exist, and
+ * re-sending the same key returns it instead of dialling a second time. Dropped as soon as
+ * the server has answered either way, so the next deliberate press is a new call.
+ */
+export function nextAttemptKey(current: string | null, lastAnswered: boolean | null): string {
+  if (current && lastAnswered === false) return current;
+  return newAttemptKey();
+}
+
 /** Whether the microphone is live, i.e. whether the far end can hear the user. */
 export function isMicLive(phase: CallPhase): boolean {
   return phase === 'connected' || phase === 'reconnecting';
@@ -276,6 +309,10 @@ const KNOWN_REASONS = new Set([
   'invalid_timezone',
   // Hotfix 0.16.1: the VoIP-specific call recording, distinct from a room recording.
   'recording_unavailable',
+  // Tier integrity: a phone call runs the tier it names or is refused.
+  'engine_not_available',
+  'engine_not_available_on_phone',
+  'bad_attempt_key',
   // Spec 0119, number-order regulatory requirements (dashboard self-service panel).
   'regulatory_not_required',
   'regulatory_unlinked',
@@ -295,6 +332,16 @@ const KNOWN_REASONS = new Set([
   'provider_rate_limited',
   'refresh_too_soon',
   'too_many_requests',
+  // Operator room, inbound and recording deletion.
+  'answer_failed',
+  'bad_dtmf',
+  'call_not_connected',
+  'dtmf_unsupported',
+  'dtmf_failed',
+  'recording_delete_failed',
+  'forward_not_supported',
+  'outside_business_hours',
+  'bad_retention',
 ]);
 
 export function hasReasonCopy(code: string | null | undefined): boolean {
@@ -405,4 +452,23 @@ export function joinUrl(appBase: string, room: string | null | undefined): strin
 export function canJoin(phase: CallPhase, room: string | null | undefined): boolean {
   if (isTerminal(phase)) return false;
   return joinUrl('https://x', room) !== null;
+}
+
+/**
+ * The link into the app for a call this operator placed. Carries the org and call ids, not
+ * the room: the app reads the room back from the server (members only), enters with the
+ * microphone alone and skips the guest terms, because the person clicking is the signed-in
+ * member who dialled. Null unless both ids look like ids.
+ */
+export function operatorJoinUrl(
+  appBase: string,
+  orgId: string | null | undefined,
+  callId: string | null | undefined,
+): string | null {
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const o = (orgId ?? '').trim();
+  const c = (callId ?? '').trim();
+  const base = appBase.trim().replace(/\/+$/, '');
+  if (!base || !uuid.test(o) || !uuid.test(c)) return null;
+  return `${base}/?phone_org=${encodeURIComponent(o)}&phone_call=${encodeURIComponent(c)}`;
 }

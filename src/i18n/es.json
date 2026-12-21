@@ -819,7 +819,10 @@
       "requirements_unsupported": "Esta instalación no puede gestionar requisitos a través del proveedor. Consulta a un administrador.",
       "provider_rate_limited": "El proveedor telefónico está limitando las solicitudes. Vuelve a intentarlo en breve.",
       "refresh_too_soon": "Espera un momento antes de actualizar de nuevo.",
-      "too_many_requests": "Demasiadas solicitudes en poco tiempo. Espera un minuto e inténtalo de nuevo."
+      "too_many_requests": "Demasiadas solicitudes en poco tiempo. Espera un minuto e inténtalo de nuevo.",
+      "engine_not_available_on_phone": "Este nivel no se puede usar en llamadas telefónicas. Elige otro.",
+      "engine_not_available": "Ese nivel no está disponible. Elige otro.",
+      "bad_attempt_key": "Algo salió mal al enviar la solicitud. Inténtalo de nuevo."
     },
     "settings": {
       "title": "Ajustes de llamadas telefónicas",
@@ -1048,6 +1051,23 @@
       "timezone": "Zona horaria",
       "title": "Horario",
       "to": "A"
+    },
+    "rateStale": "Este precio se basa en una tarifa del operador algo antigua, por lo que incluye un margen de seguridad.",
+    "defaultTierIgnored": "El nivel predeterminado de tu organización no se puede usar en llamadas telefónicas, así que se cotiza Standard.",
+    "diag": {
+      "title": "Comprobar un destino",
+      "hint": "Muestra cómo se tarificaría un número y si estaría permitido. No realiza llamadas y no cuesta nada.",
+      "run": "Comprobar",
+      "destination": "Destino",
+      "allowed": "Permitido",
+      "yes": "Sí",
+      "no": "No",
+      "rate": "Tarifa del operador",
+      "tier": "Nivel",
+      "price": "Precio",
+      "callerId": "Identificador de llamada",
+      "provider": "Proveedor",
+      "notAllowed": "Solo los administradores de la organización pueden hacer esta comprobación."
     }
   },
   "live": {
@@ -1270,5 +1290,46 @@
       "button": "Imprimir",
       "qrAlt": "QR para iniciar una conversación"
     }
-  }
+  },
+  "phone.cap.title": "Estado de las capturas",
+  "phone.cap.recording": "Grabación",
+  "phone.cap.transcript": "Transcripción",
+  "phone.cap.analysis": "Resumen y sentimiento IA",
+  "phone.cap.state.available": "Disponible",
+  "phone.cap.state.inProgress": "En curso",
+  "phone.cap.state.off": "Desactivada",
+  "phone.cap.state.failed": "Fallida",
+  "phone.cap.state.deleted": "Eliminada",
+  "phone.cap.reason.not_requested": "No solicitada para esta llamada.",
+  "phone.cap.reason.org_disabled": "Desactivada para tu organización.",
+  "phone.cap.reason.deployment_disabled": "No disponible en este entorno.",
+  "phone.cap.reason.unknown": "No se registró ningún motivo (llamada anterior a este seguimiento).",
+  "phone.cap.recordingFailed": "El proveedor no pudo grabar esta llamada.",
+  "phone.cap.recordingDeleted": "La grabación fue eliminada.",
+  "phone.cap.noSpeech": "La llamada terminó sin voz capturada.",
+  "phone.cap.transcriptFailed": "No se pudo generar la transcripción.",
+  "phone.cap.ai.needs_transcript": "Necesita una transcripción, que esta llamada no tiene.",
+  "phone.cap.ai.no_transcript": "No había transcripción que analizar.",
+  "phone.cap.ai.insufficient_credits": "Créditos insuficientes cuando se ejecutó el análisis.",
+  "phone.cap.ai.failed": "El análisis falló tras varios intentos.",
+  "phone.analytics.byOutcome": "Cómo terminaron las llamadas",
+  "phone.analytics.byConsent": "Consentimiento del aviso de grabación",
+  "phone.analytics.awaitingMatch": "{n} llamadas completadas aún esperan conciliarse con la factura del operador.",
+  "phone.keypad": "Teclado",
+  "phone.keypadFailed": "No se pudo enviar la tecla. Es posible que la llamada haya terminado.",
+  "phone.callerShown": "El destinatario verá {n}",
+  "phone.numbers.stopRenewal": "No renovar",
+  "phone.numbers.resumeRenewal": "Seguir renovando",
+  "phone.numbers.endsOn": "Termina el {date}",
+  "phone.reason.answer_failed": "No se pudo conectar la llamada. Inténtalo de nuevo.",
+  "phone.reason.bad_dtmf": "Esas teclas no se pueden enviar.",
+  "phone.reason.call_not_connected": "La llamada no está conectada.",
+  "phone.reason.dtmf_unsupported": "Esta línea no puede enviar tonos del teclado.",
+  "phone.reason.dtmf_failed": "Las teclas no se enviaron. Inténtalo de nuevo.",
+  "phone.reason.recording_delete_failed": "No se pudo eliminar la grabación. Inténtalo de nuevo.",
+  "phone.reason.forward_not_supported": "El desvío aún no está disponible, así que se liberó al llamante.",
+  "phone.reason.outside_business_hours": "Fuera del horario de atención.",
+  "phone.settings.retentionDays": "Conservar las grabaciones durante (días)",
+  "phone.settings.retentionHint": "0 las conserva hasta que las elimines. Las grabaciones más antiguas se eliminan automáticamente.",
+  "phone.reason.bad_retention": "El periodo de conservación debe estar entre 0 y 3650 días."
 }

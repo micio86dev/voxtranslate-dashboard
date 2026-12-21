@@ -1157,6 +1157,19 @@ export interface VoipQuote {
   consent_policy: string;
   /** Set when an announcement will be played, and in which language. */
   disclosure_language: string | null;
+  /** The org's stored default tier, set aside because a phone call cannot run it. */
+  ignored_default_engine?: string | null;
+  /** Priced from a rate older than the fresh window, with a safety margin added. */
+  rate_stale?: boolean;
+  rate_age_days?: number | null;
+  /** The number the recipient's phone will show; null while no caller id resolves. */
+  caller_id_presented?: string | null;
+  /** Per capture, why it is NOT on for this quote (null = it is). */
+  capture_blocked?: {
+    recording: string | null;
+    transcription: string | null;
+    ai_analysis: string | null;
+  };
 }
 
 export interface VoipCallSummary {
@@ -1189,6 +1202,37 @@ export interface VoipCallDetail extends Omit<VoipCallSummary, 'recipient_masked'
   /** The full E.164 number. This endpoint is the only place it is returned. */
   recipient_e164: string;
   quoted_price_per_min: string | null;
+  /** When the callee picked up; null if they never did. */
+  answered_at?: string | null;
+  /** The number the call was placed FROM, as the recipient saw it. */
+  caller_e164?: string | null;
+  /** Why a capture is NOT happening (`not_requested`, `org_disabled`, `deployment_disabled`,
+   *  `needs_transcript`); null when it is. */
+  recording_reason?: string | null;
+  transcription_reason?: string | null;
+  ai_analysis_reason?: string | null;
+  ai_analysis_error?: string | null;
+  recording_error?: string | null;
+  /** Credits held when the call was placed; null on calls that predate the field. */
+  reserved_credits?: number | null;
+  /** The provider's own reason the call ended, and the SIP code. Null = not reported. */
+  hangup_cause?: string | null;
+  sip_code?: number | null;
+  consent_method?: string | null;
+  /** What the customer was shown when they pressed Call. */
+  quote_snapshot?: {
+    engine_id: string;
+    price_per_minute: string;
+    estimated_minutes: number;
+    reserve_credits: number;
+    rate: {
+      outcome: string;
+      stale: boolean;
+      matched_prefix: string | null;
+      age_secs: number | null;
+    };
+  } | null;
+  provider_leg_ids?: string[];
   /**
    * `'pending'` until the provider rates the leg, then `'final'`.
    *
@@ -1236,6 +1280,8 @@ export interface VoipSettings {
   max_concurrent_per_org: number;
   default_engine_id: string | null;
   require_project: boolean;
+  /** Days a call recording is kept; 0 or null = until deleted by hand. */
+  recording_retention_days?: number | null;
 }
 
 export interface VoipDialRequest {
@@ -1249,6 +1295,8 @@ export interface VoipDialRequest {
   transcribe?: boolean;
   ai_analysis?: boolean;
   estimated_minutes?: number;
+  /** One key per click; a repeat returns the existing call instead of dialling again. */
+  attempt_key?: string;
 }
 
 export interface VoipCallCreated {
@@ -1322,6 +1370,17 @@ export function createVoipVideoInvite(
 
 export function hangUpVoipCall(orgId: string, callId: string): Promise<ApiResult<unknown>> {
   return request('POST', `/api/business/organizations/${orgId}/voip/calls/${callId}/hangup`);
+}
+
+/** The operator's keypad: DTMF digits (`0-9 * # A-D`, `w` = pause) to the far party. */
+export function sendVoipDtmf(
+  orgId: string,
+  callId: string,
+  digits: string,
+): Promise<ApiResult<{ sent: boolean }>> {
+  return request('POST', `/api/business/organizations/${orgId}/voip/calls/${callId}/dtmf`, {
+    digits,
+  });
 }
 
 /**
@@ -1456,6 +1515,50 @@ export async function uploadRequirementDocument(
   }
 }
 
+/** `GET …/voip/diagnostics` (admin) — why a destination would or would not be dialled. */
+export interface VoipDiagnostics {
+  destination: string;
+  country: string;
+  number_type: string | null;
+  provider: { id: string; region: string; eu_telephony: boolean };
+  engine: {
+    id?: string;
+    ignored_default?: string | null;
+    requested?: string | null;
+    error?: string;
+  };
+  quote:
+    | {
+        ok: true;
+        price_per_minute: string | number;
+        reserve_credits: number;
+        estimated_minutes: number;
+      }
+    | { ok: false; refusal: string }
+    | null;
+  caller_id: { ok: boolean; resolved: string | null };
+  permission: { allowed: boolean; reason: string | null; detail: string | null };
+  rate: {
+    outcome: string;
+    matched_prefix: string | null;
+    age_secs: number | null;
+    origination: string | null;
+    stale: boolean | null;
+  };
+  balance_credits: number;
+}
+
+export function getVoipDiagnostics(
+  orgId: string,
+  to: string,
+  engineId?: string,
+): Promise<ApiResult<VoipDiagnostics>> {
+  // `+` MUST be percent-encoded: a bare one reaches the server as a space.
+  const q = new URLSearchParams({ to });
+  if (engineId) q.set('engine_id', engineId);
+  return request('GET', `/api/business/organizations/${orgId}/voip/diagnostics?${q.toString()}`);
+}
+
 export function getVoipSettings(orgId: string): Promise<ApiResult<VoipSettings>> {
   return request('GET', `/api/business/organizations/${orgId}/voip/settings`);
 }
@@ -1484,6 +1587,8 @@ export interface VoipNumber {
   /** What the customer pays each month, as a decimal string. */
   customer_monthly_usd?: string | null;
   next_renewal_at?: string | null;
+  /** The owner chose not to renew: the line is given back at `next_renewal_at`. */
+  cancel_at_period_end?: boolean;
   regulatory_requirement?: string | null;
 }
 
@@ -1570,6 +1675,17 @@ export function checkVoipVerification(
 /** Give a number back. Irreversible: somebody else may hold it an hour later. */
 export function releaseVoipNumber(orgId: string, numberId: string): Promise<ApiResult<unknown>> {
   return request('DELETE', `/api/business/organizations/${orgId}/voip/numbers/${numberId}`);
+}
+
+/** Stop (or resume) renewing a number; it is released when the paid period ends. */
+export function setVoipNumberRenewal(
+  orgId: string,
+  numberId: string,
+  cancel: boolean,
+): Promise<ApiResult<{ cancel_at_period_end: boolean; ends_at: string | null }>> {
+  return request('POST', `/api/business/organizations/${orgId}/voip/numbers/${numberId}/renewal`, {
+    cancel,
+  });
 }
 
 /** What happens when somebody calls a number (spec 0116). */
@@ -1675,6 +1791,11 @@ export interface VoipAnalytics {
   by_language: VoipBucket[];
   by_tier: VoipBucket[];
   by_project: VoipBucket[];
+  /** How calls ended (hangup cause, failure reason or status) and how consent went. */
+  by_outcome?: VoipBucket[];
+  by_consent?: VoipBucket[];
+  /** Completed calls whose carrier cost has not been matched yet. */
+  calls_awaiting_carrier_match?: number;
   calls_by_day: { day: string; calls: number }[];
   /** From the ledger: what was actually PAID, including numbers bought and renewed. */
   telephony_credits_spent: number;
@@ -2101,6 +2222,8 @@ export interface EngineInfo {
   rate_per_minute: number;
   input_languages: string[];
   output_languages: string[];
+  /** Absent on an older server, which is read as "can serve a phone call". */
+  capabilities?: { client_direct?: boolean };
 }
 
 export interface LanguageMetaDto {

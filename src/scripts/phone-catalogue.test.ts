@@ -6,8 +6,10 @@ import {
   languageForNumber,
   languageLabel,
   languageOptions,
+  phoneEngines,
   primaryNumber,
   shouldOfferSave,
+  tierLabel,
   tierOptions,
   usableCallerIds,
   validateDial,
@@ -337,5 +339,43 @@ describe('contacts (spec 0114)', () => {
       // A wrong number is exactly the one you want to fix and keep.
       expect(shouldOfferSave({ status: 'failed', contact_id: null })).toBe(true);
     });
+  });
+});
+
+describe('tiers on a phone call', () => {
+  const eng = (id: string, name: string, clientDirect?: boolean): EngineOption => ({
+    id,
+    display_name: name,
+    tier: id,
+    rate_per_minute: 0.1,
+    input_languages: ['en'],
+    output_languages: ['it'],
+    capabilities: clientDirect === undefined ? undefined : { client_direct: clientDirect },
+  });
+
+  it('hides the voice-cloning tier and keeps every other one, in order', () => {
+    const all = [
+      eng('standard', 'Standard', false),
+      eng('premium', 'Pro', false),
+      eng('gemini_live_translate', 'Premium', false),
+      eng('cartesia', 'Enhanced', true),
+    ];
+    expect(phoneEngines(all).map((e) => e.id)).toEqual([
+      'standard',
+      'premium',
+      'gemini_live_translate',
+    ]);
+  });
+
+  it('treats a server that sends no capabilities as phone-capable', () => {
+    expect(phoneEngines([eng('standard', 'Standard')])).toHaveLength(1);
+  });
+
+  it('names a tier by its display name, and falls back to the id only when it is unknown', () => {
+    const all = [eng('premium', 'Pro'), eng('gemini_live_translate', 'Premium')];
+    expect(tierLabel(all, 'premium')).toBe('Pro');
+    expect(tierLabel(all, 'gemini_live_translate')).toBe('Premium');
+    expect(tierLabel(all, 'retired-tier')).toBe('retired-tier');
+    expect(tierLabel(all, null)).toBe('');
   });
 });

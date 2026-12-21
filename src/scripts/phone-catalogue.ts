@@ -46,6 +46,25 @@ export interface EngineOption {
   rate_per_minute: number;
   input_languages: string[];
   output_languages: string[];
+  capabilities?: { client_direct?: boolean };
+}
+
+/**
+ * The tiers a phone call can run on.
+ *
+ * Voice cloning ("Enhanced") runs in the caller's browser, which a telephone leg does not
+ * have, so it is meetings-only. It is HIDDEN here rather than offered and refused: a
+ * choice the server will turn down is a worse experience than no choice, and a choice the
+ * server quietly swaps for another tier — what used to happen — is a billing complaint.
+ */
+export function phoneEngines(engines: readonly EngineOption[]): EngineOption[] {
+  return engines.filter((e) => e.capabilities?.client_direct !== true);
+}
+
+/** The name to show for a stored engine id; the id itself when the catalogue lost it. */
+export function tierLabel(engines: readonly EngineOption[], id: string | null | undefined): string {
+  if (!id) return '';
+  return engines.find((e) => e.id === id)?.display_name ?? id;
 }
 
 /** A ready-to-render `<option>`. */

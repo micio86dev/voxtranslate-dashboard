@@ -819,7 +819,10 @@
       "requirements_unsupported": "This deployment cannot manage requirements through the provider. Ask an administrator.",
       "provider_rate_limited": "The phone provider is rate-limiting requests. Try again shortly.",
       "refresh_too_soon": "Wait a moment before refreshing again.",
-      "too_many_requests": "Too many requests in a short time. Wait a minute and try again."
+      "too_many_requests": "Too many requests in a short time. Wait a minute and try again.",
+      "engine_not_available_on_phone": "This tier can't be used on phone calls. Choose another one.",
+      "engine_not_available": "That tier isn't available. Choose another one.",
+      "bad_attempt_key": "Something went wrong sending the request. Please try again."
     },
     "settings": {
       "title": "Phone call settings",
@@ -1048,6 +1051,23 @@
       "timezone": "Timezone",
       "title": "Office hours",
       "to": "To"
+    },
+    "rateStale": "This price rests on a carrier rate that is a little old, so a safety margin is included.",
+    "defaultTierIgnored": "Your organization's default tier can't be used on phone calls, so Standard is quoted.",
+    "diag": {
+      "title": "Check a destination",
+      "hint": "See how a number would be priced and whether it would be allowed. Places no call and costs nothing.",
+      "run": "Check",
+      "destination": "Destination",
+      "allowed": "Allowed",
+      "yes": "Yes",
+      "no": "No",
+      "rate": "Carrier rate",
+      "tier": "Tier",
+      "price": "Price",
+      "callerId": "Caller ID",
+      "provider": "Provider",
+      "notAllowed": "Only organization admins can run this check."
     }
   },
   "live": {
@@ -1270,5 +1290,46 @@
       "button": "Print",
       "qrAlt": "QR code to start a conversation"
     }
-  }
+  },
+  "phone.cap.title": "Capture status",
+  "phone.cap.recording": "Recording",
+  "phone.cap.transcript": "Transcript",
+  "phone.cap.analysis": "AI summary & sentiment",
+  "phone.cap.state.available": "Available",
+  "phone.cap.state.inProgress": "In progress",
+  "phone.cap.state.off": "Off",
+  "phone.cap.state.failed": "Failed",
+  "phone.cap.state.deleted": "Deleted",
+  "phone.cap.reason.not_requested": "Not requested for this call.",
+  "phone.cap.reason.org_disabled": "Turned off for your organisation.",
+  "phone.cap.reason.deployment_disabled": "Not available on this deployment.",
+  "phone.cap.reason.unknown": "No reason was recorded (call placed before this was tracked).",
+  "phone.cap.recordingFailed": "The provider could not record this call.",
+  "phone.cap.recordingDeleted": "The recording was deleted.",
+  "phone.cap.noSpeech": "The call ended with no speech captured.",
+  "phone.cap.transcriptFailed": "The transcript could not be produced.",
+  "phone.cap.ai.needs_transcript": "Needs a transcript, which this call does not have.",
+  "phone.cap.ai.no_transcript": "There was no transcript to analyse.",
+  "phone.cap.ai.insufficient_credits": "Not enough credits when the analysis ran.",
+  "phone.cap.ai.failed": "The analysis failed after several attempts.",
+  "phone.analytics.byOutcome": "How calls ended",
+  "phone.analytics.byConsent": "Recording-notice consent",
+  "phone.analytics.awaitingMatch": "{n} completed calls are still waiting to be matched with the carrier invoice.",
+  "phone.keypad": "Keypad",
+  "phone.keypadFailed": "The key could not be sent. The call may have ended.",
+  "phone.callerShown": "Shown to the recipient as {n}",
+  "phone.numbers.stopRenewal": "Stop renewing",
+  "phone.numbers.resumeRenewal": "Keep renewing",
+  "phone.numbers.endsOn": "Ends on {date}",
+  "phone.reason.answer_failed": "The call could not be connected. Try again.",
+  "phone.reason.bad_dtmf": "Those keys cannot be sent.",
+  "phone.reason.call_not_connected": "The call is not connected.",
+  "phone.reason.dtmf_unsupported": "This line cannot send keypad tones.",
+  "phone.reason.dtmf_failed": "The keys were not sent. Try again.",
+  "phone.reason.recording_delete_failed": "The recording could not be deleted. Try again.",
+  "phone.reason.forward_not_supported": "Forwarding is not available yet, so the caller was released.",
+  "phone.reason.outside_business_hours": "Outside business hours.",
+  "phone.settings.retentionDays": "Keep recordings for (days)",
+  "phone.settings.retentionHint": "0 keeps them until you delete them. Older recordings are removed automatically.",
+  "phone.reason.bad_retention": "The retention period must be between 0 and 3650 days."
 }

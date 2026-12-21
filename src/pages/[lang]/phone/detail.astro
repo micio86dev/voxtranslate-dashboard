@@ -92,6 +92,28 @@ const t = useTranslations(lang);
     </section>
 
     <!--
+      One line per capture, always rendered: a recording, a transcript or an analysis that
+      is off, failed or empty used to be a missing section, indistinguishable from a page
+      that had not loaded. The server stores why (`*_reason`, `*_error`).
+    -->
+    <section id="capture-status" class="card grid gap-2" aria-labelledby="cap-h">
+      <h2 id="cap-h" class="text-sm font-semibold">{t('phone.cap.title')}</h2>
+      <dl class="grid gap-1 text-sm">
+        {
+          ['recording', 'transcript', 'analysis'].map((k) => (
+            <div class="flex flex-wrap justify-between gap-2" data-cap={k}>
+              <dt class="text-muted">{t(`phone.cap.${k}`)}</dt>
+              <dd>
+                <span data-cap-state={k} class="font-medium" />
+                <span data-cap-reason={k} class="block text-xs text-muted" />
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+
+    <!--
       This call's own recording (hotfix 0.16.1) — distinct from the browser room-recording
       flow in history/detail.astro, which a telephone leg never populates (#hotfix-0.16.1).
       Fetched on demand: the URL is short-lived, so it is never cached with the call detail.
@@ -153,6 +175,7 @@ const t = useTranslations(lang);
   import {
     createVoipContact,
     currentOrgId,
+    getEngines,
     getVoipCall,
     getVoipCallRecording,
   } from '../../../lib/api';
@@ -163,8 +186,9 @@ const t = useTranslations(lang);
     phaseFromStatus,
     refusalKey,
   } from '../../../scripts/phone-dialer';
-  import { shouldOfferSave } from '../../../scripts/phone-catalogue';
+  import { shouldOfferSave, tierLabel } from '../../../scripts/phone-catalogue';
   import { isRecordingUrlFresh, recordingFailureKey } from '../../../scripts/phone-recording';
+  import { captureStatus } from '../../../scripts/phone-capture';
 
   onPage('call-detail', async () => {
     const ctx = await boot();
@@ -208,7 +232,10 @@ const t = useTranslations(lang);
     set('recipient', call.recipient_e164);
     set('country', call.recipient_country);
     set('languages', `${call.source_language} → ${call.target_language}`);
-    set('tier', call.engine_id);
+    // The tier by its name, as the dialer showed it — never the internal id ("premium" is
+    // the product's "Pro", and a raw id read as the wrong tier).
+    const catalogue = await getEngines();
+    set('tier', tierLabel(catalogue.data?.engines ?? [], call.engine_id));
     set('duration', formatDuration(call.duration_seconds));
     set('status', t(`phase.${phaseFromStatus(call.status)}`));
 
@@ -289,6 +316,25 @@ const t = useTranslations(lang);
         $('save-done')?.classList.remove('hidden');
         $('save-form')?.classList.add('hidden');
       });
+    }
+
+    const caps = captureStatus(call);
+    const stateKey: Record<string, string> = {
+      available: 'phone.cap.state.available',
+      in_progress: 'phone.cap.state.inProgress',
+      off: 'phone.cap.state.off',
+      failed: 'phone.cap.state.failed',
+      deleted: 'phone.cap.state.deleted',
+    };
+    for (const k of ['recording', 'transcript', 'analysis'] as const) {
+      const line = caps[k];
+      const st = document.querySelector(`[data-cap-state="${k}"]`);
+      const why = document.querySelector(`[data-cap-reason="${k}"]`);
+      if (st) {
+        st.textContent = t(stateKey[line.state]);
+        st.classList.toggle('text-danger', line.state === 'failed');
+      }
+      if (why) why.textContent = line.reasonKey ? t(line.reasonKey) : '';
     }
 
     // Offer the conversation only when there is one to offer. A link into an empty

@@ -819,7 +819,10 @@
       "requirements_unsupported": "Diese Installation kann Anforderungen nicht über den Anbieter verwalten. Wenden Sie sich an einen Administrator.",
       "provider_rate_limited": "Der Telefonanbieter begrenzt derzeit die Anfragen. Versuchen Sie es in Kürze erneut.",
       "refresh_too_soon": "Warten Sie einen Moment, bevor Sie erneut aktualisieren.",
-      "too_many_requests": "Zu viele Anfragen in kurzer Zeit. Warten Sie eine Minute und versuchen Sie es erneut."
+      "too_many_requests": "Zu viele Anfragen in kurzer Zeit. Warten Sie eine Minute und versuchen Sie es erneut.",
+      "engine_not_available_on_phone": "Diese Stufe kann bei Telefonanrufen nicht verwendet werden. Wählen Sie eine andere.",
+      "engine_not_available": "Diese Stufe ist nicht verfügbar. Wählen Sie eine andere.",
+      "bad_attempt_key": "Beim Senden der Anfrage ist etwas schiefgelaufen. Bitte versuchen Sie es erneut."
     },
     "settings": {
       "title": "Einstellungen für Telefonanrufe",
@@ -1048,6 +1051,23 @@
       "timezone": "Zeitzone",
       "title": "Öffnungszeiten",
       "to": "Bis"
+    },
+    "rateStale": "Dieser Preis beruht auf einem etwas älteren Netztarif und enthält deshalb einen Sicherheitsaufschlag.",
+    "defaultTierIgnored": "Die Standardstufe Ihrer Organisation kann bei Telefonanrufen nicht verwendet werden, daher wird Standard berechnet.",
+    "diag": {
+      "title": "Ziel prüfen",
+      "hint": "Zeigt, wie eine Nummer berechnet würde und ob sie erlaubt wäre. Es wird kein Anruf getätigt und nichts berechnet.",
+      "run": "Prüfen",
+      "destination": "Ziel",
+      "allowed": "Erlaubt",
+      "yes": "Ja",
+      "no": "Nein",
+      "rate": "Netztarif",
+      "tier": "Stufe",
+      "price": "Preis",
+      "callerId": "Anruferkennung",
+      "provider": "Anbieter",
+      "notAllowed": "Nur Administratoren der Organisation können diese Prüfung ausführen."
     }
   },
   "live": {
@@ -1270,5 +1290,46 @@
       "button": "Drucken",
       "qrAlt": "QR-Code zum Starten eines Gesprächs"
     }
-  }
+  },
+  "phone.cap.title": "Status der Aufzeichnungen",
+  "phone.cap.recording": "Aufzeichnung",
+  "phone.cap.transcript": "Transkript",
+  "phone.cap.analysis": "KI-Zusammenfassung & Stimmung",
+  "phone.cap.state.available": "Verfügbar",
+  "phone.cap.state.inProgress": "In Arbeit",
+  "phone.cap.state.off": "Aus",
+  "phone.cap.state.failed": "Fehlgeschlagen",
+  "phone.cap.state.deleted": "Gelöscht",
+  "phone.cap.reason.not_requested": "Für diesen Anruf nicht angefordert.",
+  "phone.cap.reason.org_disabled": "Für Ihre Organisation deaktiviert.",
+  "phone.cap.reason.deployment_disabled": "In dieser Umgebung nicht verfügbar.",
+  "phone.cap.reason.unknown": "Kein Grund erfasst (Anruf vor dieser Protokollierung).",
+  "phone.cap.recordingFailed": "Der Anbieter konnte diesen Anruf nicht aufzeichnen.",
+  "phone.cap.recordingDeleted": "Die Aufzeichnung wurde gelöscht.",
+  "phone.cap.noSpeech": "Der Anruf endete ohne erfasste Sprache.",
+  "phone.cap.transcriptFailed": "Das Transkript konnte nicht erstellt werden.",
+  "phone.cap.ai.needs_transcript": "Benötigt ein Transkript, das dieser Anruf nicht hat.",
+  "phone.cap.ai.no_transcript": "Es gab kein Transkript zum Analysieren.",
+  "phone.cap.ai.insufficient_credits": "Nicht genug Guthaben bei der Analyse.",
+  "phone.cap.ai.failed": "Die Analyse ist nach mehreren Versuchen fehlgeschlagen.",
+  "phone.analytics.byOutcome": "Wie die Anrufe endeten",
+  "phone.analytics.byConsent": "Einwilligung zum Aufzeichnungshinweis",
+  "phone.analytics.awaitingMatch": "{n} abgeschlossene Anrufe warten noch auf den Abgleich mit der Anbieterrechnung.",
+  "phone.keypad": "Tastenfeld",
+  "phone.keypadFailed": "Die Taste konnte nicht gesendet werden. Der Anruf ist möglicherweise beendet.",
+  "phone.callerShown": "Der Empfänger sieht {n}",
+  "phone.numbers.stopRenewal": "Nicht verlängern",
+  "phone.numbers.resumeRenewal": "Weiter verlängern",
+  "phone.numbers.endsOn": "Endet am {date}",
+  "phone.reason.answer_failed": "Der Anruf konnte nicht verbunden werden. Versuche es erneut.",
+  "phone.reason.bad_dtmf": "Diese Tasten können nicht gesendet werden.",
+  "phone.reason.call_not_connected": "Der Anruf ist nicht verbunden.",
+  "phone.reason.dtmf_unsupported": "Diese Leitung kann keine Tastentöne senden.",
+  "phone.reason.dtmf_failed": "Die Tasten wurden nicht gesendet. Versuche es erneut.",
+  "phone.reason.recording_delete_failed": "Die Aufnahme konnte nicht gelöscht werden. Versuche es erneut.",
+  "phone.reason.forward_not_supported": "Die Weiterleitung ist noch nicht verfügbar, der Anrufer wurde freigegeben.",
+  "phone.reason.outside_business_hours": "Außerhalb der Geschäftszeiten.",
+  "phone.settings.retentionDays": "Aufnahmen aufbewahren (Tage)",
+  "phone.settings.retentionHint": "0 behält sie, bis du sie löschst. Ältere Aufnahmen werden automatisch entfernt.",
+  "phone.reason.bad_retention": "Die Aufbewahrungsdauer muss zwischen 0 und 3650 Tagen liegen."
 }
