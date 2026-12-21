@@ -1317,5 +1317,8 @@
   "phone.analytics.awaitingMatch": "{n} chiamate concluse attendono ancora l’abbinamento con la fattura del carrier.",
   "phone.keypad": "Tastierino",
   "phone.keypadFailed": "Impossibile inviare il tasto. La chiamata potrebbe essere terminata.",
-  "phone.callerShown": "Il destinatario vedrà {n}"
+  "phone.callerShown": "Il destinatario vedrà {n}",
+  "phone.numbers.stopRenewal": "Non rinnovare",
+  "phone.numbers.resumeRenewal": "Continua a rinnovare",
+  "phone.numbers.endsOn": "Termina il {date}"
 }

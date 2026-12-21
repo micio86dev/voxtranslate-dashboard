@@ -193,6 +193,7 @@ const t = useTranslations(lang);
     listTeams,
     listVoipNumbers,
     releaseVoipNumber,
+    setVoipNumberRenewal,
     saveVoipHours,
     saveVoipRouting,
     searchVoipNumbers,
@@ -586,10 +587,43 @@ const t = useTranslations(lang);
             // Asked twice, because somebody else may hold this number within the hour and
             // there is no getting it back.
             if (!confirm(t('phone.numbers.releaseConfirm'))) return;
-            await releaseVoipNumber(org, n.id);
+            const res = await releaseVoipNumber(org, n.id);
+            // A refused release used to vanish: the row reloaded unchanged and nothing said
+            // the carrier had not given the number back.
+            if (!res.ok) {
+              showError((res.data as unknown as { error?: string } | null)?.error ?? null);
+              return;
+            }
             await loadOwned();
           });
           actions.appendChild(release);
+
+          if (n.status === 'active' || n.status === 'suspended') {
+            const renewal = document.createElement('button');
+            renewal.type = 'button';
+            renewal.className = 'btn-ghost text-xs';
+            renewal.textContent = n.cancel_at_period_end
+              ? t('phone.numbers.resumeRenewal')
+              : t('phone.numbers.stopRenewal');
+            renewal.addEventListener('click', async () => {
+              const res = await setVoipNumberRenewal(org, n.id, !n.cancel_at_period_end);
+              if (!res.ok) {
+                showError((res.data as unknown as { error?: string } | null)?.error ?? null);
+                return;
+              }
+              await loadOwned();
+            });
+            actions.appendChild(renewal);
+            if (n.cancel_at_period_end && n.next_renewal_at) {
+              const ends = document.createElement('span');
+              ends.className = 'text-xs text-muted';
+              ends.textContent = t('phone.numbers.endsOn').replace(
+                '{date}',
+                new Date(n.next_renewal_at).toLocaleDateString(),
+              );
+              actions.appendChild(ends);
+            }
+          }
         }
 
         li.append(left, actions);
