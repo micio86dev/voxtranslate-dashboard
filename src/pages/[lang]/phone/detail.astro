@@ -153,6 +153,7 @@ const t = useTranslations(lang);
   import {
     createVoipContact,
     currentOrgId,
+    getEngines,
     getVoipCall,
     getVoipCallRecording,
   } from '../../../lib/api';
@@ -163,7 +164,7 @@ const t = useTranslations(lang);
     phaseFromStatus,
     refusalKey,
   } from '../../../scripts/phone-dialer';
-  import { shouldOfferSave } from '../../../scripts/phone-catalogue';
+  import { shouldOfferSave, tierLabel } from '../../../scripts/phone-catalogue';
   import { isRecordingUrlFresh, recordingFailureKey } from '../../../scripts/phone-recording';
 
   onPage('call-detail', async () => {
@@ -208,7 +209,10 @@ const t = useTranslations(lang);
     set('recipient', call.recipient_e164);
     set('country', call.recipient_country);
     set('languages', `${call.source_language} → ${call.target_language}`);
-    set('tier', call.engine_id);
+    // The tier by its name, as the dialer showed it — never the internal id ("premium" is
+    // the product's "Pro", and a raw id read as the wrong tier).
+    const catalogue = await getEngines();
+    set('tier', tierLabel(catalogue.data?.engines ?? [], call.engine_id));
     set('duration', formatDuration(call.duration_seconds));
     set('status', t(`phase.${phaseFromStatus(call.status)}`));
 

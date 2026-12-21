@@ -145,6 +145,24 @@ const t = useTranslations(lang);
       </label>
     </section>
 
+    <section class="card grid gap-3" aria-labelledby="diag-h">
+      <h2 id="diag-h" class="text-sm font-semibold">{t('phone.diag.title')}</h2>
+      <p class="text-xs text-muted">{t('phone.diag.hint')}</p>
+      <div class="grid gap-3 sm:grid-cols-[1fr_auto_auto]">
+        <input
+          id="diag-to"
+          type="tel"
+          class="field"
+          placeholder={t('phone.numberPh')}
+          aria-label={t('phone.number')}
+        />
+        <select id="diag-tier" class="field" aria-label={t('phone.tier')}></select>
+        <button id="diag-run" type="button" class="btn-secondary">{t('phone.diag.run')}</button>
+      </div>
+      <p id="diag-error" class="hidden text-sm text-danger" role="alert"></p>
+      <dl id="diag-out" class="hidden grid gap-1 text-sm"></dl>
+    </section>
+
     <div class="flex flex-wrap items-center gap-3">
       <button id="save" type="submit" class="btn-primary">{t('common.save')}</button>
       <p id="saved" class="hidden text-sm text-ok" role="status">{t('phone.settings.saved')}</p>
@@ -159,6 +177,7 @@ const t = useTranslations(lang);
   import {
     currentOrgId,
     getEngines,
+    getVoipDiagnostics,
     getVoipSettings,
     saveVoipSettings,
     type VoipSettings,
@@ -312,6 +331,74 @@ const t = useTranslations(lang);
       }
       fill(out.data);
       saved?.classList.remove('hidden');
+    });
+
+    // ---- diagnostics (admin): why would a call to this number be priced or refused? ----
+    const diagTier = sel('diag-tier');
+    const engineList = (await getEngines()).data?.engines ?? [];
+    for (const e of engineList.filter((x) => x.capabilities?.client_direct !== true)) {
+      const el = document.createElement('option');
+      el.value = e.id;
+      el.textContent = e.display_name;
+      diagTier?.appendChild(el);
+    }
+    $('diag-run')?.addEventListener('click', async () => {
+      const out = $('diag-out');
+      const err = $('diag-error');
+      err?.classList.add('hidden');
+      out?.classList.add('hidden');
+      const to = ($<HTMLInputElement>('diag-to')?.value ?? '').replace(/[\s\-().]/g, '');
+      if (!to) return;
+      const r = await getVoipDiagnostics(org, to.startsWith('+') ? to : `+${to}`, diagTier?.value);
+      if (!r.ok || !r.data) {
+        if (err) {
+          err.textContent = t(r.status === 404 ? 'phone.diag.notAllowed' : 'common.error');
+          err.classList.remove('hidden');
+        }
+        return;
+      }
+      const d = r.data;
+      const rows: [string, string][] = [
+        [t('phone.diag.destination'), `${d.destination} · ${d.country}`],
+        [
+          t('phone.diag.allowed'),
+          d.permission.allowed
+            ? t('phone.diag.yes')
+            : `${t('phone.diag.no')} (${d.permission.reason ?? ''})`,
+        ],
+        [
+          t('phone.diag.rate'),
+          `${d.rate.outcome} · ${d.rate.matched_prefix ?? '—'} · ${d.rate.origination ?? '—'}`,
+        ],
+        [t('phone.diag.tier'), d.engine.id ?? d.engine.error ?? '—'],
+        [
+          t('phone.diag.price'),
+          d.quote && d.quote.ok
+            ? `$${Number(d.quote.price_per_minute).toFixed(4)} ${t('phone.perMinute')}`
+            : '—',
+        ],
+        [
+          t('phone.diag.callerId'),
+          d.caller_id.ok ? (d.caller_id.resolved ?? '') : t('phone.diag.no'),
+        ],
+        [t('phone.diag.provider'), `${d.provider.id} · ${d.provider.region}`],
+        [t('phone.balance'), `${d.balance_credits}`],
+      ];
+      if (out) {
+        out.replaceChildren();
+        for (const [k, v] of rows) {
+          const row = document.createElement('div');
+          row.className = 'flex justify-between gap-2';
+          const dt = document.createElement('dt');
+          dt.className = 'text-muted';
+          dt.textContent = k;
+          const dd = document.createElement('dd');
+          dd.textContent = v;
+          row.append(dt, dd);
+          out.appendChild(row);
+        }
+        out.classList.remove('hidden');
+      }
     });
   });
 </script>

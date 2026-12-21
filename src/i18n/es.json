@@ -819,7 +819,10 @@
       "requirements_unsupported": "Esta instalación no puede gestionar requisitos a través del proveedor. Consulta a un administrador.",
       "provider_rate_limited": "El proveedor telefónico está limitando las solicitudes. Vuelve a intentarlo en breve.",
       "refresh_too_soon": "Espera un momento antes de actualizar de nuevo.",
-      "too_many_requests": "Demasiadas solicitudes en poco tiempo. Espera un minuto e inténtalo de nuevo."
+      "too_many_requests": "Demasiadas solicitudes en poco tiempo. Espera un minuto e inténtalo de nuevo.",
+      "engine_not_available_on_phone": "Este nivel no se puede usar en llamadas telefónicas. Elige otro.",
+      "engine_not_available": "Ese nivel no está disponible. Elige otro.",
+      "bad_attempt_key": "Algo salió mal al enviar la solicitud. Inténtalo de nuevo."
     },
     "settings": {
       "title": "Ajustes de llamadas telefónicas",
@@ -1048,6 +1051,23 @@
       "timezone": "Zona horaria",
       "title": "Horario",
       "to": "A"
+    },
+    "rateStale": "Este precio se basa en una tarifa del operador algo antigua, por lo que incluye un margen de seguridad.",
+    "defaultTierIgnored": "El nivel predeterminado de tu organización no se puede usar en llamadas telefónicas, así que se cotiza Standard.",
+    "diag": {
+      "title": "Comprobar un destino",
+      "hint": "Muestra cómo se tarificaría un número y si estaría permitido. No realiza llamadas y no cuesta nada.",
+      "run": "Comprobar",
+      "destination": "Destino",
+      "allowed": "Permitido",
+      "yes": "Sí",
+      "no": "No",
+      "rate": "Tarifa del operador",
+      "tier": "Nivel",
+      "price": "Precio",
+      "callerId": "Identificador de llamada",
+      "provider": "Proveedor",
+      "notAllowed": "Solo los administradores de la organización pueden hacer esta comprobación."
     }
   },
   "live": {

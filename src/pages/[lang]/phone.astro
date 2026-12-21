@@ -194,6 +194,7 @@ const t = useTranslations(lang);
           </div>
         </dl>
         <p class="mt-2 text-xs text-muted">{t('phone.reserveHint')}</p>
+        <p id="quote-notes" class="mt-2 hidden text-xs text-warn" role="status"></p>
       </section>
 
       <section class="card" aria-labelledby="recent-h">
@@ -252,6 +253,7 @@ const t = useTranslations(lang);
     groupedLanguageOptions,
     keepLanguage,
     languageForNumber,
+    phoneEngines,
     primaryNumber,
     usableCallerIds,
     validateDial,
@@ -469,6 +471,19 @@ const t = useTranslations(lang);
       if (balance) balance.textContent = `$${formatCredits(q.balance_credits)}`;
       if (reserve) reserve.textContent = `$${formatCredits(q.reserve_credits)}`;
       renderDisclosure(q);
+      renderQuoteNotes(q);
+    }
+
+    // Two things the customer is owed when they differ from what they expected: that the
+    // price rests on an old rate, and that their org's default tier was not the one quoted.
+    function renderQuoteNotes(q: VoipQuote) {
+      const el = $('quote-notes');
+      if (!el) return;
+      const notes: string[] = [];
+      if (q.rate_stale) notes.push(t('phone.rateStale'));
+      if (q.ignored_default_engine) notes.push(t('phone.defaultTierIgnored'));
+      el.textContent = notes.join(' ');
+      el.classList.toggle('hidden', notes.length === 0);
     }
 
     // ---- catalogues ---------------------------------------------------------
@@ -540,7 +555,8 @@ const t = useTranslations(lang);
         listVoipNumbers(org),
       ]);
 
-      engines = engineRes.data?.engines ?? [];
+      // Voice cloning is meetings-only; a phone call is never offered it.
+      engines = phoneEngines(engineRes.data?.engines ?? []);
       if (langRes.data) {
         catalogue = { languages: langRes.data.languages, regions: langRes.data.regions };
       }
