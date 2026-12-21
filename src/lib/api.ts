@@ -1368,6 +1368,17 @@ export function hangUpVoipCall(orgId: string, callId: string): Promise<ApiResult
   return request('POST', `/api/business/organizations/${orgId}/voip/calls/${callId}/hangup`);
 }
 
+/** The operator's keypad: DTMF digits (`0-9 * # A-D`, `w` = pause) to the far party. */
+export function sendVoipDtmf(
+  orgId: string,
+  callId: string,
+  digits: string,
+): Promise<ApiResult<{ sent: boolean }>> {
+  return request('POST', `/api/business/organizations/${orgId}/voip/calls/${callId}/dtmf`, {
+    digits,
+  });
+}
+
 /**
  * A short-lived signed URL to this call's own recording (hotfix 0.16.1) — distinct from
  * the browser room-recording endpoint above, which a telephone leg never populates.

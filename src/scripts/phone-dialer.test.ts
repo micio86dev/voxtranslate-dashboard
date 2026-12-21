@@ -13,6 +13,7 @@ import {
   refusalDetailKey,
   refusedBalance,
   joinUrl,
+  operatorJoinUrl,
   looksDialable,
   normaliseDestination,
   numberProblem,
@@ -454,5 +455,20 @@ describe('one click, one call', () => {
     expect(nextAttemptKey('dial-abc12345', true)).not.toBe('dial-abc12345');
     expect(nextAttemptKey('dial-abc12345', null)).not.toBe('dial-abc12345');
     expect(nextAttemptKey(null, false)).toMatch(/^dial-/);
+  });
+});
+
+describe('operatorJoinUrl', () => {
+  const O = '2b489d19-92c1-4f31-92cf-a84c920ef07c';
+  const C = '70e0f9c3-c64f-45e4-aa2a-b5c9397a6f34';
+  it('links by ids, never by room', () => {
+    expect(operatorJoinUrl('https://app.voxtranslate.app/', O, C)).toBe(
+      `https://app.voxtranslate.app/?phone_org=${O}&phone_call=${C}`,
+    );
+  });
+  it('gives no link without two real ids', () => {
+    expect(operatorJoinUrl('https://app.voxtranslate.app', O, null)).toBeNull();
+    expect(operatorJoinUrl('https://app.voxtranslate.app', 'x', C)).toBeNull();
+    expect(operatorJoinUrl('', O, C)).toBeNull();
   });
 });

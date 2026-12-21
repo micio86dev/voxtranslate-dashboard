@@ -1314,5 +1314,7 @@
   "phone.cap.ai.failed": "L’analyse a échoué après plusieurs tentatives.",
   "phone.analytics.byOutcome": "Comment les appels se sont terminés",
   "phone.analytics.byConsent": "Consentement à l’avis d’enregistrement",
-  "phone.analytics.awaitingMatch": "{n} appels terminés attendent encore le rapprochement avec la facture de l’opérateur."
+  "phone.analytics.awaitingMatch": "{n} appels terminés attendent encore le rapprochement avec la facture de l’opérateur.",
+  "phone.keypad": "Clavier",
+  "phone.keypadFailed": "La touche n’a pas pu être envoyée. L’appel est peut-être terminé."
 }
