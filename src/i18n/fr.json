@@ -1290,5 +1290,26 @@
       "button": "Imprimer",
       "qrAlt": "QR code pour démarrer une conversation"
     }
-  }
+  },
+  "phone.cap.title": "État des captures",
+  "phone.cap.recording": "Enregistrement",
+  "phone.cap.transcript": "Transcription",
+  "phone.cap.analysis": "Résumé et sentiment IA",
+  "phone.cap.state.available": "Disponible",
+  "phone.cap.state.inProgress": "En cours",
+  "phone.cap.state.off": "Désactivé",
+  "phone.cap.state.failed": "Échec",
+  "phone.cap.state.deleted": "Supprimé",
+  "phone.cap.reason.not_requested": "Non demandé pour cet appel.",
+  "phone.cap.reason.org_disabled": "Désactivé pour votre organisation.",
+  "phone.cap.reason.deployment_disabled": "Indisponible sur cet environnement.",
+  "phone.cap.reason.unknown": "Aucun motif enregistré (appel antérieur à ce suivi).",
+  "phone.cap.recordingFailed": "Le fournisseur n’a pas pu enregistrer cet appel.",
+  "phone.cap.recordingDeleted": "L’enregistrement a été supprimé.",
+  "phone.cap.noSpeech": "L’appel s’est terminé sans parole capturée.",
+  "phone.cap.transcriptFailed": "La transcription n’a pas pu être produite.",
+  "phone.cap.ai.needs_transcript": "Nécessite une transcription, que cet appel n’a pas.",
+  "phone.cap.ai.no_transcript": "Aucune transcription à analyser.",
+  "phone.cap.ai.insufficient_credits": "Crédits insuffisants au moment de l’analyse.",
+  "phone.cap.ai.failed": "L’analyse a échoué après plusieurs tentatives."
 }

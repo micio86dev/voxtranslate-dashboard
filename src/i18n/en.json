@@ -1290,5 +1290,26 @@
       "button": "Print",
       "qrAlt": "QR code to start a conversation"
     }
-  }
+  },
+  "phone.cap.title": "Capture status",
+  "phone.cap.recording": "Recording",
+  "phone.cap.transcript": "Transcript",
+  "phone.cap.analysis": "AI summary & sentiment",
+  "phone.cap.state.available": "Available",
+  "phone.cap.state.inProgress": "In progress",
+  "phone.cap.state.off": "Off",
+  "phone.cap.state.failed": "Failed",
+  "phone.cap.state.deleted": "Deleted",
+  "phone.cap.reason.not_requested": "Not requested for this call.",
+  "phone.cap.reason.org_disabled": "Turned off for your organisation.",
+  "phone.cap.reason.deployment_disabled": "Not available on this deployment.",
+  "phone.cap.reason.unknown": "No reason was recorded (call placed before this was tracked).",
+  "phone.cap.recordingFailed": "The provider could not record this call.",
+  "phone.cap.recordingDeleted": "The recording was deleted.",
+  "phone.cap.noSpeech": "The call ended with no speech captured.",
+  "phone.cap.transcriptFailed": "The transcript could not be produced.",
+  "phone.cap.ai.needs_transcript": "Needs a transcript, which this call does not have.",
+  "phone.cap.ai.no_transcript": "There was no transcript to analyse.",
+  "phone.cap.ai.insufficient_credits": "Not enough credits when the analysis ran.",
+  "phone.cap.ai.failed": "The analysis failed after several attempts."
 }

@@ -1162,6 +1162,12 @@ export interface VoipQuote {
   /** Priced from a rate older than the fresh window, with a safety margin added. */
   rate_stale?: boolean;
   rate_age_days?: number | null;
+  /** Per capture, why it is NOT on for this quote (null = it is). */
+  capture_blocked?: {
+    recording: string | null;
+    transcription: string | null;
+    ai_analysis: string | null;
+  };
 }
 
 export interface VoipCallSummary {
@@ -1198,6 +1204,13 @@ export interface VoipCallDetail extends Omit<VoipCallSummary, 'recipient_masked'
   answered_at?: string | null;
   /** The number the call was placed FROM, as the recipient saw it. */
   caller_e164?: string | null;
+  /** Why a capture is NOT happening (`not_requested`, `org_disabled`, `deployment_disabled`,
+   *  `needs_transcript`); null when it is. */
+  recording_reason?: string | null;
+  transcription_reason?: string | null;
+  ai_analysis_reason?: string | null;
+  ai_analysis_error?: string | null;
+  recording_error?: string | null;
   /** Credits held when the call was placed; null on calls that predate the field. */
   reserved_credits?: number | null;
   /** The provider's own reason the call ended, and the SIP code. Null = not reported. */

@@ -1290,5 +1290,26 @@
       "button": "Imprimir",
       "qrAlt": "QR para iniciar una conversación"
     }
-  }
+  },
+  "phone.cap.title": "Estado de las capturas",
+  "phone.cap.recording": "Grabación",
+  "phone.cap.transcript": "Transcripción",
+  "phone.cap.analysis": "Resumen y sentimiento IA",
+  "phone.cap.state.available": "Disponible",
+  "phone.cap.state.inProgress": "En curso",
+  "phone.cap.state.off": "Desactivada",
+  "phone.cap.state.failed": "Fallida",
+  "phone.cap.state.deleted": "Eliminada",
+  "phone.cap.reason.not_requested": "No solicitada para esta llamada.",
+  "phone.cap.reason.org_disabled": "Desactivada para tu organización.",
+  "phone.cap.reason.deployment_disabled": "No disponible en este entorno.",
+  "phone.cap.reason.unknown": "No se registró ningún motivo (llamada anterior a este seguimiento).",
+  "phone.cap.recordingFailed": "El proveedor no pudo grabar esta llamada.",
+  "phone.cap.recordingDeleted": "La grabación fue eliminada.",
+  "phone.cap.noSpeech": "La llamada terminó sin voz capturada.",
+  "phone.cap.transcriptFailed": "No se pudo generar la transcripción.",
+  "phone.cap.ai.needs_transcript": "Necesita una transcripción, que esta llamada no tiene.",
+  "phone.cap.ai.no_transcript": "No había transcripción que analizar.",
+  "phone.cap.ai.insufficient_credits": "Créditos insuficientes cuando se ejecutó el análisis.",
+  "phone.cap.ai.failed": "El análisis falló tras varios intentos."
 }

@@ -1290,5 +1290,26 @@
       "button": "Drucken",
       "qrAlt": "QR-Code zum Starten eines Gesprächs"
     }
-  }
+  },
+  "phone.cap.title": "Status der Aufzeichnungen",
+  "phone.cap.recording": "Aufzeichnung",
+  "phone.cap.transcript": "Transkript",
+  "phone.cap.analysis": "KI-Zusammenfassung & Stimmung",
+  "phone.cap.state.available": "Verfügbar",
+  "phone.cap.state.inProgress": "In Arbeit",
+  "phone.cap.state.off": "Aus",
+  "phone.cap.state.failed": "Fehlgeschlagen",
+  "phone.cap.state.deleted": "Gelöscht",
+  "phone.cap.reason.not_requested": "Für diesen Anruf nicht angefordert.",
+  "phone.cap.reason.org_disabled": "Für Ihre Organisation deaktiviert.",
+  "phone.cap.reason.deployment_disabled": "In dieser Umgebung nicht verfügbar.",
+  "phone.cap.reason.unknown": "Kein Grund erfasst (Anruf vor dieser Protokollierung).",
+  "phone.cap.recordingFailed": "Der Anbieter konnte diesen Anruf nicht aufzeichnen.",
+  "phone.cap.recordingDeleted": "Die Aufzeichnung wurde gelöscht.",
+  "phone.cap.noSpeech": "Der Anruf endete ohne erfasste Sprache.",
+  "phone.cap.transcriptFailed": "Das Transkript konnte nicht erstellt werden.",
+  "phone.cap.ai.needs_transcript": "Benötigt ein Transkript, das dieser Anruf nicht hat.",
+  "phone.cap.ai.no_transcript": "Es gab kein Transkript zum Analysieren.",
+  "phone.cap.ai.insufficient_credits": "Nicht genug Guthaben bei der Analyse.",
+  "phone.cap.ai.failed": "Die Analyse ist nach mehreren Versuchen fehlgeschlagen."
 }
