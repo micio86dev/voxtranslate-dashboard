@@ -1328,5 +1328,8 @@
   "phone.reason.dtmf_failed": "Die Tasten wurden nicht gesendet. Versuche es erneut.",
   "phone.reason.recording_delete_failed": "Die Aufnahme konnte nicht gelöscht werden. Versuche es erneut.",
   "phone.reason.forward_not_supported": "Die Weiterleitung ist noch nicht verfügbar, der Anrufer wurde freigegeben.",
-  "phone.reason.outside_business_hours": "Außerhalb der Geschäftszeiten."
+  "phone.reason.outside_business_hours": "Außerhalb der Geschäftszeiten.",
+  "phone.settings.retentionDays": "Aufnahmen aufbewahren (Tage)",
+  "phone.settings.retentionHint": "0 behält sie, bis du sie löschst. Ältere Aufnahmen werden automatisch entfernt.",
+  "phone.reason.bad_retention": "Die Aufbewahrungsdauer muss zwischen 0 und 3650 Tagen liegen."
 }

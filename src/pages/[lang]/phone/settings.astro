@@ -139,6 +139,11 @@ const t = useTranslations(lang);
         <label for="default-tier" class="label">{t('phone.settings.defaultTier')}</label>
         <select id="default-tier" class="field"></select>
       </div>
+      <div>
+        <label for="retention-days" class="label">{t('phone.settings.retentionDays')}</label>
+        <input id="retention-days" type="number" min="0" max="3650" class="field" />
+        <p class="mt-1 text-xs text-muted">{t('phone.settings.retentionHint')}</p>
+      </div>
       <label class="flex items-center gap-2 text-sm sm:col-span-2">
         <input id="require-project" type="checkbox" class="checkbox" />
         {t('phone.settings.requireProject')}
@@ -224,6 +229,7 @@ const t = useTranslations(lang);
     const perOrg = num('per-org');
     const defaultTier = sel('default-tier');
     const requireProject = check('require-project');
+    const retentionDays = num('retention-days');
     const consentWarning = $('consent-warning');
     const saved = $('saved');
     const saveError = $('save-error');
@@ -244,6 +250,7 @@ const t = useTranslations(lang);
       if (perUser) perUser.value = String(s.max_concurrent_per_user);
       if (perOrg) perOrg.value = String(s.max_concurrent_per_org);
       if (requireProject) requireProject.checked = s.require_project;
+      if (retentionDays) retentionDays.value = String(s.recording_retention_days ?? 0);
       if (defaultTier) defaultTier.value = s.default_engine_id ?? '';
       syncConsentWarning();
     }
@@ -314,6 +321,7 @@ const t = useTranslations(lang);
         max_concurrent_per_org: Number(perOrg?.value || 0),
         default_engine_id: defaultTier?.value || null,
         require_project: !!requireProject?.checked,
+        recording_retention_days: Number(retentionDays?.value || 0),
       };
 
       const out = await saveVoipSettings(org, body);

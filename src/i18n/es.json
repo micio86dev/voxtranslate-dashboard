@@ -1328,5 +1328,8 @@
   "phone.reason.dtmf_failed": "Las teclas no se enviaron. Inténtalo de nuevo.",
   "phone.reason.recording_delete_failed": "No se pudo eliminar la grabación. Inténtalo de nuevo.",
   "phone.reason.forward_not_supported": "El desvío aún no está disponible, así que se liberó al llamante.",
-  "phone.reason.outside_business_hours": "Fuera del horario de atención."
+  "phone.reason.outside_business_hours": "Fuera del horario de atención.",
+  "phone.settings.retentionDays": "Conservar las grabaciones durante (días)",
+  "phone.settings.retentionHint": "0 las conserva hasta que las elimines. Las grabaciones más antiguas se eliminan automáticamente.",
+  "phone.reason.bad_retention": "El periodo de conservación debe estar entre 0 y 3650 días."
 }
