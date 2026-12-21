@@ -744,6 +744,21 @@
       "targetLanguageRequired": "Choose the language they speak.",
       "tierRequired": "Choose a translation tier."
     },
+    "refusalDetail": {
+      "subscription_inactive": "Your organisation has no active Business or Enterprise subscription.",
+      "org_disabled": "Phone calls are switched off in your organisation settings.",
+      "rollout_disabled": "Phone calls are not available on this deployment yet.",
+      "not_in_rollout_list": "Your organisation is not on the early-access list for phone calls.",
+      "country_blocked_globally": "This country is blocked on this deployment.",
+      "country_blocked_by_org": "This country is on your organisation's blocked list.",
+      "country_not_in_global_allowlist": "This country is not on the allowed list for this deployment.",
+      "country_not_in_org_allowlist": "This country is not on your organisation's allowed list.",
+      "international_disabled": "International calls are switched off for your organisation.",
+      "china_disabled": "Calls to China are not enabled on this deployment.",
+      "china_route_unvalidated": "Calls to China need a validated route, and none is recorded.",
+      "rate_missing": "No price is stored for this destination. An administrator needs to refresh the rate deck.",
+      "rate_expired": "The stored price for this destination is too old. An administrator needs to refresh the rate deck."
+    },
     "reason": {
       "generic": "The call could not be placed. Please try again.",
       "busy": "The line was busy.",

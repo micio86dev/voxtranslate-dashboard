@@ -10,6 +10,8 @@ import {
   hasReasonCopy,
   isMicLive,
   isTerminal,
+  refusalDetailKey,
+  refusedBalance,
   joinUrl,
   looksDialable,
   normaliseDestination,
@@ -386,5 +388,33 @@ describe('estimateCost and binary floating point', () => {
     }
     expect(under).toBe(0);
     expect(over).toBe(0);
+  });
+});
+
+describe('refusal detail', () => {
+  it('maps a known server cause to its copy key', () => {
+    expect(refusalDetailKey('subscription_inactive')).toBe(
+      'phone.refusalDetail.subscription_inactive',
+    );
+    expect(refusalDetailKey('rate_expired')).toBe('phone.refusalDetail.rate_expired');
+  });
+
+  it('returns null for nothing or for a cause this build has no copy for', () => {
+    expect(refusalDetailKey(null)).toBeNull();
+    expect(refusalDetailKey(undefined)).toBeNull();
+    expect(refusalDetailKey('something_new')).toBeNull();
+  });
+});
+
+describe('refused balance', () => {
+  it('uses the credits the server sent on a refusal, zero included', () => {
+    expect(refusedBalance({ balance_credits: 5760 })).toBe(5760);
+    expect(refusedBalance({ balance_credits: 0 })).toBe(0);
+  });
+
+  it('is null (a dash) only when the server really sent none', () => {
+    expect(refusedBalance(null)).toBeNull();
+    expect(refusedBalance({})).toBeNull();
+    expect(refusedBalance({ balance_credits: 'x' })).toBeNull();
   });
 });
