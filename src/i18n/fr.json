@@ -822,7 +822,16 @@
       "too_many_requests": "Trop de requêtes en peu de temps. Patientez une minute puis réessayez.",
       "engine_not_available_on_phone": "Ce niveau ne peut pas être utilisé pour les appels téléphoniques. Choisissez-en un autre.",
       "engine_not_available": "Ce niveau n'est pas disponible. Choisissez-en un autre.",
-      "bad_attempt_key": "Un problème est survenu lors de l'envoi de la demande. Réessayez."
+      "bad_attempt_key": "Un problème est survenu lors de l'envoi de la demande. Réessayez.",
+      "answer_failed": "L'appel n'a pas pu être connecté. Réessayez.",
+      "bad_dtmf": "Ces touches ne peuvent pas être envoyées.",
+      "call_not_connected": "L'appel n'est pas connecté.",
+      "dtmf_unsupported": "Cette ligne ne peut pas envoyer de tonalités.",
+      "dtmf_failed": "Les touches n'ont pas été envoyées. Réessayez.",
+      "recording_delete_failed": "L'enregistrement n'a pas pu être supprimé. Réessayez.",
+      "forward_not_supported": "Le transfert n'est pas encore disponible : l'appelant a été libéré.",
+      "outside_business_hours": "Hors des heures ouvrables.",
+      "bad_retention": "La durée de conservation doit être comprise entre 0 et 3650 jours."
     },
     "settings": {
       "title": "Paramètres des appels téléphoniques",
@@ -852,7 +861,9 @@
       "perOrg": "Appels simultanés de l'organisation",
       "defaultTier": "Niveau de traduction par défaut",
       "requireProject": "Exiger un projet pour chaque appel",
-      "saved": "Paramètres enregistrés."
+      "saved": "Paramètres enregistrés.",
+      "retentionDays": "Conserver les enregistrements pendant (jours)",
+      "retentionHint": "0 les conserve jusqu'à leur suppression manuelle. Les enregistrements plus anciens sont supprimés automatiquement."
     },
     "detail": {
       "title": "Détail de l'appel",
@@ -999,7 +1010,10 @@
       "tab": "Numéros",
       "title": "Numéros",
       "verify": "Vérifier",
-      "verifying": "Vérification lancée"
+      "verifying": "Vérification lancée",
+      "stopRenewal": "Ne pas renouveler",
+      "resumeRenewal": "Continuer à renouveler",
+      "endsOn": "Se termine le {date}"
     },
     "routing": {
       "answer": "Répondre",
@@ -1038,7 +1052,10 @@
       "spent": "Dépensé en téléphonie",
       "tab": "Statistiques",
       "title": "Statistiques téléphone",
-      "window": "30 derniers jours"
+      "window": "30 derniers jours",
+      "byOutcome": "Comment les appels se sont terminés",
+      "byConsent": "Consentement à l’avis d’enregistrement",
+      "awaitingMatch": "{n} appels terminés attendent encore le rapprochement avec la facture de l’opérateur."
     },
     "hours": {
       "always": "Ouvert à toute heure",
@@ -1067,8 +1084,46 @@
       "price": "Prix",
       "callerId": "Numéro affiché",
       "provider": "Fournisseur",
-      "notAllowed": "Seuls les administrateurs de l'organisation peuvent lancer cette vérification."
-    }
+      "notAllowed": "Seuls les administrateurs de l'organisation peuvent lancer cette vérification.",
+      "rateRow": "ligne tarifaire",
+      "outcome": {
+        "Found": "Tarif trouvé",
+        "Stale": "Tarif plus ancien que d’habitude (marge de sécurité appliquée)",
+        "NoRow": "Aucun tarif pour cette destination",
+        "Expired": "Tarif trop ancien pour être utilisé"
+      }
+    },
+    "cap": {
+      "title": "État des captures",
+      "recording": "Enregistrement",
+      "transcript": "Transcription",
+      "analysis": "Résumé et sentiment IA",
+      "state": {
+        "available": "Disponible",
+        "inProgress": "En cours",
+        "off": "Désactivé",
+        "failed": "Échec",
+        "deleted": "Supprimé"
+      },
+      "reason": {
+        "not_requested": "Non demandé pour cet appel.",
+        "org_disabled": "Désactivé pour votre organisation.",
+        "deployment_disabled": "Indisponible sur cet environnement.",
+        "unknown": "Aucun motif enregistré (appel antérieur à ce suivi)."
+      },
+      "recordingFailed": "Le fournisseur n’a pas pu enregistrer cet appel.",
+      "recordingDeleted": "L’enregistrement a été supprimé.",
+      "noSpeech": "L’appel s’est terminé sans parole capturée.",
+      "transcriptFailed": "La transcription n’a pas pu être produite.",
+      "ai": {
+        "needs_transcript": "Nécessite une transcription, que cet appel n’a pas.",
+        "no_transcript": "Aucune transcription à analyser.",
+        "insufficient_credits": "Crédits insuffisants au moment de l’analyse.",
+        "failed": "L’analyse a échoué après plusieurs tentatives."
+      }
+    },
+    "keypadFailed": "La touche n’a pas pu être envoyée. L’appel est peut-être terminé.",
+    "callerShown": "Le destinataire verra {n}"
   },
   "live": {
     "nav": "Live Connect",
@@ -1290,46 +1345,5 @@
       "button": "Imprimer",
       "qrAlt": "QR code pour démarrer une conversation"
     }
-  },
-  "phone.cap.title": "État des captures",
-  "phone.cap.recording": "Enregistrement",
-  "phone.cap.transcript": "Transcription",
-  "phone.cap.analysis": "Résumé et sentiment IA",
-  "phone.cap.state.available": "Disponible",
-  "phone.cap.state.inProgress": "En cours",
-  "phone.cap.state.off": "Désactivé",
-  "phone.cap.state.failed": "Échec",
-  "phone.cap.state.deleted": "Supprimé",
-  "phone.cap.reason.not_requested": "Non demandé pour cet appel.",
-  "phone.cap.reason.org_disabled": "Désactivé pour votre organisation.",
-  "phone.cap.reason.deployment_disabled": "Indisponible sur cet environnement.",
-  "phone.cap.reason.unknown": "Aucun motif enregistré (appel antérieur à ce suivi).",
-  "phone.cap.recordingFailed": "Le fournisseur n’a pas pu enregistrer cet appel.",
-  "phone.cap.recordingDeleted": "L’enregistrement a été supprimé.",
-  "phone.cap.noSpeech": "L’appel s’est terminé sans parole capturée.",
-  "phone.cap.transcriptFailed": "La transcription n’a pas pu être produite.",
-  "phone.cap.ai.needs_transcript": "Nécessite une transcription, que cet appel n’a pas.",
-  "phone.cap.ai.no_transcript": "Aucune transcription à analyser.",
-  "phone.cap.ai.insufficient_credits": "Crédits insuffisants au moment de l’analyse.",
-  "phone.cap.ai.failed": "L’analyse a échoué après plusieurs tentatives.",
-  "phone.analytics.byOutcome": "Comment les appels se sont terminés",
-  "phone.analytics.byConsent": "Consentement à l’avis d’enregistrement",
-  "phone.analytics.awaitingMatch": "{n} appels terminés attendent encore le rapprochement avec la facture de l’opérateur.",
-  "phone.keypad": "Clavier",
-  "phone.keypadFailed": "La touche n’a pas pu être envoyée. L’appel est peut-être terminé.",
-  "phone.callerShown": "Le destinataire verra {n}",
-  "phone.numbers.stopRenewal": "Ne pas renouveler",
-  "phone.numbers.resumeRenewal": "Continuer à renouveler",
-  "phone.numbers.endsOn": "Se termine le {date}",
-  "phone.reason.answer_failed": "L'appel n'a pas pu être connecté. Réessayez.",
-  "phone.reason.bad_dtmf": "Ces touches ne peuvent pas être envoyées.",
-  "phone.reason.call_not_connected": "L'appel n'est pas connecté.",
-  "phone.reason.dtmf_unsupported": "Cette ligne ne peut pas envoyer de tonalités.",
-  "phone.reason.dtmf_failed": "Les touches n'ont pas été envoyées. Réessayez.",
-  "phone.reason.recording_delete_failed": "L'enregistrement n'a pas pu être supprimé. Réessayez.",
-  "phone.reason.forward_not_supported": "Le transfert n'est pas encore disponible : l'appelant a été libéré.",
-  "phone.reason.outside_business_hours": "Hors des heures ouvrables.",
-  "phone.settings.retentionDays": "Conserver les enregistrements pendant (jours)",
-  "phone.settings.retentionHint": "0 les conserve jusqu'à leur suppression manuelle. Les enregistrements plus anciens sont supprimés automatiquement.",
-  "phone.reason.bad_retention": "La durée de conservation doit être comprise entre 0 et 3650 jours."
+  }
 }
