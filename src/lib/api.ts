@@ -1585,6 +1585,8 @@ export interface VoipNumber {
   /** What the customer pays each month, as a decimal string. */
   customer_monthly_usd?: string | null;
   next_renewal_at?: string | null;
+  /** The owner chose not to renew: the line is given back at `next_renewal_at`. */
+  cancel_at_period_end?: boolean;
   regulatory_requirement?: string | null;
 }
 
@@ -1671,6 +1673,17 @@ export function checkVoipVerification(
 /** Give a number back. Irreversible: somebody else may hold it an hour later. */
 export function releaseVoipNumber(orgId: string, numberId: string): Promise<ApiResult<unknown>> {
   return request('DELETE', `/api/business/organizations/${orgId}/voip/numbers/${numberId}`);
+}
+
+/** Stop (or resume) renewing a number; it is released when the paid period ends. */
+export function setVoipNumberRenewal(
+  orgId: string,
+  numberId: string,
+  cancel: boolean,
+): Promise<ApiResult<{ cancel_at_period_end: boolean; ends_at: string | null }>> {
+  return request('POST', `/api/business/organizations/${orgId}/voip/numbers/${numberId}/renewal`, {
+    cancel,
+  });
 }
 
 /** What happens when somebody calls a number (spec 0116). */

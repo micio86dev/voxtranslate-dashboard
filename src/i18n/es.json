@@ -1317,5 +1317,8 @@
   "phone.analytics.awaitingMatch": "{n} llamadas completadas aún esperan conciliarse con la factura del operador.",
   "phone.keypad": "Teclado",
   "phone.keypadFailed": "No se pudo enviar la tecla. Es posible que la llamada haya terminado.",
-  "phone.callerShown": "El destinatario verá {n}"
+  "phone.callerShown": "El destinatario verá {n}",
+  "phone.numbers.stopRenewal": "No renovar",
+  "phone.numbers.resumeRenewal": "Seguir renovando",
+  "phone.numbers.endsOn": "Termina el {date}"
 }

@@ -1317,5 +1317,8 @@
   "phone.analytics.awaitingMatch": "{n} appels terminés attendent encore le rapprochement avec la facture de l’opérateur.",
   "phone.keypad": "Clavier",
   "phone.keypadFailed": "La touche n’a pas pu être envoyée. L’appel est peut-être terminé.",
-  "phone.callerShown": "Le destinataire verra {n}"
+  "phone.callerShown": "Le destinataire verra {n}",
+  "phone.numbers.stopRenewal": "Ne pas renouveler",
+  "phone.numbers.resumeRenewal": "Continuer à renouveler",
+  "phone.numbers.endsOn": "Se termine le {date}"
 }
