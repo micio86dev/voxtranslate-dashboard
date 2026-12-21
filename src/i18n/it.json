@@ -1314,5 +1314,7 @@
   "phone.cap.ai.failed": "L’analisi non è riuscita dopo diversi tentativi.",
   "phone.analytics.byOutcome": "Come sono finite le chiamate",
   "phone.analytics.byConsent": "Consenso all’avviso di registrazione",
-  "phone.analytics.awaitingMatch": "{n} chiamate concluse attendono ancora l’abbinamento con la fattura del carrier."
+  "phone.analytics.awaitingMatch": "{n} chiamate concluse attendono ancora l’abbinamento con la fattura del carrier.",
+  "phone.keypad": "Tastierino",
+  "phone.keypadFailed": "Impossibile inviare il tasto. La chiamata potrebbe essere terminata."
 }

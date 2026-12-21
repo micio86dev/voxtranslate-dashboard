@@ -128,6 +128,25 @@ const t = useTranslations(lang);
           <p id="disclosure-ask" class="mt-1 hidden text-muted"></p>
         </div>
 
+        <!--
+          The keypad, for "press 2 for…". Only while a call is connected; each key is one
+          request, so a menu that listens for a key gets it when it is pressed.
+        -->
+        <div
+          id="keypad"
+          class="hidden grid max-w-[14rem] grid-cols-3 gap-2"
+          aria-label={t('phone.keypad')}
+        >
+          {
+            ['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#'].map((k) => (
+              <button type="button" class="btn-ghost" data-dtmf={k}>
+                {k}
+              </button>
+            ))
+          }
+        </div>
+        <p id="keypad-error" class="hidden text-sm text-danger" role="alert"></p>
+
         <div class="flex flex-wrap items-center gap-3">
           <button id="call" type="submit" class="btn-primary">{t('phone.call')}</button>
           <button id="end" type="button" class="btn-ghost hidden">{t('phone.end')}</button>
@@ -219,6 +238,7 @@ const t = useTranslations(lang);
     getVoipSettings,
     createVoipVideoInvite,
     hangUpVoipCall,
+    sendVoipDtmf,
     listProjects,
     listVoipContacts,
     getVoipContact,
@@ -238,7 +258,7 @@ const t = useTranslations(lang);
     formatCredits,
     formatDuration,
     isTerminal,
-    joinUrl,
+    operatorJoinUrl,
     looksDialable,
     normaliseDestination,
     phaseFromStatus,
@@ -297,6 +317,18 @@ const t = useTranslations(lang);
     const phaseLive = $('phase-live');
     const callBtn = $<HTMLButtonElement>('call');
     const endBtn = $<HTMLButtonElement>('end');
+    document.querySelectorAll<HTMLButtonElement>('[data-dtmf]').forEach((b) => {
+      b.addEventListener('click', async () => {
+        if (!activeCall) return;
+        const err = $('keypad-error');
+        err?.classList.add('hidden');
+        const res = await sendVoipDtmf(org, activeCall, b.dataset.dtmf ?? '');
+        if (!res.ok && err) {
+          err.textContent = t('phone.keypadFailed');
+          err.classList.remove('hidden');
+        }
+      });
+    });
     const joinLink = $<HTMLAnchorElement>('join');
     const joinHint = $('join-hint');
     const videoBtn = $<HTMLButtonElement>('video');
@@ -339,10 +371,12 @@ const t = useTranslations(lang);
       // Not clickable while the request is in flight: a second press would be a second call.
       if (callBtn) callBtn.disabled = next === 'preparing';
       if (endBtn) endBtn.classList.toggle('hidden', !canHangUp(next));
+      // Keys are only meaningful once the far party is connected.
+      $('keypad')?.classList.toggle('hidden', !(next === 'connected'));
 
       // The join link is offered only while the call is live. Afterwards it would lead
       // into a room nobody is in, which reads as a broken call rather than a finished one.
-      const href = canJoin(next, activeRoom) ? joinUrl(APP_URL, activeRoom) : null;
+      const href = canJoin(next, activeRoom) ? operatorJoinUrl(APP_URL, org, activeCall) : null;
       if (joinLink) {
         if (href) joinLink.setAttribute('href', href);
         else joinLink.removeAttribute('href');

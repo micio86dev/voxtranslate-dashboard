@@ -1314,5 +1314,7 @@
   "phone.cap.ai.failed": "El análisis falló tras varios intentos.",
   "phone.analytics.byOutcome": "Cómo terminaron las llamadas",
   "phone.analytics.byConsent": "Consentimiento del aviso de grabación",
-  "phone.analytics.awaitingMatch": "{n} llamadas completadas aún esperan conciliarse con la factura del operador."
+  "phone.analytics.awaitingMatch": "{n} llamadas completadas aún esperan conciliarse con la factura del operador.",
+  "phone.keypad": "Teclado",
+  "phone.keypadFailed": "No se pudo enviar la tecla. Es posible que la llamada haya terminado."
 }

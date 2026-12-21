@@ -443,3 +443,22 @@ export function canJoin(phase: CallPhase, room: string | null | undefined): bool
   if (isTerminal(phase)) return false;
   return joinUrl('https://x', room) !== null;
 }
+
+/**
+ * The link into the app for a call this operator placed. Carries the org and call ids, not
+ * the room: the app reads the room back from the server (members only), enters with the
+ * microphone alone and skips the guest terms, because the person clicking is the signed-in
+ * member who dialled. Null unless both ids look like ids.
+ */
+export function operatorJoinUrl(
+  appBase: string,
+  orgId: string | null | undefined,
+  callId: string | null | undefined,
+): string | null {
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const o = (orgId ?? '').trim();
+  const c = (callId ?? '').trim();
+  const base = appBase.trim().replace(/\/+$/, '');
+  if (!base || !uuid.test(o) || !uuid.test(c)) return null;
+  return `${base}/?phone_org=${encodeURIComponent(o)}&phone_call=${encodeURIComponent(c)}`;
+}
