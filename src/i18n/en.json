@@ -1328,5 +1328,8 @@
   "phone.reason.dtmf_failed": "The keys were not sent. Try again.",
   "phone.reason.recording_delete_failed": "The recording could not be deleted. Try again.",
   "phone.reason.forward_not_supported": "Forwarding is not available yet, so the caller was released.",
-  "phone.reason.outside_business_hours": "Outside business hours."
+  "phone.reason.outside_business_hours": "Outside business hours.",
+  "phone.settings.retentionDays": "Keep recordings for (days)",
+  "phone.settings.retentionHint": "0 keeps them until you delete them. Older recordings are removed automatically.",
+  "phone.reason.bad_retention": "The retention period must be between 0 and 3650 days."
 }

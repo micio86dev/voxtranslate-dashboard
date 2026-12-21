@@ -1328,5 +1328,8 @@
   "phone.reason.dtmf_failed": "Les touches n'ont pas été envoyées. Réessayez.",
   "phone.reason.recording_delete_failed": "L'enregistrement n'a pas pu être supprimé. Réessayez.",
   "phone.reason.forward_not_supported": "Le transfert n'est pas encore disponible : l'appelant a été libéré.",
-  "phone.reason.outside_business_hours": "Hors des heures ouvrables."
+  "phone.reason.outside_business_hours": "Hors des heures ouvrables.",
+  "phone.settings.retentionDays": "Conserver les enregistrements pendant (jours)",
+  "phone.settings.retentionHint": "0 les conserve jusqu'à leur suppression manuelle. Les enregistrements plus anciens sont supprimés automatiquement.",
+  "phone.reason.bad_retention": "La durée de conservation doit être comprise entre 0 et 3650 jours."
 }

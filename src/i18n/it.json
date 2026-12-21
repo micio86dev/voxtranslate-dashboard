@@ -1328,5 +1328,8 @@
   "phone.reason.dtmf_failed": "I tasti non sono stati inviati. Riprova.",
   "phone.reason.recording_delete_failed": "Impossibile eliminare la registrazione. Riprova.",
   "phone.reason.forward_not_supported": "L'inoltro non è ancora disponibile: il chiamante è stato rilasciato.",
-  "phone.reason.outside_business_hours": "Fuori orario di apertura."
+  "phone.reason.outside_business_hours": "Fuori orario di apertura.",
+  "phone.settings.retentionDays": "Conserva le registrazioni per (giorni)",
+  "phone.settings.retentionHint": "0 le conserva finché non le elimini. Le registrazioni più vecchie vengono rimosse automaticamente.",
+  "phone.reason.bad_retention": "Il periodo di conservazione deve essere tra 0 e 3650 giorni."
 }

@@ -1280,6 +1280,8 @@ export interface VoipSettings {
   max_concurrent_per_org: number;
   default_engine_id: string | null;
   require_project: boolean;
+  /** Days a call recording is kept; 0 or null = until deleted by hand. */
+  recording_retention_days?: number | null;
 }
 
 export interface VoipDialRequest {

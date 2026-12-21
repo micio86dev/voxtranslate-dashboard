@@ -341,6 +341,7 @@ const KNOWN_REASONS = new Set([
   'recording_delete_failed',
   'forward_not_supported',
   'outside_business_hours',
+  'bad_retention',
 ]);
 
 export function hasReasonCopy(code: string | null | undefined): boolean {
