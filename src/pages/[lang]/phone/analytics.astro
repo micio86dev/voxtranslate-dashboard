@@ -34,7 +34,7 @@ const t = useTranslations(lang);
   </div>
 
   <div id="analytics-page" class="mt-6 hidden grid gap-6">
-    <p class="text-sm text-muted">{t('phone.analytics.window')}</p>
+    <select id="window" class="input w-fit" aria-label={t('phone.analytics.window')}></select>
 
     <div class="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
       <div class="card">
@@ -145,42 +145,63 @@ const t = useTranslations(lang);
     }
     $('analytics-page')?.classList.remove('hidden');
 
-    const res = await getVoipAnalytics(org, 30);
-    if (!res.ok || !res.data) return;
-    const data = res.data;
-
-    const set = (id: string, value: string) => {
-      const el = $(id);
-      if (el) el.textContent = value;
-    };
-    set('k-calls', String(data.totals.calls));
-    set('k-in', String(data.totals.inbound));
-    set('k-out', String(data.totals.outbound));
-    set('k-missed', String(data.totals.missed));
-    // Seconds on the wire, minutes on the screen: the reader's units belong here rather
-    // than in the query.
-    set('k-minutes', String(Math.round(data.totals.seconds / 60)));
-    set('k-spent', `$${formatCredits(data.telephony_credits_spent)}`);
-
-    $('no-data')?.classList.toggle('hidden', data.totals.calls > 0);
-
-    const perDay = $('per-day');
-    if (perDay) {
-      // `barChart` speaks in days, calls and minutes — the shape the meetings chart
-      // already uses. Minutes are not broken down per day by the endpoint, so the series
-      // carries zero there rather than a number invented to fill the axis.
-      perDay.innerHTML = barChart(
-        data.calls_by_day.map((p) => ({ day: p.day, calls: p.calls, minutes: 0 })),
-        t('phone.analytics.calls'),
-      );
+    // The window was hard-coded to 30 days, so an organisation whose calls were older than
+    // that saw zeros next to a full call history. Labels come from Intl, not from catalogue
+    // keys: "30 days" is already localised by the platform in every language we ship.
+    const windowSel = $('window') as HTMLSelectElement | null;
+    const unit = new Intl.NumberFormat(ctx.lang, {
+      style: 'unit',
+      unit: 'day',
+      unitDisplay: 'long',
+    });
+    for (const d of [7, 30, 90, 365]) {
+      const opt = document.createElement('option');
+      opt.value = String(d);
+      opt.textContent = unit.format(d);
+      if (d === 30) opt.selected = true;
+      windowSel?.appendChild(opt);
     }
-    const fill = (id: string, buckets: { label: string; calls: number }[]) => {
-      const el = $(id);
-      if (el) el.innerHTML = hbars(buckets.map((b) => ({ label: b.label, value: b.calls })));
+
+    const render = async (days: number) => {
+      const res = await getVoipAnalytics(org, days);
+      if (!res.ok || !res.data) return;
+      const data = res.data;
+
+      const set = (id: string, value: string) => {
+        const el = $(id);
+        if (el) el.textContent = value;
+      };
+      set('k-calls', String(data.totals.calls));
+      set('k-in', String(data.totals.inbound));
+      set('k-out', String(data.totals.outbound));
+      set('k-missed', String(data.totals.missed));
+      // Seconds on the wire, minutes on the screen: the reader's units belong here rather
+      // than in the query.
+      set('k-minutes', String(Math.round(data.totals.seconds / 60)));
+      set('k-spent', `$${formatCredits(data.telephony_credits_spent)}`);
+
+      $('no-data')?.classList.toggle('hidden', data.totals.calls > 0);
+
+      const perDay = $('per-day');
+      if (perDay) {
+        // `barChart` speaks in days, calls and minutes — the shape the meetings chart
+        // already uses. Minutes are not broken down per day by the endpoint, so the series
+        // carries zero there rather than a number invented to fill the axis.
+        perDay.innerHTML = barChart(
+          data.calls_by_day.map((p) => ({ day: p.day, calls: p.calls, minutes: 0 })),
+          t('phone.analytics.calls'),
+        );
+      }
+      const fill = (id: string, buckets: { label: string; calls: number }[]) => {
+        const el = $(id);
+        if (el) el.innerHTML = hbars(buckets.map((b) => ({ label: b.label, value: b.calls })));
+      };
+      fill('by-country', data.by_country);
+      fill('by-language', data.by_language);
+      fill('by-tier', data.by_tier);
+      fill('by-project', data.by_project);
     };
-    fill('by-country', data.by_country);
-    fill('by-language', data.by_language);
-    fill('by-tier', data.by_tier);
-    fill('by-project', data.by_project);
+    windowSel?.addEventListener('change', () => void render(Number(windowSel.value)));
+    await render(30);
   });
 </script>
