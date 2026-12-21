@@ -1249,6 +1249,8 @@ export interface VoipDialRequest {
   transcribe?: boolean;
   ai_analysis?: boolean;
   estimated_minutes?: number;
+  /** One key per click; a repeat returns the existing call instead of dialling again. */
+  attempt_key?: string;
 }
 
 export interface VoipCallCreated {
