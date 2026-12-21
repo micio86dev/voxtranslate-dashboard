@@ -239,7 +239,9 @@ const t = useTranslations(lang);
     looksDialable,
     normaliseDestination,
     phaseFromStatus,
+    refusalDetailKey,
     refusalKey,
+    refusedBalance,
     willAskConsent,
     type CallPhase,
   } from '../../scripts/phone-dialer';
@@ -348,14 +350,15 @@ const t = useTranslations(lang);
       if (isTerminal(next)) activeRoom = null;
     }
 
-    function showError(el: HTMLElement | null, code: string | null) {
+    function showError(el: HTMLElement | null, code: string | null, detail: string | null = null) {
       if (!el) return;
       if (!code) {
         el.classList.add('hidden');
         el.textContent = '';
         return;
       }
-      el.textContent = t(refusalKey(code));
+      const why = refusalDetailKey(detail);
+      el.textContent = why ? `${t(refusalKey(code))} ${t(why)}` : t(refusalKey(code));
       el.classList.remove('hidden');
     }
 
@@ -438,8 +441,16 @@ const t = useTranslations(lang);
       if (seq !== quoteSeq) return;
 
       if (!res.ok || !res.data) {
-        const code = (res.data as unknown as { error?: string } | null)?.error ?? null;
-        showError(numberError, code);
+        const body = res.data as unknown as {
+          error?: string;
+          reason_detail?: string | null;
+          balance_credits?: number;
+        } | null;
+        showError(numberError, body?.error ?? null, body?.reason_detail ?? null);
+        // No price is known for a refused destination, but the credits are: never print a
+        // dash for money the organisation plainly has.
+        const credits = refusedBalance(body);
+        if (balance && credits !== null) balance.textContent = `$${formatCredits(credits)}`;
         if (rate) rate.textContent = '—';
         if (reserve) reserve.textContent = '—';
         return;
@@ -695,9 +706,13 @@ const t = useTranslations(lang);
       });
 
       if (!res.ok || !res.data) {
-        const code = (res.data as unknown as { error?: string } | null)?.error ?? null;
+        const body = res.data as unknown as {
+          error?: string;
+          reason_detail?: string | null;
+        } | null;
+        const code = body?.error ?? null;
         setPhase('failed');
-        showError(callError, code);
+        showError(callError, code, body?.reason_detail ?? null);
         syncErrorCta(code);
         return;
       }
