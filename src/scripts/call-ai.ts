@@ -95,6 +95,9 @@ export function aiFeatureState(
   }
   if (isValidRow(outcome.row)) return 'ready';
   if (aiRequested === false) return 'notRequested';
+  // A transcript that ended in failure will never produce an analysis. Saying "generating"
+  // for it is a promise nobody is going to keep.
+  if (transcriptStatus === 'failed' && aiRequested === true) return 'error';
   if (transcriptStatus === 'processing' || aiRequested === true) return 'pending';
   return 'none';
 }
