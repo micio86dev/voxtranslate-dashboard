@@ -80,6 +80,7 @@ const TRANSLATE_LANGS = ['it', 'en', 'es', 'de', 'fr', 'pt', 'ja', 'zh', 'ar', '
     type AiFeatureState,
   } from '../../../scripts/call-ai';
   import { showsRoomRecording } from '../../../scripts/session-recording';
+  import { aiErrorKey, type AiTasks } from '../../../scripts/phone-capture';
   import { lineTime, transcriptMessageKey } from '../../../scripts/transcript-view';
 
   // Coerces before escaping: some fields below come from a loosely-shape-checked array
@@ -93,13 +94,13 @@ const TRANSLATE_LANGS = ['it', 'en', 'es', 'de', 'fr', 'pt', 'ja', 'zh', 'ar', '
     );
   }
 
-  const REPORT_COPY: Record<Exclude<AiFeatureState, 'ready'>, string> = {
+  const REPORT_COPY: Record<Exclude<AiFeatureState, 'ready' | 'failed'>, string> = {
     pending: 'transcript.reportPending',
     notRequested: 'transcript.reportNotRequested',
     error: 'transcript.reportError',
     none: 'transcript.reportNone',
   };
-  const SENTIMENT_COPY: Record<Exclude<AiFeatureState, 'ready'>, string> = {
+  const SENTIMENT_COPY: Record<Exclude<AiFeatureState, 'ready' | 'failed'>, string> = {
     pending: 'transcript.sentimentPending',
     notRequested: 'transcript.sentimentNotRequested',
     error: 'transcript.sentimentError',
@@ -122,6 +123,7 @@ const TRANSLATE_LANGS = ['it', 'en', 'es', 'de', 'fr', 'pt', 'ja', 'zh', 'ar', '
     transcriptStatus: string | null | undefined,
     aiRequested: boolean | null | undefined,
     t: (key: string) => string,
+    tasks?: AiTasks,
   ) {
     const reportSection = document.getElementById('report');
     const reportBody = document.getElementById('report-body');
@@ -137,8 +139,16 @@ const TRANSLATE_LANGS = ['it', 'en', 'es', 'de', 'fr', 'pt', 'ja', 'zh', 'ar', '
 
       reportSection.classList.remove('hidden');
       const reportOutcome = classifyAiFetch(reportSettled);
-      const reportState = aiFeatureState(reportOutcome, isReportRow, transcriptStatus, aiRequested);
-      if (reportState !== 'ready') {
+      const reportState = aiFeatureState(
+        reportOutcome,
+        isReportRow,
+        transcriptStatus,
+        aiRequested,
+        tasks?.report,
+      );
+      if (reportState === 'failed') {
+        reportBody.textContent = t(aiErrorKey(tasks?.report?.error));
+      } else if (reportState !== 'ready') {
         reportBody.textContent = t(REPORT_COPY[reportState]);
       } else if (reportOutcome.kind === 'ok' && isReportRow(reportOutcome.row)) {
         reportBody.innerHTML = `<div class="whitespace-pre-wrap">${esc(reportOutcome.row.markdown)}</div>`;
@@ -155,8 +165,11 @@ const TRANSLATE_LANGS = ['it', 'en', 'es', 'de', 'fr', 'pt', 'ja', 'zh', 'ar', '
         isSentimentRow,
         transcriptStatus,
         aiRequested,
+        tasks?.sentiment,
       );
-      if (sentimentState !== 'ready') {
+      if (sentimentState === 'failed') {
+        sentimentBody.textContent = t(aiErrorKey(tasks?.sentiment?.error));
+      } else if (sentimentState !== 'ready') {
         sentimentBody.textContent = t(SENTIMENT_COPY[sentimentState]);
       } else if (sentimentOutcome.kind === 'ok' && isSentimentRow(sentimentOutcome.row)) {
         const r = sentimentOutcome.row.result;
@@ -238,7 +251,7 @@ const TRANSLATE_LANGS = ['it', 'en', 'es', 'de', 'fr', 'pt', 'ja', 'zh', 'ar', '
       return;
     }
     const doc = res.data;
-    void loadAiSections(sessionId, doc.status, aiRequested, t);
+    void loadAiSections(sessionId, doc.status, aiRequested, t, doc.ai_tasks);
     const missing = transcriptMessageKey(doc.status, doc.reason);
     if (missing) {
       msg.textContent = t(missing);

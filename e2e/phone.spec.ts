@@ -1153,6 +1153,67 @@ test('a recording reload that fails after a successful load clears the player ra
   await expect(page.locator('#rec-download')).toBeHidden();
 });
 
+test('a failed half of the analysis can be asked for again, from the call page', async ({
+  page,
+}) => {
+  await signIn(page);
+  await stubApi(page);
+  await page.route('**/voip/calls/c-33', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        id: 'c-33',
+        session_id: 's-33',
+        status: 'completed',
+        failure_reason: null,
+        direction: 'outbound',
+        recipient_e164: '+393201234567',
+        recipient_country: 'IT',
+        source_language: 'en',
+        target_language: 'it',
+        engine_id: 'standard',
+        started_at: '2026-09-01T10:00:00Z',
+        ended_at: '2026-09-01T10:01:35Z',
+        duration_seconds: 95,
+        credits_consumed: 120,
+        quoted_price_per_min: '0.0468',
+        cost_status: 'final',
+        recording_status: 'none',
+        transcription_status: 'ready',
+        consent_status: 'granted',
+        project_id: null,
+        contact_id: null,
+        contact_name: null,
+        recording_available: false,
+        ai_analysis_requested: true,
+        ai_tasks: {
+          report: { status: 'ready', error: null },
+          sentiment: { status: 'failed', error: 'timeout' },
+        },
+      }),
+    }),
+  );
+
+  let retried = 0;
+  await page.route('**/voip/calls/c-33/ai/retry', (route) => {
+    retried += 1;
+    return route.fulfill({
+      status: 202,
+      contentType: 'application/json',
+      body: JSON.stringify({ reopened: 1 }),
+    });
+  });
+
+  await page.goto('/en/phone/detail/?id=c-33');
+  await expect(page.locator('[data-cap-state="summary"]')).toHaveText('Available');
+  await expect(page.locator('[data-cap-state="sentiment"]')).toHaveText('Failed');
+  await page.click('#ai-retry');
+  await expect(page.locator('#ai-retry-msg')).toContainText(/started again/i);
+  await expect(page.locator('#ai-retry')).toBeDisabled();
+  expect(retried).toBe(1);
+});
+
 test('a call that never requested AI analysis says so on its own page, not a pending guess', async ({
   page,
 }) => {
@@ -1312,6 +1373,35 @@ test('a session detail page shows the AI summary and sentiment together with the
   await expect(page.locator('#sentiment')).toContainText(/text transcript only/i);
   await expect(page.locator('#sentiment-body')).toContainText('Positive');
   await expect(page.locator('#sentiment-body')).toContainText('Alex');
+});
+
+test('an analysis that failed says why on the transcript page, not that it is being generated', async ({
+  page,
+}) => {
+  await signIn(page);
+  await stubApi(page);
+  await page.route('**/rooms/s-32/transcript**', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        status: 'failed',
+        reason: 'no_speech_captured',
+        source: 'live',
+        segments: [],
+        ai_tasks: {
+          report: { status: 'failed', error: 'no_transcript' },
+          sentiment: { status: 'running', error: null },
+        },
+      }),
+    }),
+  );
+  await page.route('**/sessions/s-32/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: 'null' }),
+  );
+  await page.goto('/en/history/detail/?session=s-32&kind=phone&ai=1');
+  await expect(page.locator('#report-body')).toContainText(/no transcript to analyse/i);
+  await expect(page.locator('#sentiment-body')).toContainText(/in progress/i);
 });
 
 test('a phone transcript shows who spoke, when, and the words as spoken', async ({ page }) => {

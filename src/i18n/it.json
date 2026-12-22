@@ -1139,7 +1139,6 @@
       "title": "Stato delle acquisizioni",
       "recording": "Registrazione",
       "transcript": "Trascrizione",
-      "analysis": "Riassunto e sentiment AI",
       "state": {
         "available": "Disponibile",
         "inProgress": "In corso",
@@ -1161,8 +1160,13 @@
         "needs_transcript": "Richiede una trascrizione, che questa chiamata non ha.",
         "no_transcript": "Non c’era nessuna trascrizione da analizzare.",
         "insufficient_credits": "Crediti insufficienti al momento dell’analisi.",
-        "failed": "L’analisi non è riuscita dopo diversi tentativi."
-      }
+        "failed": "L’analisi non è riuscita dopo diversi tentativi.",
+        "retry": "Riprova l’analisi",
+        "retryStarted": "Riavviata. Richiede un minuto o due: ricarica la pagina per vederla.",
+        "retryError": "Non è stato possibile riavviarla."
+      },
+      "summary": "Riassunto AI",
+      "sentiment": "Sentiment AI"
     },
     "keypadFailed": "Impossibile inviare il tasto. La chiamata potrebbe essere terminata.",
     "callerShown": "Il destinatario vedrà {n}",

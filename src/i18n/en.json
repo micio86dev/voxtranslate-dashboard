@@ -1139,7 +1139,6 @@
       "title": "Capture status",
       "recording": "Recording",
       "transcript": "Transcript",
-      "analysis": "AI summary & sentiment",
       "state": {
         "available": "Available",
         "inProgress": "In progress",
@@ -1161,8 +1160,13 @@
         "needs_transcript": "Needs a transcript, which this call does not have.",
         "no_transcript": "There was no transcript to analyse.",
         "insufficient_credits": "Not enough credits when the analysis ran.",
-        "failed": "The analysis failed after several attempts."
-      }
+        "failed": "The analysis failed after several attempts.",
+        "retry": "Try the analysis again",
+        "retryStarted": "Started again. It takes a minute or two; reload to see it.",
+        "retryError": "It could not be started again."
+      },
+      "summary": "AI summary",
+      "sentiment": "AI sentiment"
     },
     "keypadFailed": "The key could not be sent. The call may have ended.",
     "callerShown": "Shown to the recipient as {n}",

@@ -404,6 +404,8 @@ export interface TranscriptDoc {
   status: string;
   /** Why there is none, for a phone call: `no_speech_captured`, `not_requested`… */
   reason?: string | null;
+  /** Phone calls: the state of each half of the AI analysis. */
+  ai_tasks?: import('../scripts/phone-capture').AiTasks;
   /** 'recording' = diarized from the cloud recording; 'live' = reconstructed from
    *  the realtime transcript captured during the call (no recording was made). */
   source?: 'recording' | 'live';
@@ -1304,6 +1306,7 @@ export interface VoipCallDetail extends Omit<VoipCallSummary, 'recipient_masked'
    * missing field does not read as "this call explicitly opted out."
    */
   ai_analysis_requested?: boolean;
+  ai_tasks?: import('../scripts/phone-capture').AiTasks;
 }
 
 export interface VoipSettings {
@@ -1879,6 +1882,14 @@ export interface VoipAnalytics {
   /** The same figure, split: what calls cost (net of the hold handed back) and what numbers cost. */
   calls_credits_spent?: number;
   numbers_credits_spent?: number;
+}
+
+/** Ask for the failed half of a call's analysis again. 409 when nothing can be retried. */
+export function retryCallAnalysis(
+  orgId: string,
+  callId: string,
+): Promise<ApiResult<{ reopened: number }>> {
+  return request('POST', `/api/business/organizations/${orgId}/voip/calls/${callId}/ai/retry`);
 }
 
 /** Admin only — spend is financial data, the same gate the credits endpoint uses. */

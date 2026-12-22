@@ -1139,7 +1139,6 @@
       "title": "Estado de las capturas",
       "recording": "Grabación",
       "transcript": "Transcripción",
-      "analysis": "Resumen y sentimiento IA",
       "state": {
         "available": "Disponible",
         "inProgress": "En curso",
@@ -1161,8 +1160,13 @@
         "needs_transcript": "Necesita una transcripción, que esta llamada no tiene.",
         "no_transcript": "No había transcripción que analizar.",
         "insufficient_credits": "Créditos insuficientes cuando se ejecutó el análisis.",
-        "failed": "El análisis falló tras varios intentos."
-      }
+        "failed": "El análisis falló tras varios intentos.",
+        "retry": "Reintentar el análisis",
+        "retryStarted": "Reiniciado. Tarda uno o dos minutos; recarga para verlo.",
+        "retryError": "No se pudo reiniciar."
+      },
+      "summary": "Resumen de IA",
+      "sentiment": "Sentimiento de IA"
     },
     "keypadFailed": "No se pudo enviar la tecla. Es posible que la llamada haya terminado.",
     "callerShown": "El destinatario verá {n}",
