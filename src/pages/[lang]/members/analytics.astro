@@ -60,6 +60,7 @@ const link = (p: string) => localizePath(lang, p);
 </BaseLayout>
 
 <script>
+  import { spendTypeKey } from '../../../scripts/ledger';
   import { onPage } from '../../../scripts/nav';
   import { boot } from '../../../scripts/app-boot';
   import { getMemberAnalytics, type MemberAnalytics } from '../../../lib/api';
@@ -124,7 +125,7 @@ const link = (p: string) => localizePath(lang, p);
       document.getElementById('kpi-minutes')!.textContent = String(a.minutes_in_calls);
       document.getElementById('kpi-credits')!.textContent = String(a.credits_spent);
       document.getElementById('chart-spend')!.innerHTML =
-        hbars(a.credits_by_type.map((x) => ({ label: x.type, value: x.spent }))) ||
+        hbars(a.credits_by_type.map((x) => ({ label: t(spendTypeKey(x.type)), value: x.spent }))) ||
         `<p class="text-sm text-muted">${esc(t('analytics.noData'))}</p>`;
       document.getElementById('collaborators')!.innerHTML = a.collaborators.length
         ? hbars(

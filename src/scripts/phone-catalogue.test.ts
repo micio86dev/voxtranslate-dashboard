@@ -16,7 +16,10 @@ import {
   validateDial,
   type EngineOption,
   type LanguageCatalogue,
+  consentLabel,
   humanizeKey,
+  mergeBuckets,
+  outcomeLabel,
 } from './phone-catalogue';
 
 const CATALOGUE: LanguageCatalogue = {
@@ -400,5 +403,31 @@ describe('humanizeKey', () => {
     expect(humanizeKey('normal_clearing')).toBe('Normal clearing');
     expect(humanizeKey('granted / dtmf')).toBe('Granted · Dtmf');
     expect(humanizeKey(null)).toBe('');
+  });
+});
+
+describe('how calls ended and how consent went', () => {
+  const t = (k: string) => `[${k}]`;
+  it('reads as copy, not as carrier codes', () => {
+    expect(outcomeLabel('normal_clearing', t)).toBe('[phone.outcome.ended]');
+    expect(outcomeLabel('some_new_cause', t)).toBe('Some new cause');
+    expect(consentLabel('granted / dtmf', t)).toBe(
+      '[phone.consentAnswer.granted] · [phone.consentAnswer.dtmf]',
+    );
+    expect(consentLabel('timeout / timeout', t)).toBe('[phone.consentAnswer.timeout]');
+    expect(consentLabel('granted', t)).toBe('[phone.consentAnswer.granted]');
+  });
+
+  it('adds codes that mean the same thing instead of listing them twice', () => {
+    expect(
+      mergeBuckets([
+        { label: 'Busy', calls: 1 },
+        { label: 'Ended', calls: 2 },
+        { label: 'Busy', calls: 3 },
+      ]),
+    ).toEqual([
+      { label: 'Busy', calls: 4 },
+      { label: 'Ended', calls: 2 },
+    ]);
   });
 });

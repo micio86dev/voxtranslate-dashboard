@@ -32,14 +32,11 @@ const t = useTranslations(lang);
       <div class="card">
         <div class="text-xs text-muted">{t('analytics.kpiCalls')}</div>
         <div id="kpi-calls" class="mt-1 text-2xl font-bold">—</div>
+        <div id="kpi-split" class="text-xs text-muted"></div>
       </div>
       <div class="card">
         <div class="text-xs text-muted">{t('analytics.kpiMinutes')}</div>
         <div id="kpi-minutes" class="mt-1 text-2xl font-bold">—</div>
-      </div>
-      <div class="card">
-        <div class="text-xs text-muted">{t('analytics.kpiPhone')}</div>
-        <div id="kpi-phone" class="mt-1 text-2xl font-bold">—</div>
       </div>
       <div class="card">
         <div class="text-xs text-muted">{t('analytics.kpiTranscripts')}</div>
@@ -54,6 +51,8 @@ const t = useTranslations(lang);
         <div id="kpi-credits" class="mt-1 text-2xl font-bold">—</div>
       </div>
     </div>
+
+    <p id="test-note" class="mt-2 hidden text-xs text-muted"></p>
 
     <!-- Webinar KPI cards (webinar-analytics epic); hidden until data present -->
     <div id="webinar-kpis" class="mt-6 hidden">
@@ -106,6 +105,7 @@ const t = useTranslations(lang);
   import { getAnalytics, type AnalyticsSummary } from '../../lib/api';
   import { useTranslations, type Locale } from '../../lib/i18n';
   import { barChart, esc, hbars } from '../../lib/charts';
+  import { spendTypeKey } from '../../scripts/ledger';
 
   onPage('page-analytics', async () => {
     const ctx = await boot();
@@ -128,10 +128,17 @@ const t = useTranslations(lang);
       set('kpi-transcripts', a.kpis.transcripts);
       set('kpi-recordings', a.kpis.recordings);
       set('kpi-credits', a.kpis.credits_spent);
-      // Telephone calls are not in `kpis` (that is the meeting rollup): shown on their own.
-      document.getElementById('kpi-phone')!.textContent = a.phone
-        ? `${a.phone.calls} · ${a.phone.minutes} ${t('analytics.minutes')}`
-        : '—';
+      // Meetings and phone calls in one total, with the two halves named beneath it.
+      document.getElementById('kpi-split')!.textContent =
+        a.phone && a.meetings
+          ? t('analytics.callsSplit')
+              .replace('{meetings}', String(a.meetings.calls))
+              .replace('{phone}', String(a.phone.calls))
+          : '';
+      const tests = a.test_calls_excluded ?? 0;
+      const note = document.getElementById('test-note')!;
+      note.textContent = t('analytics.testCalls').replace('{n}', String(tests));
+      note.classList.toggle('hidden', tests === 0);
 
       // Webinar KPIs — only shown when the server includes the block.
       const w = a.webinars;
@@ -153,7 +160,7 @@ const t = useTranslations(lang);
         `<p class="text-sm text-muted">${esc(t('analytics.noData'))}</p>`;
 
       document.getElementById('chart-spend')!.innerHTML =
-        hbars(a.credits_by_type.map((x) => ({ label: x.type, value: x.spent }))) ||
+        hbars(a.credits_by_type.map((x) => ({ label: t(spendTypeKey(x.type)), value: x.spent }))) ||
         `<p class="text-sm text-muted">${esc(t('analytics.noData'))}</p>`;
 
       const tp = a.top_projects;

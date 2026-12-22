@@ -859,8 +859,12 @@ export interface AnalyticsSummary {
   kpis: AnalyticsKpis;
   credits_by_type: AnalyticsTypeSpend[];
   calls_by_day: AnalyticsDay[];
-  /** Telephone calls, which the meeting rollup above does not count. */
+  /** The phone half of `kpis.calls`. */
   phone?: { calls: number; minutes: number; seconds: number };
+  /** The other half of `kpis.calls`. Absent on a server that counted meetings only. */
+  meetings?: { calls: number; minutes: number; seconds: number };
+  /** Calls an admin set aside as tests: not in any figure here, still on the bill. */
+  test_calls_excluded?: number;
   top_projects: AnalyticsProject[];
   /** Webinar KPIs (webinar-analytics epic). May be absent on older servers. */
   webinars?: AnalyticsWebinars;
@@ -1300,6 +1304,8 @@ export interface VoipCallDetail extends Omit<VoipCallSummary, 'recipient_masked'
    * that has not shipped the field yet — treated as unknown, never as a negative, so a
    * missing field does not read as "this call explicitly opted out."
    */
+  /** Left out of the analytics by an admin. */
+  is_test?: boolean;
   ai_analysis_requested?: boolean;
   ai_tasks?: import('../scripts/phone-capture').AiTasks;
 }
@@ -1875,6 +1881,7 @@ export interface VoipAnalytics {
   by_outcome?: VoipBucket[];
   by_consent?: VoipBucket[];
   /** Completed calls whose carrier cost has not been matched yet. */
+  test_calls_excluded?: number;
   calls_awaiting_carrier_match?: number;
   calls_by_day: { day: string; calls: number; seconds?: number }[];
   /** From the ledger: what was actually PAID, including numbers bought and renewed. */
@@ -1882,6 +1889,17 @@ export interface VoipAnalytics {
   /** The same figure, split: what calls cost (net of the hold handed back) and what numbers cost. */
   calls_credits_spent?: number;
   numbers_credits_spent?: number;
+}
+
+/** Count a call as business activity, or not (admin). Analytics only: it stays on the bill. */
+export function markCallAsTest(
+  orgId: string,
+  callId: string,
+  isTest: boolean,
+): Promise<ApiResult<{ is_test: boolean }>> {
+  return request('PUT', `/api/business/organizations/${orgId}/voip/calls/${callId}/test`, {
+    is_test: isTest,
+  });
 }
 
 /** Rebuild a failed transcript from the call's recording. Free of charge. */

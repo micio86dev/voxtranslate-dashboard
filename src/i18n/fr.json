@@ -305,12 +305,22 @@
       "transcription": "Transcription",
       "translation": "Traduction",
       "ai_report": "Rapport IA",
-      "voip_call": "Appel téléphonique",
+      "voip_call": "Appels téléphoniques",
       "voip_hold": "Réserve d’appel",
       "voip_hold_release": "Réserve d’appel libérée",
       "voip_overage": "Dépassement d’appel",
       "voip_number_purchase": "Achat de numéro",
       "voip_number_renewal": "Renouvellement de numéro",
+      "call_translation": "Traduction des réunions",
+      "insight": "Analyses",
+      "storyboard": "Storyboard",
+      "webinar": "Webinaire",
+      "webinar_ai_email": "E-mail IA du webinaire",
+      "webinar_ai_report": "Rapport IA du webinaire",
+      "help_assistant": "Assistant d’aide",
+      "voice_assistant": "Assistant vocal",
+      "live_connect": "Live Connect",
+      "live_summary": "Résumé Live",
       "other": "Autre"
     },
     "call": "Appel",
@@ -468,7 +478,8 @@
     "kpiWatchHours": "Heures de visionnage",
     "kpiWebinarSpend": "Dépenses webinaires",
     "webinarKpis": "Webinaires",
-    "kpiPhone": "Appels téléphoniques"
+    "callsSplit": "Réunions {meetings} · Téléphone {phone}",
+    "testCalls": "{n} appels de test ne sont pas comptés ici. Leur coût l’est."
   },
   "teams": {
     "title": "Équipes",
@@ -914,7 +925,8 @@
       "recordingDownload": "Télécharger l'enregistrement",
       "summaryHint": "Le résumé IA et l'analyse de sentiment, lorsqu'ils sont disponibles, sont affichés avec la transcription.",
       "aiNotRequested": "Le résumé IA et l'analyse de sentiment n'ont pas été demandés pour cet appel.",
-      "chargeMath": "{seconds} s représentent {exact}, arrondis au supérieur à {credits} crédits."
+      "chargeMath": "{seconds} s représentent {exact}, arrondis au supérieur à {credits} crédits.",
+      "testCall": "Appel de test : l’exclure des statistiques"
     },
     "videoHint": "Copiez le lien et envoyez-le à la personne que vous appelez. Il est valable 15 minutes.",
     "videoCopied": "Lien copié",
@@ -1240,6 +1252,25 @@
       "leaveWarning": "Vous êtes en appel. Quitter cette page y met fin. Quitter ?",
       "terms": "Conditions d’utilisation",
       "privacy": "Politique de confidentialité"
+    },
+    "outcome": {
+      "ended": "Terminé normalement",
+      "cancelled": "Annulé avant la réponse",
+      "busy": "Ligne occupée",
+      "noAnswer": "Pas de réponse",
+      "rejected": "Refusé",
+      "unallocated": "Numéro non attribué",
+      "lost": "Connexion audio perdue",
+      "limit": "Limite de durée atteinte",
+      "credits": "Crédits épuisés"
+    },
+    "consentAnswer": {
+      "granted": "A accepté",
+      "denied": "N’a pas accepté",
+      "timeout": "Pas de réponse à la question",
+      "pending": "Pas encore répondu",
+      "dtmf": "en appuyant sur une touche",
+      "hangup": "a raccroché"
     }
   },
   "live": {

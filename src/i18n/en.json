@@ -305,12 +305,22 @@
       "transcription": "Transcription",
       "translation": "Translation",
       "ai_report": "AI report",
-      "voip_call": "Phone call",
+      "voip_call": "Phone calls",
       "voip_hold": "Call hold",
       "voip_hold_release": "Call hold released",
       "voip_overage": "Call overage",
       "voip_number_purchase": "Number purchase",
       "voip_number_renewal": "Number renewal",
+      "call_translation": "Meeting translation",
+      "insight": "Insights",
+      "storyboard": "Storyboard",
+      "webinar": "Webinar",
+      "webinar_ai_email": "Webinar AI email",
+      "webinar_ai_report": "Webinar AI report",
+      "help_assistant": "Help assistant",
+      "voice_assistant": "Voice assistant",
+      "live_connect": "Live Connect",
+      "live_summary": "Live summary",
       "other": "Other"
     },
     "call": "Call",
@@ -468,7 +478,8 @@
     "kpiWatchHours": "Watch hours",
     "kpiWebinarSpend": "Webinar spend",
     "webinarKpis": "Webinars",
-    "kpiPhone": "Phone calls"
+    "callsSplit": "Meetings {meetings} · Phone {phone}",
+    "testCalls": "{n} test calls are not counted here. Their cost is."
   },
   "teams": {
     "title": "Teams",
@@ -914,7 +925,8 @@
       "recordingDownload": "Download recording",
       "summaryHint": "The AI summary and sentiment analysis, when available, are shown together with the transcript.",
       "aiNotRequested": "AI summary and sentiment were not requested for this call.",
-      "chargeMath": "{seconds} s come to {exact}, rounded up to {credits} credits."
+      "chargeMath": "{seconds} s come to {exact}, rounded up to {credits} credits.",
+      "testCall": "Test call: leave it out of the analytics"
     },
     "videoHint": "Copy the link and send it to the person you are calling. It works for 15 minutes.",
     "videoCopied": "Link copied",
@@ -1240,6 +1252,25 @@
       "leaveWarning": "You are on a call. Leaving this page ends it. Leave?",
       "terms": "Terms of Service",
       "privacy": "Privacy Policy"
+    },
+    "outcome": {
+      "ended": "Ended normally",
+      "cancelled": "Cancelled before an answer",
+      "busy": "Line busy",
+      "noAnswer": "No answer",
+      "rejected": "Declined",
+      "unallocated": "Number not in service",
+      "lost": "Audio connection lost",
+      "limit": "Time limit reached",
+      "credits": "Credits ran out"
+    },
+    "consentAnswer": {
+      "granted": "Agreed",
+      "denied": "Did not agree",
+      "timeout": "No answer to the question",
+      "pending": "Not answered yet",
+      "dtmf": "by pressing a key",
+      "hangup": "hung up"
     }
   },
   "live": {
