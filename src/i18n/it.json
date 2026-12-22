@@ -915,7 +915,8 @@
       "consentPending": "In attesa di consenso",
       "recordingDownload": "Scarica registrazione",
       "summaryHint": "Il riepilogo AI e l'analisi del sentiment, se disponibili, sono mostrati insieme alla trascrizione.",
-      "aiNotRequested": "Il riepilogo AI e l'analisi del sentiment non sono stati richiesti per questa chiamata."
+      "aiNotRequested": "Il riepilogo AI e l'analisi del sentiment non sono stati richiesti per questa chiamata.",
+      "chargeMath": "{seconds} s corrispondono a {exact}, arrotondati per eccesso a {credits} crediti."
     },
     "join": "Entra nella chiamata",
     "joinHint": "Apre la chiamata nell'app VoxTranslate, dove si trovano il tuo microfono e l'audio tradotto.",
@@ -1129,14 +1130,19 @@
         "NoRow": "Nessuna tariffa per questa destinazione",
         "Expired": "Tariffa troppo vecchia per essere usata"
       },
-      "rateRaw": "Tariffa operatore (grezza)",
+      "rateRaw": "L’operatore ci addebita",
       "rateAge": "Età della tariffa",
       "rateRefresh": "Tariffa acquisita → valida fino al",
       "stale": "più vecchia del solito, applicato un margine di sicurezza del {p}%",
-      "markup": "Il nostro ricarico",
+      "markup": "Il nostro ricarico, sull’intera chiamata",
       "hold": "Blocco crediti",
       "holdValue": "{n} crediti per {m} min",
-      "build": "Dashboard {dash} · Server {srv} · Accesso come {who}"
+      "build": "Dashboard {dash} · Server {srv} · Accesso come {who}",
+      "ratePadded": "Usata per il prezzo",
+      "destinationPrice": "Il cliente paga per la destinazione",
+      "observed": "da una chiamata recente già fatturata",
+      "anyCaller": "qualsiasi chiamante",
+      "breakdownNote": "Per una chiamata di 10 minuti senza registrazione, la stessa base del tastierino."
     },
     "cap": {
       "title": "Stato delle acquisizioni",
@@ -1184,10 +1190,11 @@
     "breakdown": {
       "title": "Come si compone questo prezzo",
       "translation": "Traduzione (in entrambe le direzioni)",
-      "destination": "Destinazione (tariffa dell’operatore)",
+      "destination": "Raggiungere la destinazione",
       "staleMargin": "Margine di sicurezza (tariffa non recente)",
-      "other": "Piattaforma e media",
-      "total": "Totale al minuto"
+      "other": "Trasporto dell’audio della chiamata",
+      "total": "Totale al minuto",
+      "recording": "Registrazione"
     },
     "engineMigrated": "Il livello predefinito era Enhanced, non disponibile per le chiamate telefoniche. Ora è Standard; cambialo nelle impostazioni Telefono se preferisci Premium.",
     "carrier": {
@@ -1202,7 +1209,8 @@
       "billed": "Fatturato dall’operatore",
       "costNote": "Tariffazione operatore",
       "costNotExposed": "L’operatore non ha ancora esposto la tariffazione di questa chiamata",
-      "costWaiting": "In attesa che l’operatore tariffi la chiamata"
+      "costWaiting": "In attesa che l’operatore tariffi la chiamata",
+      "costNoRecord": "L’operatore non ha un registro del costo di questa chiamata"
     },
     "micBlocked": "Il microfono è bloccato per questo sito, quindi l’altra persona non ti sentirebbe. Consentilo dall’icona del lucchetto nella barra degli indirizzi, poi richiama.",
     "aiSentiment": "Sentiment AI"
