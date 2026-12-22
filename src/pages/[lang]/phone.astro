@@ -42,6 +42,19 @@ const appUrl = import.meta.env.PUBLIC_APP_URL || 'https://app.voxtranslate.app';
     <p class="mt-1 text-sm text-muted">{t('phone.disabledAdmin')}</p>
   </div>
 
+  <!-- Somebody is calling one of our numbers, now. First to answer takes it. -->
+  <section
+    id="incoming"
+    class="card mt-6 hidden gap-3"
+    aria-labelledby="incoming-h"
+    aria-live="assertive"
+  >
+    <h2 id="incoming-h" class="text-lg font-semibold">{t('phone.incoming.title')}</h2>
+    <p class="text-xs text-muted">{t('phone.incoming.hint')}</p>
+    <ul id="incoming-list" class="grid gap-2"></ul>
+    <p id="incoming-error" class="hidden text-sm text-danger" role="alert"></p>
+  </section>
+
   <div id="voip-on" class="mt-6 hidden grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
     <!-- ---------------- Dialer ---------------- -->
     <section class="card" aria-labelledby="dialer-h">
@@ -304,6 +317,9 @@ const appUrl = import.meta.env.PUBLIC_APP_URL || 'https://app.voxtranslate.app';
     currentOrgId,
     dialVoipCall,
     acceptTerms,
+    answerVoipCall,
+    getIncomingCalls,
+    type IncomingCall,
     getEngines,
     getLanguageCatalogue,
     getVoipCalls,
@@ -425,6 +441,7 @@ const appUrl = import.meta.env.PUBLIC_APP_URL || 'https://app.voxtranslate.app';
     let lastAnswered: boolean | null = null;
     let activeRoom: string | null = null;
     let poll: number | undefined;
+    let incomingPoll: number | undefined;
 
     // ---- the operator's own side of the call ------------------------------------------
     const mic = new PhoneMic();
@@ -588,6 +605,7 @@ const appUrl = import.meta.env.PUBLIC_APP_URL || 'https://app.voxtranslate.app';
         operator?.stop();
         mic.close();
         window.clearInterval(poll);
+        window.clearInterval(incomingPoll);
       },
       { once: true },
     );
@@ -985,6 +1003,70 @@ const appUrl = import.meta.env.PUBLIC_APP_URL || 'https://app.voxtranslate.app';
     syncAi();
     lockUnavailableCaptures();
 
+    // ---- calls coming in ------------------------------------------------------------
+    const incomingBox = $('incoming');
+
+    async function answer(id: string) {
+      const err = $('incoming-error');
+      const say = (text: string) => {
+        if (err) err.textContent = text;
+        err?.classList.toggle('hidden', !text);
+      };
+      say('');
+      if (!canSubmitDial(phase, dialInFlight)) return;
+      dialInFlight = true;
+      const stream = await readyMic();
+      if (!stream) {
+        dialInFlight = false;
+        say(t('phone.mic.needed'));
+        return;
+      }
+      const res = await answerVoipCall(org as string, id, (myLang?.value ?? '').toLowerCase());
+      dialInFlight = false;
+      if (!res.ok || !res.data?.room) {
+        closeMic();
+        say(t(refusalKey((res.data as { error?: string } | null)?.error ?? null)));
+        return;
+      }
+      activeCall = id;
+      activeRoom = res.data.room;
+      setPhase('ringing');
+      showIncoming([]);
+      joinAsOperator(activeRoom, stream);
+      poll = window.setInterval(pollCall, 1500);
+    }
+
+    function showIncoming(calls: IncomingCall[]) {
+      incomingBox?.classList.toggle('hidden', calls.length === 0);
+      incomingBox?.classList.toggle('grid', calls.length > 0);
+      const list = $('incoming-list');
+      // Redrawn only when it changes, so the button under a finger is not replaced.
+      const key = calls.map((c) => c.id).join();
+      if (!list || list.dataset.key === key) return;
+      list.dataset.key = key;
+      list.replaceChildren(
+        ...calls.map((c) => {
+          const li = document.createElement('li');
+          li.className = 'flex flex-wrap items-center justify-between gap-2';
+          const who = document.createElement('span');
+          who.textContent = `${c.from} → ${c.to ?? ''}`;
+          const take = document.createElement('button');
+          take.type = 'button';
+          take.className = 'btn-primary text-sm';
+          take.textContent = t('phone.incoming.answer');
+          take.addEventListener('click', () => void answer(c.id));
+          li.append(who, take);
+          return li;
+        }),
+      );
+    }
+
+    async function watchIncoming() {
+      if (document.hidden || inCall() || dialInFlight) return;
+      const res = await getIncomingCalls(org as string);
+      if (res.ok && res.data && !inCall()) showIncoming(res.data.calls ?? []);
+    }
+
     async function pollCall() {
       if (!activeCall) return;
       const res = await getVoipCall(org, activeCall);
@@ -1198,5 +1280,11 @@ const appUrl = import.meta.env.PUBLIC_APP_URL || 'https://app.voxtranslate.app';
 
     await loadCatalogues();
     await loadRecent();
+    // Asked for only where a call can actually arrive.
+    const own = await listVoipNumbers(org);
+    if (own.data?.numbers?.some((n) => n.inbound_enabled)) {
+      void watchIncoming();
+      incomingPoll = window.setInterval(() => void watchIncoming(), 4000);
+    }
   });
 </script>

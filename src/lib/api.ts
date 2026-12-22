@@ -1681,7 +1681,14 @@ export interface VoipDefaultLine {
 export function listVoipNumbers(
   orgId: string,
   includeReleased = false,
-): Promise<ApiResult<{ numbers: VoipNumber[]; default_line?: VoipDefaultLine | null }>> {
+): Promise<
+  ApiResult<{
+    numbers: VoipNumber[];
+    default_line?: VoipDefaultLine | null;
+    /** Why no number here can take calls yet; null when they can. */
+    inbound_blocker?: string | null;
+  }>
+> {
   return request(
     'GET',
     `/api/business/organizations/${orgId}/voip/numbers${includeReleased ? '?include_released=true' : ''}`,
@@ -1792,6 +1799,10 @@ export interface VoipRouting {
   no_answer_action: 'voicemail' | 'forward' | 'refuse';
   forward_to: string | null;
   stranger_language: string | null;
+  project_id?: string | null;
+  record?: boolean;
+  transcribe?: boolean;
+  consent_policy?: 'notice_only' | 'press_key';
 }
 
 /**
@@ -1859,8 +1870,37 @@ export function clearVoipHours(orgId: string, numberId: string): Promise<ApiResu
 export function answerVoipCall(
   orgId: string,
   callId: string,
+  /** What the person picking up speaks: the caller is translated into it. */
+  language: string,
 ): Promise<ApiResult<{ room: string | null }>> {
-  return request('POST', `/api/business/organizations/${orgId}/voip/calls/${callId}/answer`);
+  return request('POST', `/api/business/organizations/${orgId}/voip/calls/${callId}/answer`, {
+    language,
+  });
+}
+
+export interface IncomingCall {
+  id: string;
+  /** The contact's name, or the masked number. */
+  from: string;
+  /** Which of our numbers was rung. */
+  to: string | null;
+  language: string;
+}
+
+/** The calls ringing for me right now. */
+export function getIncomingCalls(orgId: string): Promise<ApiResult<{ calls: IncomingCall[] }>> {
+  return request('GET', `/api/business/organizations/${orgId}/voip/incoming`);
+}
+
+/** Take calls on this number, or stop (admin). */
+export function setNumberInbound(
+  orgId: string,
+  numberId: string,
+  enabled: boolean,
+): Promise<ApiResult<{ inbound_enabled: boolean }>> {
+  return request('PUT', `/api/business/organizations/${orgId}/voip/numbers/${numberId}/inbound`, {
+    enabled,
+  });
 }
 
 // --- Telephony analytics (spec 0117) -----------------------------------------

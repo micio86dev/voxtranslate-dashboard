@@ -941,7 +941,7 @@ describe('routing and answer wrappers (spec 0116)', () => {
 
   it('claims a ringing call', async () => {
     const fn = mockFetch({ json: { room: 'ph-abc' } });
-    const res = await api.answerVoipCall(ORG, 'c-1');
+    const res = await api.answerVoipCall(ORG, 'c-1', 'es');
     expect(lastCall(fn).url).toBe(
       `${BASE}/api/business/organizations/${ORG}/voip/calls/c-1/answer`,
     );
