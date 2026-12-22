@@ -84,6 +84,11 @@ const t = useTranslations(lang);
         <span id="cost-status" class="text-xs text-muted"></span>
       </div>
       <p id="rate" class="text-sm text-muted"></p>
+      <p id="charge-math" class="hidden text-xs text-muted"></p>
+      <div id="price-split" class="hidden border-t border-border pt-3 text-sm">
+        <h3 class="text-xs font-semibold text-muted">{t('phone.breakdown.title')}</h3>
+        <dl id="price-lines" class="mt-1 grid gap-1"></dl>
+      </div>
     </section>
 
     <!--
@@ -210,6 +215,7 @@ const t = useTranslations(lang);
 </BaseLayout>
 
 <script>
+  import { perMinute, renderBreakdownInto } from '../../../scripts/price-breakdown';
   import { onPage } from '../../../scripts/nav';
   import { boot } from '../../../scripts/app-boot';
   import {
@@ -300,7 +306,25 @@ const t = useTranslations(lang);
         : t('phone.detail.providerCostPending'),
     );
     if (call.quoted_price_per_min) {
-      set('rate', `$${Number(call.quoted_price_per_min).toFixed(4)} ${t('phone.perMinute')}`);
+      set('rate', `${perMinute(call.quoted_price_per_min)} ${t('phone.perMinute')}`);
+      // Why a 31-second call at $0.1380 costs $0.08 and not $0.0713: billed by the second,
+      // then rounded up to a whole credit.
+      if (call.duration_seconds && call.credits_consumed) {
+        const exact = (Number(call.quoted_price_per_min) * call.duration_seconds) / 60;
+        set(
+          'charge-math',
+          t('phone.detail.chargeMath')
+            .replace('{seconds}', String(call.duration_seconds))
+            .replace('{exact}', `$${exact.toFixed(4)}`)
+            .replace('{credits}', String(call.credits_consumed)),
+        );
+        $('charge-math')?.classList.remove('hidden');
+      }
+    }
+    const priceLines = $('price-lines');
+    if (priceLines && call.quote_snapshot?.breakdown) {
+      renderBreakdownInto(priceLines, call.quote_snapshot.breakdown, t);
+      $('price-split')?.classList.remove('hidden');
     }
 
     // Times in the viewer's own zone, to the second: a carrier ticket is matched on them.
@@ -325,6 +349,7 @@ const t = useTranslations(lang);
     // Why the carrier's cost is not final yet, in words; a code never reaches the screen.
     const COST_NOTE: Record<string, string> = {
       provider_cost_not_exposed: 'phone.carrier.costNotExposed',
+      no_carrier_record: 'phone.carrier.costNoRecord',
     };
     set(
       'carrier-costNote',

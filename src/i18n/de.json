@@ -915,7 +915,8 @@
       "consentPending": "Warten auf Einwilligung",
       "recordingDownload": "Aufnahme herunterladen",
       "summaryHint": "Die KI-Zusammenfassung und die Stimmungsanalyse werden, sofern verfügbar, zusammen mit der Abschrift angezeigt.",
-      "aiNotRequested": "Für diesen Anruf wurden weder eine KI-Zusammenfassung noch eine Stimmungsanalyse angefordert."
+      "aiNotRequested": "Für diesen Anruf wurden weder eine KI-Zusammenfassung noch eine Stimmungsanalyse angefordert.",
+      "chargeMath": "{seconds} s ergeben {exact}, aufgerundet auf {credits} Guthabenpunkte."
     },
     "join": "Anruf beitreten",
     "joinHint": "Öffnet den Anruf in der VoxTranslate-App, wo Ihr Mikrofon und die übersetzte Audioausgabe sind.",
@@ -1129,14 +1130,19 @@
         "NoRow": "Kein Tarif für dieses Ziel",
         "Expired": "Tarif zu alt, um verwendet zu werden"
       },
-      "rateRaw": "Netztarif (roh)",
+      "rateRaw": "Der Anbieter berechnet uns",
       "rateAge": "Alter des Tarifs",
       "rateRefresh": "Tarif abgerufen → aktuell bis",
       "stale": "älter als üblich, {p}% Sicherheitsaufschlag angewendet",
-      "markup": "Unser Aufschlag",
+      "markup": "Unser Aufschlag auf den gesamten Anruf",
       "hold": "Guthabenreservierung",
       "holdValue": "{n} Guthaben für {m} Min.",
-      "build": "Dashboard {dash} · Server {srv} · Angemeldet als {who}"
+      "build": "Dashboard {dash} · Server {srv} · Angemeldet als {who}",
+      "ratePadded": "Für den Preis verwendet",
+      "destinationPrice": "Der Kunde zahlt für das Ziel",
+      "observed": "aus einem kürzlich abgerechneten Anruf",
+      "anyCaller": "jeder Anrufer",
+      "breakdownNote": "Für einen 10-minütigen Anruf ohne Aufnahme, dieselbe Grundlage wie im Wählfeld."
     },
     "cap": {
       "title": "Status der Aufzeichnungen",
@@ -1184,10 +1190,11 @@
     "breakdown": {
       "title": "So setzt sich dieser Preis zusammen",
       "translation": "Übersetzung (beide Richtungen)",
-      "destination": "Ziel (Tarif des Netzbetreibers)",
-      "staleMargin": "Sicherheitsaufschlag (Tarif nicht aktuell)",
-      "other": "Plattform & Medien",
-      "total": "Gesamt pro Minute"
+      "destination": "Verbindung zum Ziel",
+      "staleMargin": "Sicherheitszuschlag (Tarif nicht aktuell)",
+      "other": "Übertragung des Gesprächstons",
+      "total": "Gesamt pro Minute",
+      "recording": "Aufnahme"
     },
     "engineMigrated": "Ihre Standardstufe war Enhanced, die für Telefonanrufe nicht verfügbar ist. Jetzt ist es Standard; ändern Sie sie in den Telefon-Einstellungen, wenn Sie Premium bevorzugen.",
     "carrier": {
@@ -1202,7 +1209,8 @@
       "billed": "Vom Anbieter berechnet",
       "costNote": "Abrechnung des Anbieters",
       "costNotExposed": "Der Anbieter hat die Abrechnung dieses Anrufs noch nicht bereitgestellt",
-      "costWaiting": "Warten auf die Abrechnung durch den Anbieter"
+      "costWaiting": "Warten auf die Abrechnung durch den Anbieter",
+      "costNoRecord": "Der Anbieter hat keinen Kostennachweis für diesen Anruf"
     },
     "micBlocked": "Das Mikrofon ist für diese Seite blockiert, die andere Person würde Sie nicht hören. Erlauben Sie es über das Schloss-Symbol in der Adressleiste und rufen Sie erneut an.",
     "aiSentiment": "KI-Stimmungsanalyse"

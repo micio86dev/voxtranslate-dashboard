@@ -2112,21 +2112,95 @@ test('a live number does not keep warning about paperwork it already cleared', a
   await expect(row).not.toContainText('verified');
 });
 
+/** The lines as printed, in ten-thousandths of a dollar. */
+async function printedBreakdown(page: Page, dl: string) {
+  const amounts = (await page.locator(`${dl} dd`).allTextContents()).map((x) =>
+    Math.round(Number(x.replace('$', '')) * 1e4),
+  );
+  const total = amounts.pop() ?? Number.NaN;
+  return { amounts, total, sum: amounts.reduce((a, b) => a + b, 0) };
+}
+
+test('the admin check prints the same breakdown as the dialer, and no blank rows', async ({
+  page,
+}) => {
+  const breakdown = {
+    translation: '0.101750',
+    destination: '0.029013',
+    stale_margin: '0.007253',
+    recording: '0',
+    other: '0',
+    total: '0.138016',
+  };
+  await signIn(page);
+  await stubApi(page);
+  await page.route('**/voip/diagnostics**', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        destination: '+34••••1234',
+        normalized_destination: '+34600001234',
+        country: 'ES',
+        number_type: 'mobile',
+        provider: { id: 'telnyx', region: 'Frankfurt, Germany', eu_telephony: true },
+        // A tier whose display name came back empty rendered as a blank row.
+        engine: { id: 'standard', display_name: '' },
+        quote: {
+          ok: true,
+          price_per_minute: '0.138016',
+          reserve_credits: 139,
+          estimated_minutes: 10,
+          markup_amount: '0.037641',
+          markup_percent: '37.50',
+          breakdown,
+        },
+        caller_id: { ok: true, resolved: '+34600000000' },
+        permission: { allowed: true, reason: null, detail: null },
+        rate: {
+          outcome: 'Stale',
+          matched_prefix: '34600',
+          age_secs: 99 * 86400,
+          origination: '',
+          stale: true,
+          raw_cost_per_minute: '0.0211',
+          cost_per_minute: '0.026375',
+          stale_margin_percent: 25,
+          fetched_at: '2026-09-14T10:00:00Z',
+          fresh_until: '2026-10-14T10:00:00Z',
+        },
+        balance_credits: 5722,
+      }),
+    }),
+  );
+  await page.goto('/en/phone/settings/');
+  await page.fill('#diag-to', '+34600001234');
+  await page.click('#diag-run');
+  const out = page.locator('#diag-out');
+  await expect(out).toContainText('$0.0211');
+  await expect(out).toContainText('$0.0264');
+  await expect(out).toContainText('$0.0363');
+  await expect(out).toContainText('any caller');
+  for (const dd of await out.locator('dd').allTextContents()) {
+    expect(dd.trim()).not.toBe('');
+    expect(dd).not.toMatch(/—|phone\./);
+  }
+  const shown = await printedBreakdown(page, '#diag-breakdown');
+  expect(shown.total).toBe(1380);
+  expect(shown.sum).toBe(shown.total);
+});
+
 test('the estimate explains itself: its lines add up to the per-minute price', async ({ page }) => {
   await openDialer(page);
   await page.fill('#number', '+393201234567');
   await expect(page.locator('#rate')).toHaveText('$0.0468', { timeout: 10_000 });
   await expect(page.locator('#quote-breakdown')).toBeVisible();
-  const n = async (id: string) => Number((await page.locator(id).textContent())!.replace('$', ''));
-  const parts =
-    (await n('#bd-translation')) +
-    (await n('#bd-destination')) +
-    (await n('#bd-stale')) +
-    (await n('#bd-other'));
-  expect(Math.round(parts * 1e4)).toBe(Math.round((await n('#bd-total')) * 1e4));
-  expect(await n('#bd-total')).toBe(await n('#rate'));
-  // The stale line shows only when there is a stale margin to show.
-  await expect(page.locator('#bd-stale-row')).toBeVisible();
+  const shown = await printedBreakdown(page, '#breakdown-lines');
+  expect(shown.sum).toBe(shown.total);
+  expect(shown.total).toBe(468);
+  // The safety margin shows only when there is one; so does a recording.
+  await expect(page.locator('#breakdown-lines [data-line="staleMargin"]')).toBeVisible();
+  await expect(page.locator('#breakdown-lines [data-line="recording"]')).toHaveCount(0);
   // The tier picker no longer prints a second, different per-minute figure.
   const tierText = await page.locator('#tier option').first().textContent();
   expect(tierText).not.toMatch(/\$/);

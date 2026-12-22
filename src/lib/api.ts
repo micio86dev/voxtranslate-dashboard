@@ -1192,14 +1192,7 @@ export interface VoipQuote {
   rate_stale?: boolean;
   rate_age_days?: number | null;
   /** Per-minute price split into lines that sum to `price_per_minute`. */
-  breakdown?: {
-    translation: string;
-    destination: string;
-    stale_margin: string;
-    other: string;
-    total: string;
-    markup_percent: string;
-  } | null;
+  breakdown?: import('../scripts/price-breakdown').PriceBreakdown | null;
   /** Numbers that may be presented, the org's default first. */
   caller_id_options?: { e164: string; default: boolean; source: 'organization' | 'deployment' }[];
   /** The number the recipient's phone will show; null while no caller id resolves. */
@@ -1265,6 +1258,8 @@ export interface VoipCallDetail extends Omit<VoipCallSummary, 'recipient_masked'
     price_per_minute: string;
     estimated_minutes: number;
     reserve_credits: number;
+    /** The lines the caller was shown. Absent on calls placed before they were kept. */
+    breakdown?: import('../scripts/price-breakdown').PriceBreakdown | null;
     rate: {
       outcome: string;
       stale: boolean;
@@ -1593,6 +1588,7 @@ export interface VoipDiagnostics {
         provider_cost_per_minute?: string | number;
         markup_amount?: string | number | null;
         markup_percent?: string | number | null;
+        breakdown?: import('../scripts/price-breakdown').PriceBreakdown | null;
       }
     | { ok: false; refusal: string }
     | null;
@@ -1604,6 +1600,10 @@ export interface VoipDiagnostics {
     age_secs: number | null;
     origination: string | null;
     stale: boolean | null;
+    /** The price comes from a call the carrier has already invoiced, not from its deck. */
+    observed?: boolean | null;
+    /** What pricing uses: the raw rate, plus the safety margin when it is not recent. */
+    cost_per_minute?: string | number | null;
     /** The carrier's deck rate before any stale margin. */
     raw_cost_per_minute?: string | number | null;
     stale_margin_percent?: number | null;
