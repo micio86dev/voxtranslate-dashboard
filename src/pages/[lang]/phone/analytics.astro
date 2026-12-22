@@ -83,7 +83,7 @@ const t = useTranslations(lang);
           class="text-2xl font-bold"
         >
           —
-        </p>
+        </p><p id="k-spent-split" class="text-xs text-muted"></p>
       </div>
     </div>
 
@@ -131,6 +131,7 @@ const t = useTranslations(lang);
   import { useTranslations, type Locale } from '../../../lib/i18n';
   import { barChart, hbars } from '../../../lib/charts';
   import { formatCredits } from '../../../scripts/phone-dialer';
+  import { humanizeKey } from '../../../scripts/phone-catalogue';
 
   onPage('analytics-page', async () => {
     const ctx = await boot();
@@ -188,6 +189,13 @@ const t = useTranslations(lang);
       // than in the query.
       set('k-minutes', String(Math.round(data.totals.seconds / 60)));
       set('k-spent', `$${formatCredits(data.telephony_credits_spent)}`);
+      // One total hid which half of it was calls and which was numbers.
+      set(
+        'k-spent-split',
+        t('phone.analytics.spentSplit')
+          .replace('{calls}', `$${formatCredits(data.calls_credits_spent ?? 0)}`)
+          .replace('{numbers}', `$${formatCredits(data.numbers_credits_spent ?? 0)}`),
+      );
 
       $('no-data')?.classList.toggle('hidden', data.totals.calls > 0);
 
@@ -197,7 +205,11 @@ const t = useTranslations(lang);
         // already uses. Minutes are not broken down per day by the endpoint, so the series
         // carries zero there rather than a number invented to fill the axis.
         perDay.innerHTML = barChart(
-          data.calls_by_day.map((p) => ({ day: p.day, calls: p.calls, minutes: 0 })),
+          data.calls_by_day.map((p) => ({
+            day: p.day,
+            calls: p.calls,
+            minutes: Math.round((p.seconds ?? 0) / 60),
+          })),
           t('phone.analytics.calls'),
         );
       }
@@ -209,8 +221,10 @@ const t = useTranslations(lang);
       fill('by-language', data.by_language);
       fill('by-tier', data.by_tier);
       fill('by-project', data.by_project);
-      fill('by-outcome', data.by_outcome ?? []);
-      fill('by-consent', data.by_consent ?? []);
+      const words = (rows: { label: string; calls: number }[]) =>
+        rows.map((r) => ({ ...r, label: humanizeKey(r.label) }));
+      fill('by-outcome', words(data.by_outcome ?? []));
+      fill('by-consent', words(data.by_consent ?? []));
       const awaiting = $('awaiting-match');
       const open = data.calls_awaiting_carrier_match ?? 0;
       if (awaiting) {

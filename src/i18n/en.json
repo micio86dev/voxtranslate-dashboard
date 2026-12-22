@@ -295,7 +295,28 @@
     "type": "Type",
     "date": "Date",
     "noTxns": "No transactions yet.",
-    "subscribeHint": "Subscriptions renew automatically. Cancel anytime from the billing portal."
+    "subscribeHint": "Subscriptions renew automatically. Cancel anytime from the billing portal.",
+    "ledgerType": {
+      "purchase": "Credit purchase",
+      "subscription_grant": "Plan credits",
+      "gift": "Gift",
+      "recording": "Recording",
+      "transcription": "Transcription",
+      "translation": "Translation",
+      "ai_report": "AI report",
+      "voip_call": "Phone call",
+      "voip_hold": "Call hold",
+      "voip_hold_release": "Call hold released",
+      "voip_overage": "Call overage",
+      "voip_number_purchase": "Number purchase",
+      "voip_number_renewal": "Number renewal",
+      "other": "Other"
+    },
+    "call": "Call",
+    "openCall": "Open call",
+    "loadMore": "Load more",
+    "export": "Export CSV",
+    "exportError": "The export could not be created."
   },
   "invoices": {
     "title": "Invoices",
@@ -445,7 +466,8 @@
     "kpiBroadcastHours": "Broadcast hours",
     "kpiWatchHours": "Watch hours",
     "kpiWebinarSpend": "Webinar spend",
-    "webinarKpis": "Webinars"
+    "webinarKpis": "Webinars",
+    "kpiPhone": "Phone calls"
   },
   "teams": {
     "title": "Teams",
@@ -863,7 +885,9 @@
       "requireProject": "Require a project on every call",
       "saved": "Settings saved.",
       "retentionDays": "Keep recordings for (days)",
-      "retentionHint": "0 keeps them until you delete them. Older recordings are removed automatically."
+      "retentionHint": "0 keeps them until you delete them. Older recordings are removed automatically.",
+      "engineNotice": "Your default tier was {from}, which is not available for phone calls. It is now {to}, so calls keep their usual price. Choose Premium here if you prefer it.",
+      "engineNoticeOk": "Got it"
     },
     "detail": {
       "title": "Call detail",
@@ -1013,7 +1037,13 @@
       "verifying": "Verification started",
       "stopRenewal": "Stop renewing",
       "resumeRenewal": "Keep renewing",
-      "endsOn": "Ends on {date}"
+      "endsOn": "Ends on {date}",
+      "defaultLine": "Your calls are presented from {number}, a line provided by VoxTranslate.",
+      "defaultLineHint": "Buy a number to present your own.",
+      "showReleased": "Show released numbers",
+      "totalNow": "Due now: {amount} (first month + set-up)",
+      "terms": "Renews monthly from your credits until you stop it; stopping keeps the line until the period you paid for ends. Outbound caller ID works once the number is verified.",
+      "confirmBuy": "Buy {number}? {amount} is charged now, then {monthly} every month until you stop renewal."
     },
     "routing": {
       "answer": "Answer",
@@ -1033,7 +1063,8 @@
       "seconds": "seconds",
       "strangerLanguage": "Language for callers we do not know",
       "title": "When somebody calls",
-      "voicemail": "Take a message"
+      "voicemail": "Take a message",
+      "forwardUnsupported": "Forwarding is not available yet: when nobody answers, the caller is released and the call is listed as missed. Pick voicemail to take a message instead."
     },
     "analytics": {
       "adminOnly": "Phone spending is visible to owners and admins.",
@@ -1055,7 +1086,8 @@
       "window": "Last 30 days",
       "byOutcome": "How calls ended",
       "byConsent": "Recording-notice consent",
-      "awaitingMatch": "{n} completed calls are still waiting to be matched with the carrier invoice."
+      "awaitingMatch": "{n} completed calls are still waiting to be matched with the carrier invoice.",
+      "spentSplit": "Calls {calls} · Numbers {numbers}"
     },
     "hours": {
       "always": "Open at all hours",
@@ -1091,7 +1123,15 @@
         "Stale": "Rate older than usual (safety margin applied)",
         "NoRow": "No rate for this destination",
         "Expired": "Rate too old to use"
-      }
+      },
+      "rateRaw": "Carrier rate (raw)",
+      "rateAge": "Rate age",
+      "rateRefresh": "Rate fetched → fresh until",
+      "stale": "older than usual, +{p}% safety margin applied",
+      "markup": "Our markup",
+      "hold": "Credit hold",
+      "holdValue": "{n} credits for {m} min",
+      "build": "Dashboard {dash} · Server {srv} · Signed in as {who}"
     },
     "cap": {
       "title": "Capture status",
@@ -1123,7 +1163,31 @@
       }
     },
     "keypadFailed": "The key could not be sent. The call may have ended.",
-    "callerShown": "Shown to the recipient as {n}"
+    "callerShown": "Shown to the recipient as {n}",
+    "breakdown": {
+      "title": "How this price is made up",
+      "translation": "Translation (both directions)",
+      "destination": "Destination (carrier rate)",
+      "staleMargin": "Safety margin (carrier rate is not recent)",
+      "other": "Platform & media",
+      "total": "Total per minute"
+    },
+    "engineMigrated": "Your default tier was Enhanced, which is not available for phone calls. It is now Standard; change it in Phone settings if you prefer Premium.",
+    "carrier": {
+      "title": "Carrier details",
+      "provider": "Carrier",
+      "legs": "Carrier call ids",
+      "started": "Started",
+      "answered": "Answered",
+      "ended": "Ended",
+      "hangup": "Hangup cause",
+      "sip": "SIP code",
+      "billed": "Billed by the carrier",
+      "costNote": "Carrier rating",
+      "costNotExposed": "The carrier has not exposed this call’s rating yet",
+      "costWaiting": "Waiting for the carrier to rate the call"
+    },
+    "micBlocked": "The microphone is blocked for this site, so the other person would not hear you. Allow it from the lock icon in the address bar, then call again."
   },
   "live": {
     "nav": "Live Connect",

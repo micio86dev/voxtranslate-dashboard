@@ -135,6 +135,12 @@ const t = useTranslations(lang);
         <label for="per-org" class="label">{t('phone.settings.perOrg')}</label>
         <input id="per-org" type="number" min="1" class="field" />
       </div>
+      <div id="engine-notice" class="hidden rounded border border-warn p-3 text-sm" role="status">
+        <p id="engine-notice-text"></p>
+        <button id="engine-notice-ok" type="button" class="btn-secondary mt-2">
+          {t('phone.settings.engineNoticeOk')}
+        </button>
+      </div>
       <div>
         <label for="default-tier" class="label">{t('phone.settings.defaultTier')}</label>
         <select id="default-tier" class="field"></select>
@@ -166,6 +172,7 @@ const t = useTranslations(lang);
       </div>
       <p id="diag-error" class="hidden text-sm text-danger" role="alert"></p>
       <dl id="diag-out" class="hidden grid gap-1 text-sm"></dl>
+      <p id="build-info" class="border-t border-border pt-2 text-xs text-muted"></p>
     </section>
 
     <div class="flex flex-wrap items-center gap-3">
@@ -181,7 +188,10 @@ const t = useTranslations(lang);
   import { boot } from '../../../scripts/app-boot';
   import {
     currentOrgId,
+    dismissVoipEngineNotice,
     getEngines,
+    getMe,
+    getServerVersion,
     getVoipDiagnostics,
     getVoipSettings,
     saveVoipSettings,
@@ -189,7 +199,7 @@ const t = useTranslations(lang);
   } from '../../../lib/api';
   import { useTranslations, type Locale } from '../../../lib/i18n';
   import { refusalKey } from '../../../scripts/phone-dialer';
-  import { tierLabel } from '../../../scripts/phone-catalogue';
+  import { formatAge, phoneEngines, tierLabel } from '../../../scripts/phone-catalogue';
 
   onPage('settings-form', async () => {
     const ctx = await boot();
@@ -253,6 +263,15 @@ const t = useTranslations(lang);
       if (requireProject) requireProject.checked = s.require_project;
       if (retentionDays) retentionDays.value = String(s.recording_retention_days ?? 0);
       if (defaultTier) defaultTier.value = s.default_engine_id ?? '';
+      // Billing-relevant, so never silent: say what the default WAS and what it is now.
+      const notice = s.default_engine_notice;
+      $('engine-notice')?.classList.toggle('hidden', !notice);
+      const noticeText = $('engine-notice-text');
+      if (noticeText && notice) {
+        noticeText.textContent = t('phone.settings.engineNotice')
+          .replace('{from}', tierLabel(engineList, notice.from))
+          .replace('{to}', tierLabel(engineList, notice.to ?? ''));
+      }
       syncConsentWarning();
     }
 
@@ -275,13 +294,13 @@ const t = useTranslations(lang);
         .map((c) => c.trim())
         .filter(Boolean);
 
-    const engineRes = await getEngines();
+    const engineList = (await getEngines()).data?.engines ?? [];
     if (defaultTier) {
       const none = document.createElement('option');
       none.value = '';
       none.textContent = t('common.none');
       defaultTier.appendChild(none);
-      for (const engine of engineRes.data?.engines ?? []) {
+      for (const engine of phoneEngines(engineList)) {
         const option = document.createElement('option');
         option.value = engine.id;
         option.textContent = engine.display_name;
@@ -290,6 +309,10 @@ const t = useTranslations(lang);
     }
 
     fill(res.data);
+    $('engine-notice-ok')?.addEventListener('click', async () => {
+      const done = await dismissVoipEngineNotice(org);
+      if (done.ok) $('engine-notice')?.classList.add('hidden');
+    });
 
     // Writing is an admin action. The server enforces it; this only avoids offering a
     // button that is going to be refused.
@@ -342,9 +365,24 @@ const t = useTranslations(lang);
       saved?.classList.remove('hidden');
     });
 
+    // ---- build info: which dashboard and server answered, and whose account this is ----
+    const buildInfo = $('build-info');
+    if (buildInfo) {
+      const [me, server] = await Promise.all([getMe(), getServerVersion()]);
+      const dash = `${__APP_VERSION__}${__APP_COMMIT__ ? ` · ${__APP_COMMIT__}` : ''}`;
+      const srv = server
+        ? `${server.version} · ${server.commit.slice(0, 7)}${
+            server.started_at ? ` · ${new Date(server.started_at).toLocaleString(ctx.lang)}` : ''
+          }`
+        : '—';
+      buildInfo.textContent = t('phone.diag.build')
+        .replace('{dash}', dash)
+        .replace('{srv}', srv)
+        .replace('{who}', me.data?.email ?? '—');
+    }
+
     // ---- diagnostics (admin): why would a call to this number be priced or refused? ----
     const diagTier = sel('diag-tier');
-    const engineList = (await getEngines()).data?.engines ?? [];
     const outcomeLabel = (o: string) => {
       const key = `phone.diag.outcome.${o}`;
       const text = t(key);
@@ -373,7 +411,10 @@ const t = useTranslations(lang);
       }
       const d = r.data;
       const rows: [string, string][] = [
-        [t('phone.diag.destination'), `${d.destination} · ${d.country}`],
+        [
+          t('phone.diag.destination'),
+          `${d.normalized_destination ?? d.destination} · ${d.country}`,
+        ],
         [
           t('phone.diag.allowed'),
           d.permission.allowed
@@ -389,13 +430,53 @@ const t = useTranslations(lang);
           ].join(' · '),
         ],
         [
+          t('phone.diag.rateRaw'),
+          d.rate.raw_cost_per_minute != null
+            ? `$${Number(d.rate.raw_cost_per_minute).toFixed(4)} ${t('phone.perMinute')}`
+            : '—',
+        ],
+        [
+          t('phone.diag.rateAge'),
+          d.rate.age_secs != null
+            ? `${formatAge(d.rate.age_secs)}${
+                d.rate.stale
+                  ? ` · ${t('phone.diag.stale').replace('{p}', String(d.rate.stale_margin_percent ?? ''))}`
+                  : ''
+              }`
+            : '—',
+        ],
+        [
+          t('phone.diag.rateRefresh'),
+          d.rate.fetched_at
+            ? `${new Date(d.rate.fetched_at).toLocaleString(ctx.lang)} → ${
+                d.rate.fresh_until ? new Date(d.rate.fresh_until).toLocaleDateString(ctx.lang) : '—'
+              }`
+            : '—',
+        ],
+        [
           t('phone.diag.tier'),
-          d.engine.id ? tierLabel(engineList, d.engine.id) : (d.engine.error ?? '—'),
+          d.engine.id
+            ? (d.engine.display_name ?? tierLabel(engineList, d.engine.id))
+            : (d.engine.error ?? '—'),
         ],
         [
           t('phone.diag.price'),
           d.quote && d.quote.ok
             ? `$${Number(d.quote.price_per_minute).toFixed(4)} ${t('phone.perMinute')}`
+            : '—',
+        ],
+        [
+          t('phone.diag.markup'),
+          d.quote && d.quote.ok && d.quote.markup_amount != null
+            ? `$${Number(d.quote.markup_amount).toFixed(4)} ${t('phone.perMinute')} (${Number(d.quote.markup_percent ?? 0).toFixed(1)}%)`
+            : '—',
+        ],
+        [
+          t('phone.diag.hold'),
+          d.quote && d.quote.ok
+            ? t('phone.diag.holdValue')
+                .replace('{n}', String(d.quote.reserve_credits))
+                .replace('{m}', String(d.quote.estimated_minutes))
             : '—',
         ],
         [

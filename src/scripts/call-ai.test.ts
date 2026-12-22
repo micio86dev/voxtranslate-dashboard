@@ -97,6 +97,15 @@ describe('classifyAiFetch', () => {
 });
 
 describe('aiFeatureState', () => {
+  it('stops saying "generating" once the transcript itself has failed', () => {
+    const none = { kind: 'http-error', status: 404 } as const;
+    expect(aiFeatureState({ kind: 'ok', row: null }, isReportRow, 'failed', true)).toBe('error');
+    // ...while a transcript still being written keeps the pending state.
+    expect(aiFeatureState({ kind: 'ok', row: null }, isReportRow, 'processing', true)).toBe(
+      'pending',
+    );
+    void none;
+  });
   it('is ready only once the row actually validates', () => {
     expect(aiFeatureState(ok(VALID_REPORT), isReportRow, 'processing', undefined)).toBe('ready');
   });

@@ -593,6 +593,9 @@ export const searchTranscripts = (orgId: string, q: SearchQuery) => {
 // --- Org billing -------------------------------------------------------------
 
 export interface LedgerTxn {
+  id: string;
+  /** The phone call this row belongs to, when it belongs to one. */
+  call_id?: string | null;
   amount: number;
   type: string;
   description: string | null;
@@ -602,10 +605,27 @@ export interface LedgerTxn {
 export interface CreditsView {
   balance: number;
   transactions: LedgerTxn[];
+  /** Pass back as `before` for the next page; null on the last one. */
+  next_cursor?: string | null;
 }
 
-export const getCredits = (orgId: string) =>
-  request<CreditsView>('GET', `/api/business/organizations/${orgId}/credits`);
+export const getCredits = (orgId: string, before?: string | null) =>
+  request<CreditsView>(
+    'GET',
+    `/api/business/organizations/${orgId}/credits${before ? `?before=${encodeURIComponent(before)}` : ''}`,
+  );
+
+/** The whole ledger as CSV, or null when the export was refused or failed. */
+export async function exportCreditsCsv(orgId: string): Promise<Blob | null> {
+  try {
+    const res = await fetch(`${API_BASE}/api/business/organizations/${orgId}/credits/export`, {
+      headers: { ...authHeaders() },
+    });
+    return res.ok ? await res.blob() : null;
+  } catch {
+    return null;
+  }
+}
 
 export const purchaseCredits = (orgId: string, credits_amount: number) =>
   request<{ url: string }>('POST', `/api/business/organizations/${orgId}/credits/purchase`, {
@@ -832,6 +852,8 @@ export interface AnalyticsSummary {
   kpis: AnalyticsKpis;
   credits_by_type: AnalyticsTypeSpend[];
   calls_by_day: AnalyticsDay[];
+  /** Telephone calls, which the meeting rollup above does not count. */
+  phone?: { calls: number; minutes: number; seconds: number };
   top_projects: AnalyticsProject[];
   /** Webinar KPIs (webinar-analytics epic). May be absent on older servers. */
   webinars?: AnalyticsWebinars;
@@ -1162,6 +1184,17 @@ export interface VoipQuote {
   /** Priced from a rate older than the fresh window, with a safety margin added. */
   rate_stale?: boolean;
   rate_age_days?: number | null;
+  /** Per-minute price split into lines that sum to `price_per_minute`. */
+  breakdown?: {
+    translation: string;
+    destination: string;
+    stale_margin: string;
+    other: string;
+    total: string;
+    markup_percent: string;
+  } | null;
+  /** Numbers that may be presented, the org's default first. */
+  caller_id_options?: { e164: string; default: boolean; source: 'organization' | 'deployment' }[];
   /** The number the recipient's phone will show; null while no caller id resolves. */
   caller_id_presented?: string | null;
   /** Per capture, why it is NOT on for this quote (null = it is). */
@@ -1233,6 +1266,10 @@ export interface VoipCallDetail extends Omit<VoipCallSummary, 'recipient_masked'
     };
   } | null;
   provider_leg_ids?: string[];
+  provider?: string;
+  provider_region?: string | null;
+  billed_sec?: number | null;
+  provider_cost_reason?: string | null;
   /**
    * `'pending'` until the provider rates the leg, then `'final'`.
    *
@@ -1265,6 +1302,8 @@ export interface VoipCallDetail extends Omit<VoipCallSummary, 'recipient_masked'
 }
 
 export interface VoipSettings {
+  /** Set when a stored default tier (Enhanced) was moved to Standard and nobody has seen it. */
+  default_engine_notice?: { from: string; to: string | null } | null;
   enabled: boolean;
   home_country: string | null;
   allowed_countries: string[];
@@ -1518,11 +1557,14 @@ export async function uploadRequirementDocument(
 /** `GET …/voip/diagnostics` (admin) — why a destination would or would not be dialled. */
 export interface VoipDiagnostics {
   destination: string;
+  /** The number as the carrier would be asked to dial it (admin-only route). */
+  normalized_destination?: string;
   country: string;
   number_type: string | null;
   provider: { id: string; region: string; eu_telephony: boolean };
   engine: {
     id?: string;
+    display_name?: string;
     ignored_default?: string | null;
     requested?: string | null;
     error?: string;
@@ -1533,6 +1575,9 @@ export interface VoipDiagnostics {
         price_per_minute: string | number;
         reserve_credits: number;
         estimated_minutes: number;
+        provider_cost_per_minute?: string | number;
+        markup_amount?: string | number | null;
+        markup_percent?: string | number | null;
       }
     | { ok: false; refusal: string }
     | null;
@@ -1544,6 +1589,12 @@ export interface VoipDiagnostics {
     age_secs: number | null;
     origination: string | null;
     stale: boolean | null;
+    /** The carrier's deck rate before any stale margin. */
+    raw_cost_per_minute?: string | number | null;
+    stale_margin_percent?: number | null;
+    fetched_at?: string | null;
+    fresh_until?: string | null;
+    expires_at?: string | null;
   };
   balance_credits: number;
 }
@@ -1600,8 +1651,22 @@ export interface VoipNumber {
  * be the wrong kind of tidy. Deciding which are *usable* is `usableCallerIds` in
  * `scripts/phone-catalogue.ts`, and the server re-checks it on the way out.
  */
-export function listVoipNumbers(orgId: string): Promise<ApiResult<{ numbers: VoipNumber[] }>> {
-  return request('GET', `/api/business/organizations/${orgId}/voip/numbers`);
+/** The line calls are presented from when the organisation owns no usable number. */
+export interface VoipDefaultLine {
+  provided_by: string;
+  /** Present for admins only; members get `masked`. */
+  e164?: string | null;
+  masked: string;
+}
+
+export function listVoipNumbers(
+  orgId: string,
+  includeReleased = false,
+): Promise<ApiResult<{ numbers: VoipNumber[]; default_line?: VoipDefaultLine | null }>> {
+  return request(
+    'GET',
+    `/api/business/organizations/${orgId}/voip/numbers${includeReleased ? '?include_released=true' : ''}`,
+  );
 }
 
 // --- Buying and keeping numbers (spec 0115) ----------------------------------
@@ -1614,6 +1679,8 @@ export interface VoipNumberOffer {
   /** Decimal strings, not numbers: money does not travel as a float. */
   monthly: string;
   setup: string;
+  /** First month plus set-up, summed in decimal on the server. */
+  total_due_now?: string;
   currency: string;
   regulatory_requirement: string | null;
 }
@@ -1796,9 +1863,12 @@ export interface VoipAnalytics {
   by_consent?: VoipBucket[];
   /** Completed calls whose carrier cost has not been matched yet. */
   calls_awaiting_carrier_match?: number;
-  calls_by_day: { day: string; calls: number }[];
+  calls_by_day: { day: string; calls: number; seconds?: number }[];
   /** From the ledger: what was actually PAID, including numbers bought and renewed. */
   telephony_credits_spent: number;
+  /** The same figure, split: what calls cost (net of the hold handed back) and what numbers cost. */
+  calls_credits_spent?: number;
+  numbers_credits_spent?: number;
 }
 
 /** Admin only — spend is financial data, the same gate the credits endpoint uses. */
@@ -2276,3 +2346,33 @@ export function setCurrentOrgId(id: string): void {
     /* ignore */
   }
 }
+
+/** The signed-in user's own profile. Only the fields the dashboard shows. */
+export interface MeProfile {
+  email: string;
+  name: string;
+}
+
+export function getMe(): Promise<ApiResult<MeProfile>> {
+  return request('GET', '/api/user/me');
+}
+
+export interface ServerVersion {
+  version: string;
+  commit: string;
+  started_at?: string;
+}
+
+/** Public, unauthenticated: which server build is answering. */
+export async function getServerVersion(): Promise<ServerVersion | null> {
+  try {
+    const res = await fetch(`${API_BASE}/version`);
+    return res.ok ? ((await res.json()) as ServerVersion) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Admin has seen that the default tier changed; the notice stops showing. */
+export const dismissVoipEngineNotice = (orgId: string) =>
+  request<null>('DELETE', `/api/business/organizations/${orgId}/voip/settings/engine-notice`);

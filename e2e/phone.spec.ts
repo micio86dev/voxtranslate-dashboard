@@ -88,6 +88,8 @@ interface StubOptions {
   dial?: Record<string, unknown> | Failure;
   /** Statuses returned by successive polls of the call detail endpoint. */
   callStatuses?: string[];
+  /** Extra fields merged into the `/voip/settings` payload. */
+  settingsExtra?: Record<string, unknown>;
   calls?: unknown[];
   /** The `/video-invite` response. A `Failure` here proves video stays an enhancement. */
   videoInvite?: Record<string, unknown> | Failure;
@@ -100,6 +102,14 @@ async function stubApi(page: Page, opts: StubOptions = {}) {
       destination: '+39••••4567',
       country: 'IT',
       price_per_minute: '0.0468',
+      breakdown: {
+        translation: '0.0200',
+        destination: '0.0150',
+        stale_margin: '0.0040',
+        other: '0.0078',
+        total: '0.0468',
+        markup_percent: '42.00',
+      },
       currency: 'USD',
       reserve_credits: 47,
       estimated_minutes: 10,
@@ -119,6 +129,7 @@ async function stubApi(page: Page, opts: StubOptions = {}) {
       price_per_minute: '0.0468',
     },
     callStatuses = ['ringing', 'answered', 'completed'],
+    settingsExtra = {},
     calls = [],
     videoInvite = {
       url: 'https://api.test/api/voip/video/tok.sig',
@@ -157,6 +168,7 @@ async function stubApi(page: Page, opts: StubOptions = {}) {
         max_concurrent_per_org: 10,
         default_engine_id: 'standard',
         require_project: false,
+        ...settingsExtra,
       });
     }
     if (url.includes('/voip/contacts/lookup')) {
@@ -249,6 +261,7 @@ async function stubApi(page: Page, opts: StubOptions = {}) {
             kind: 'local',
             monthly: '1.620000',
             setup: '1.200000',
+            total_due_now: '2.820000',
             currency: 'USD',
             regulatory_requirement: null,
           },
@@ -258,6 +271,7 @@ async function stubApi(page: Page, opts: StubOptions = {}) {
             kind: 'local',
             monthly: '1.620000',
             setup: '1.200000',
+            total_due_now: '2.820000',
             currency: 'USD',
             regulatory_requirement: 'A local address in this country is required.',
           },
@@ -727,6 +741,27 @@ test('an unparseable number is reported before any language problem', async ({ p
   await expect(page.locator('#call-error')).toBeHidden();
 });
 
+test('a blocked microphone stops the call before it rings, and says how to fix it', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'permissions', {
+      value: { query: async () => ({ state: 'denied' }) },
+      configurable: true,
+    });
+  });
+  let placed = 0;
+  page.on('request', (req) => {
+    if (req.method() === 'POST' && /\/voip\/calls$/.test(new URL(req.url()).pathname)) placed += 1;
+  });
+  await openDialer(page);
+  await page.fill('#number', '+393201234567');
+  await expect(page.locator('#rate')).not.toHaveText('—', { timeout: 10_000 });
+  await page.click('#call');
+  await expect(page.locator('#call-error')).toContainText(/microphone is blocked/i);
+  expect(placed).toBe(0);
+});
+
 test('a refusal for credits offers a way to buy some', async ({ page }) => {
   await openDialer(page, {
     dial: { httpStatus: 402, error: 'insufficient_credits' },
@@ -769,6 +804,97 @@ test('the settings page exists and round-trips what an admin saves', async ({ pa
   expect(saved!.blocked_countries).toEqual(['RU', 'BY']);
 });
 
+test('phone settings never offer Enhanced and say when a default was moved off it', async ({
+  page,
+}) => {
+  await signIn(page);
+  await stubApi(page, {
+    settingsExtra: { default_engine_notice: { from: 'cartesia', to: 'standard' } },
+  });
+  const engines = {
+    engines: [
+      ...ENGINES,
+      {
+        ...ENGINES[0],
+        id: 'cartesia',
+        display_name: 'Enhanced',
+        capabilities: { client_direct: true },
+      },
+    ],
+  };
+  await page.route(ENGINES_ROUTE, (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(engines) }),
+  );
+  let dismissed = false;
+  await page.route('**/voip/settings/engine-notice', (route) => {
+    dismissed = true;
+    return route.fulfill({ status: 204 });
+  });
+  await page.goto('/en/phone/settings/');
+  await expect(page.locator('#settings-form')).toBeVisible();
+  const options = await page.locator('#default-tier option').allTextContents();
+  expect(options).toContain('Standard');
+  expect(options).not.toContain('Enhanced');
+  await expect(page.locator('#default-tier')).toHaveValue('standard');
+
+  // The change of default is stated with the old and the new name, never silent.
+  await expect(page.locator('#engine-notice')).toBeVisible();
+  await expect(page.locator('#engine-notice-text')).toContainText('Enhanced');
+  await expect(page.locator('#engine-notice-text')).toContainText('Standard');
+  await page.click('#engine-notice-ok');
+  await expect(page.locator('#engine-notice')).toBeHidden();
+  expect(dismissed).toBe(true);
+});
+
+test('the credits ledger reads as words, links a call row and loads the next page', async ({
+  page,
+}) => {
+  await signIn(page);
+  await stubApi(page);
+  const row = (id: string, type: string, amount: number, call_id: string | null = null) => ({
+    id,
+    type,
+    amount,
+    call_id,
+    description: null,
+    created_at: '2026-12-21T17:31:05Z',
+  });
+  const requested: string[] = [];
+  await page.route(/\/api\/business\/organizations\/[^/]+\/credits(\?.*)?$/, (route) => {
+    const url = route.request().url();
+    requested.push(url);
+    const second = url.includes('before=');
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(
+        second
+          ? { balance: 5730, transactions: [row('t3', 'purchase', 100)], next_cursor: null }
+          : {
+              balance: 5730,
+              transactions: [
+                row('t1', 'voip_hold_release', 4, 'call-1'),
+                row('t2', 'voip_hold', -10, 'call-1'),
+              ],
+              next_cursor: '2026-12-21T17:31:05+00:00|t2',
+            },
+      ),
+    });
+  });
+
+  await page.goto('/en/credits/');
+  const body = page.locator('#txns');
+  await expect(body).toContainText('Call hold released');
+  await expect(body).toContainText('Call hold');
+  await expect(body).not.toContainText('voip_hold');
+  await expect(body.locator('a').first()).toHaveAttribute('href', '/en/phone/detail/?id=call-1');
+
+  await page.click('#txns-more');
+  await expect(body).toContainText('Credit purchase');
+  await expect(page.locator('#txns-more')).toBeHidden();
+  expect(requested.some((u) => u.includes('before='))).toBe(true);
+});
+
 test('the call detail page shows what was charged and never our margin', async ({ page }) => {
   await signIn(page);
   await stubApi(page);
@@ -797,6 +923,13 @@ test('the call detail page shows what was charged and never our margin', async (
         transcription_status: 'ready',
         consent_status: 'granted',
         project_id: null,
+        provider: 'telnyx',
+        provider_region: 'eu-frankfurt',
+        provider_leg_ids: ['v3:abc123'],
+        answered_at: '2026-09-01T10:00:05Z',
+        hangup_cause: 'normal_clearing',
+        sip_code: 200,
+        billed_sec: 100,
       }),
     }),
   );
@@ -805,6 +938,14 @@ test('the call detail page shows what was charged and never our margin', async (
   await expect(page.locator('#recipient')).toHaveText('+8613800138000');
   await expect(page.locator('#credits')).toHaveText('$1.20');
   await expect(page.locator('#consent')).toHaveText(/consent given/i);
+
+  // What the carrier reported, for a ticket with the carrier — and no raw key anywhere.
+  await expect(page.locator('#carrier-provider')).toHaveText('telnyx · eu-frankfurt');
+  await expect(page.locator('#carrier-legs')).toHaveText('v3:abc123');
+  await expect(page.locator('#carrier-hangup')).toHaveText('normal_clearing');
+  await expect(page.locator('#carrier-sip')).toHaveText('200');
+  await expect(page.locator('#carrier-billed')).toHaveText('100 s');
+  await expect(page.locator('#carrier')).not.toContainText('phone.carrier');
 
   // The conversation is linked, not re-implemented: history/detail already renders the
   // transcript, its translation, the recording and the exports for this session.
@@ -1544,12 +1685,38 @@ test('buying carries a key, and the same button cannot buy twice', async ({ page
   await page.goto('/en/phone/numbers/');
   await page.click('#find-form button[type="submit"]');
 
+  // The price, the renewal and the way out are said BEFORE anything is charged.
+  let said = '';
+  page.on('dialog', (d) => {
+    said = d.message();
+    void d.accept();
+  });
+  await expect(page.locator('#offers li').first()).toContainText('$2.82');
+  await expect(page.locator('#offers li').first()).toContainText(/renews monthly/i);
   const buy = page.locator('#offers li').first().getByRole('button', { name: 'Buy' });
   await buy.click();
   await expect(page.locator('#bought')).toBeVisible();
+  expect(said).toContain('$2.82');
+  expect(said).toContain('$1.62');
 
   expect(keys).toHaveLength(1);
   expect(keys[0]).toMatch(/^[0-9a-f-]{36}$/);
+});
+
+test('declining the purchase confirmation buys nothing', async ({ page }) => {
+  let bought = 0;
+  page.on('request', (req) => {
+    if (req.method() === 'POST' && /\/voip\/numbers$/.test(new URL(req.url()).pathname))
+      bought += 1;
+  });
+  page.on('dialog', (d) => void d.dismiss());
+  await signIn(page);
+  await stubApi(page);
+  await page.goto('/en/phone/numbers/');
+  await page.click('#find-form button[type="submit"]');
+  await page.locator('#offers li').first().getByRole('button', { name: 'Buy' }).click();
+  await expect(page.locator('#bought')).toBeHidden();
+  expect(bought).toBe(0);
 });
 
 test('a provider that cannot sell numbers says so, in the reader language', async ({ page }) => {
@@ -1626,6 +1793,8 @@ test('choosing a forward reveals where it forwards to', async ({ page }) => {
 
   await page.selectOption('#no-answer', 'forward');
   await expect(page.locator('#forward-box')).toBeVisible();
+  // The limit is stated, not discovered by a caller being released.
+  await expect(page.locator('#forward-unsupported')).toContainText(/not available yet/i);
 
   await page.selectOption('#ring-mode', 'team');
   await expect(page.locator('#ring-team-box')).toBeVisible();
@@ -1783,4 +1952,24 @@ test('a live number does not keep warning about paperwork it already cleared', a
   // And the state words are copy, not enum values.
   await expect(row).toContainText('Active');
   await expect(row).not.toContainText('verified');
+});
+
+test('the estimate explains itself: its lines add up to the per-minute price', async ({ page }) => {
+  await openDialer(page);
+  await page.fill('#number', '+393201234567');
+  await expect(page.locator('#rate')).toHaveText('$0.0468', { timeout: 10_000 });
+  await expect(page.locator('#quote-breakdown')).toBeVisible();
+  const n = async (id: string) => Number((await page.locator(id).textContent())!.replace('$', ''));
+  const parts =
+    (await n('#bd-translation')) +
+    (await n('#bd-destination')) +
+    (await n('#bd-stale')) +
+    (await n('#bd-other'));
+  expect(Math.round(parts * 1e4)).toBe(Math.round((await n('#bd-total')) * 1e4));
+  expect(await n('#bd-total')).toBe(await n('#rate'));
+  // The stale line shows only when there is a stale margin to show.
+  await expect(page.locator('#bd-stale-row')).toBeVisible();
+  // The tier picker no longer prints a second, different per-minute figure.
+  const tierText = await page.locator('#tier option').first().textContent();
+  expect(tierText).not.toMatch(/\$/);
 });

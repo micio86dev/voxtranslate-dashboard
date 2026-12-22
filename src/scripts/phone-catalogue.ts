@@ -62,6 +62,21 @@ export function phoneEngines(engines: readonly EngineOption[]): EngineOption[] {
 }
 
 /** The name to show for a stored engine id; the id itself when the catalogue lost it. */
+/**
+ * A stored machine value (`normal_clearing`, `granted / dtmf`) as words. The server keeps
+ * the raw code; the screen never shows it with its underscores.
+ */
+export function humanizeKey(raw: string | null | undefined): string {
+  return (raw ?? '')
+    .split(' / ')
+    .map((part) => {
+      const words = part.replace(/_/g, ' ').trim();
+      return words ? words.charAt(0).toUpperCase() + words.slice(1) : '';
+    })
+    .filter(Boolean)
+    .join(' · ');
+}
+
 export function tierLabel(engines: readonly EngineOption[], id: string | null | undefined): string {
   if (!id) return '';
   return engines.find((e) => e.id === id)?.display_name ?? id;
@@ -302,4 +317,15 @@ export function primaryNumber<T extends ContactNumber>(numbers: readonly T[]): T
 export function shouldOfferSave(call: { status: string; contact_id: string | null }): boolean {
   if (call.contact_id) return false;
   return call.status === 'completed' || call.status === 'failed';
+}
+
+/** "3 d 4 h", "5 h 12 min", "42 min" — an age in seconds, for diagnostics. */
+export function formatAge(secs: number | null | undefined): string {
+  if (secs === null || secs === undefined || !Number.isFinite(secs) || secs < 0) return '—';
+  const m = Math.floor(secs / 60);
+  const d = Math.floor(m / 1440);
+  const h = Math.floor((m % 1440) / 60);
+  if (d > 0) return `${d} d ${h} h`;
+  if (h > 0) return `${h} h ${m % 60} min`;
+  return `${m} min`;
 }

@@ -295,7 +295,28 @@
     "type": "Tipo",
     "date": "Fecha",
     "noTxns": "Aún no hay transacciones.",
-    "subscribeHint": "Las suscripciones se renuevan automáticamente. Cancela cuando quieras desde el portal de facturación."
+    "subscribeHint": "Las suscripciones se renuevan automáticamente. Cancela cuando quieras desde el portal de facturación.",
+    "ledgerType": {
+      "purchase": "Compra de créditos",
+      "subscription_grant": "Créditos del plan",
+      "gift": "Regalo",
+      "recording": "Grabación",
+      "transcription": "Transcripción",
+      "translation": "Traducción",
+      "ai_report": "Informe de IA",
+      "voip_call": "Llamada telefónica",
+      "voip_hold": "Reserva de llamada",
+      "voip_hold_release": "Reserva de llamada liberada",
+      "voip_overage": "Exceso de llamada",
+      "voip_number_purchase": "Compra de número",
+      "voip_number_renewal": "Renovación de número",
+      "other": "Otro"
+    },
+    "call": "Llamada",
+    "openCall": "Abrir llamada",
+    "loadMore": "Cargar más",
+    "export": "Exportar CSV",
+    "exportError": "No se pudo crear la exportación."
   },
   "invoices": {
     "title": "Facturas",
@@ -445,7 +466,8 @@
     "kpiBroadcastHours": "Horas de emisión",
     "kpiWatchHours": "Horas de visualización",
     "kpiWebinarSpend": "Gasto en webinars",
-    "webinarKpis": "Webinars"
+    "webinarKpis": "Webinars",
+    "kpiPhone": "Llamadas telefónicas"
   },
   "teams": {
     "title": "Equipos",
@@ -863,7 +885,9 @@
       "requireProject": "Exigir un proyecto en cada llamada",
       "saved": "Ajustes guardados.",
       "retentionDays": "Conservar las grabaciones durante (días)",
-      "retentionHint": "0 las conserva hasta que las elimines. Las grabaciones más antiguas se eliminan automáticamente."
+      "retentionHint": "0 las conserva hasta que las elimines. Las grabaciones más antiguas se eliminan automáticamente.",
+      "engineNotice": "Tu nivel predeterminado era {from}, que no está disponible para llamadas telefónicas. Ahora es {to}, así que las llamadas mantienen su precio habitual. Elige Premium aquí si lo prefieres.",
+      "engineNoticeOk": "Entendido"
     },
     "detail": {
       "title": "Detalle de la llamada",
@@ -1013,7 +1037,13 @@
       "verifying": "Verificación iniciada",
       "stopRenewal": "No renovar",
       "resumeRenewal": "Seguir renovando",
-      "endsOn": "Termina el {date}"
+      "endsOn": "Termina el {date}",
+      "defaultLine": "Tus llamadas salen desde {number}, una línea proporcionada por VoxTranslate.",
+      "defaultLineHint": "Compra un número para usar el tuyo.",
+      "showReleased": "Mostrar números liberados",
+      "totalNow": "A pagar ahora: {amount} (primer mes + alta)",
+      "terms": "Se renueva cada mes con tus créditos hasta que lo detengas; detenerlo mantiene la línea hasta el fin del periodo pagado. El identificador de llamada saliente funciona cuando el número se verifica.",
+      "confirmBuy": "¿Comprar {number}? Se cobran {amount} ahora y luego {monthly} cada mes hasta que detengas la renovación."
     },
     "routing": {
       "answer": "Responder",
@@ -1033,7 +1063,8 @@
       "seconds": "segundos",
       "strangerLanguage": "Idioma para quien no conocemos",
       "title": "Cuando alguien llama",
-      "voicemail": "Grabar un mensaje"
+      "voicemail": "Grabar un mensaje",
+      "forwardUnsupported": "El desvío aún no está disponible: si nadie contesta, se libera al llamante y la llamada figura como perdida. Elige el buzón de voz para recibir un mensaje."
     },
     "analytics": {
       "adminOnly": "El gasto telefónico lo ven propietarios y administradores.",
@@ -1055,7 +1086,8 @@
       "window": "Últimos 30 días",
       "byOutcome": "Cómo terminaron las llamadas",
       "byConsent": "Consentimiento del aviso de grabación",
-      "awaitingMatch": "{n} llamadas completadas aún esperan conciliarse con la factura del operador."
+      "awaitingMatch": "{n} llamadas completadas aún esperan conciliarse con la factura del operador.",
+      "spentSplit": "Llamadas {calls} · Números {numbers}"
     },
     "hours": {
       "always": "Abierto a todas horas",
@@ -1091,7 +1123,15 @@
         "Stale": "Tarifa más antigua de lo normal (margen de seguridad aplicado)",
         "NoRow": "Sin tarifa para este destino",
         "Expired": "Tarifa demasiado antigua para usarla"
-      }
+      },
+      "rateRaw": "Tarifa del operador (bruta)",
+      "rateAge": "Antigüedad de la tarifa",
+      "rateRefresh": "Tarifa obtenida → vigente hasta",
+      "stale": "más antigua de lo normal, margen de seguridad del {p}% aplicado",
+      "markup": "Nuestro margen",
+      "hold": "Retención de créditos",
+      "holdValue": "{n} créditos por {m} min",
+      "build": "Panel {dash} · Servidor {srv} · Sesión de {who}"
     },
     "cap": {
       "title": "Estado de las capturas",
@@ -1123,7 +1163,31 @@
       }
     },
     "keypadFailed": "No se pudo enviar la tecla. Es posible que la llamada haya terminado.",
-    "callerShown": "El destinatario verá {n}"
+    "callerShown": "El destinatario verá {n}",
+    "breakdown": {
+      "title": "Cómo se compone este precio",
+      "translation": "Traducción (en ambos sentidos)",
+      "destination": "Destino (tarifa del operador)",
+      "staleMargin": "Margen de seguridad (tarifa no reciente)",
+      "other": "Plataforma y medios",
+      "total": "Total por minuto"
+    },
+    "engineMigrated": "Tu nivel predeterminado era Enhanced, que no está disponible para llamadas telefónicas. Ahora es Standard; cámbialo en los ajustes de Teléfono si prefieres Premium.",
+    "carrier": {
+      "title": "Detalles del operador",
+      "provider": "Operador",
+      "legs": "ID de llamada del operador",
+      "started": "Inicio",
+      "answered": "Respuesta",
+      "ended": "Fin",
+      "hangup": "Causa de colgado",
+      "sip": "Código SIP",
+      "billed": "Facturado por el operador",
+      "costNote": "Tarificación del operador",
+      "costNotExposed": "El operador aún no ha expuesto la tarificación de esta llamada",
+      "costWaiting": "Esperando a que el operador tarifique la llamada"
+    },
+    "micBlocked": "El micrófono está bloqueado para este sitio, así que la otra persona no te oiría. Permítelo desde el icono del candado en la barra de direcciones y vuelve a llamar."
   },
   "live": {
     "nav": "Live Connect",

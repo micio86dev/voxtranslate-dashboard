@@ -295,7 +295,28 @@
     "type": "Typ",
     "date": "Datum",
     "noTxns": "Noch keine Transaktionen.",
-    "subscribeHint": "Abos verlängern sich automatisch. Jederzeit über das Abrechnungsportal kündbar."
+    "subscribeHint": "Abos verlängern sich automatisch. Jederzeit über das Abrechnungsportal kündbar.",
+    "ledgerType": {
+      "purchase": "Guthabenkauf",
+      "subscription_grant": "Plan-Guthaben",
+      "gift": "Geschenk",
+      "recording": "Aufnahme",
+      "transcription": "Transkription",
+      "translation": "Übersetzung",
+      "ai_report": "KI-Bericht",
+      "voip_call": "Telefonanruf",
+      "voip_hold": "Anrufreservierung",
+      "voip_hold_release": "Anrufreservierung freigegeben",
+      "voip_overage": "Anrufmehrverbrauch",
+      "voip_number_purchase": "Nummernkauf",
+      "voip_number_renewal": "Nummernverlängerung",
+      "other": "Sonstiges"
+    },
+    "call": "Anruf",
+    "openCall": "Anruf öffnen",
+    "loadMore": "Mehr laden",
+    "export": "CSV exportieren",
+    "exportError": "Der Export konnte nicht erstellt werden."
   },
   "invoices": {
     "title": "Rechnungen",
@@ -445,7 +466,8 @@
     "kpiBroadcastHours": "Sendestunden",
     "kpiWatchHours": "Sehstunden",
     "kpiWebinarSpend": "Webinar-Ausgaben",
-    "webinarKpis": "Webinare"
+    "webinarKpis": "Webinare",
+    "kpiPhone": "Telefonanrufe"
   },
   "teams": {
     "title": "Teams",
@@ -863,7 +885,9 @@
       "requireProject": "Bei jedem Anruf ein Projekt verlangen",
       "saved": "Einstellungen gespeichert.",
       "retentionDays": "Aufnahmen aufbewahren (Tage)",
-      "retentionHint": "0 behält sie, bis du sie löschst. Ältere Aufnahmen werden automatisch entfernt."
+      "retentionHint": "0 behält sie, bis du sie löschst. Ältere Aufnahmen werden automatisch entfernt.",
+      "engineNotice": "Ihre Standardstufe war {from}, die für Telefonanrufe nicht verfügbar ist. Jetzt ist es {to}, die Anrufpreise bleiben also gleich. Wählen Sie hier Premium, wenn Sie das bevorzugen.",
+      "engineNoticeOk": "Verstanden"
     },
     "detail": {
       "title": "Anrufdetails",
@@ -1013,7 +1037,13 @@
       "verifying": "Verifizierung gestartet",
       "stopRenewal": "Nicht verlängern",
       "resumeRenewal": "Weiter verlängern",
-      "endsOn": "Endet am {date}"
+      "endsOn": "Endet am {date}",
+      "defaultLine": "Ihre Anrufe laufen über {number}, eine von VoxTranslate bereitgestellte Leitung.",
+      "defaultLineHint": "Kaufen Sie eine Nummer, um Ihre eigene zu verwenden.",
+      "showReleased": "Freigegebene Nummern anzeigen",
+      "totalNow": "Jetzt fällig: {amount} (erster Monat + Einrichtung)",
+      "terms": "Verlängert sich monatlich aus Ihrem Guthaben, bis Sie es beenden; beim Beenden bleibt die Leitung bis zum Ende des bezahlten Zeitraums. Die Anrufer-ID funktioniert nach der Verifizierung der Nummer.",
+      "confirmBuy": "{number} kaufen? Jetzt werden {amount} berechnet, danach {monthly} pro Monat, bis Sie die Verlängerung beenden."
     },
     "routing": {
       "answer": "Annehmen",
@@ -1033,7 +1063,8 @@
       "seconds": "Sekunden",
       "strangerLanguage": "Sprache für unbekannte Anrufer",
       "title": "Wenn jemand anruft",
-      "voicemail": "Nachricht aufnehmen"
+      "voicemail": "Nachricht aufnehmen",
+      "forwardUnsupported": "Die Weiterleitung ist noch nicht verfügbar: Wenn niemand abnimmt, wird der Anrufer getrennt und der Anruf als verpasst geführt. Wählen Sie die Mailbox, um eine Nachricht aufzunehmen."
     },
     "analytics": {
       "adminOnly": "Telefonkosten sehen Inhaber und Administratoren.",
@@ -1055,7 +1086,8 @@
       "window": "Letzte 30 Tage",
       "byOutcome": "Wie die Anrufe endeten",
       "byConsent": "Einwilligung zum Aufzeichnungshinweis",
-      "awaitingMatch": "{n} abgeschlossene Anrufe warten noch auf den Abgleich mit der Anbieterrechnung."
+      "awaitingMatch": "{n} abgeschlossene Anrufe warten noch auf den Abgleich mit der Anbieterrechnung.",
+      "spentSplit": "Anrufe {calls} · Nummern {numbers}"
     },
     "hours": {
       "always": "Rund um die Uhr geöffnet",
@@ -1091,7 +1123,15 @@
         "Stale": "Tarif älter als üblich (Sicherheitsaufschlag angewendet)",
         "NoRow": "Kein Tarif für dieses Ziel",
         "Expired": "Tarif zu alt, um verwendet zu werden"
-      }
+      },
+      "rateRaw": "Netztarif (roh)",
+      "rateAge": "Alter des Tarifs",
+      "rateRefresh": "Tarif abgerufen → aktuell bis",
+      "stale": "älter als üblich, {p}% Sicherheitsaufschlag angewendet",
+      "markup": "Unser Aufschlag",
+      "hold": "Guthabenreservierung",
+      "holdValue": "{n} Guthaben für {m} Min.",
+      "build": "Dashboard {dash} · Server {srv} · Angemeldet als {who}"
     },
     "cap": {
       "title": "Status der Aufzeichnungen",
@@ -1123,7 +1163,31 @@
       }
     },
     "keypadFailed": "Die Taste konnte nicht gesendet werden. Der Anruf ist möglicherweise beendet.",
-    "callerShown": "Der Empfänger sieht {n}"
+    "callerShown": "Der Empfänger sieht {n}",
+    "breakdown": {
+      "title": "So setzt sich dieser Preis zusammen",
+      "translation": "Übersetzung (beide Richtungen)",
+      "destination": "Ziel (Tarif des Netzbetreibers)",
+      "staleMargin": "Sicherheitsaufschlag (Tarif nicht aktuell)",
+      "other": "Plattform & Medien",
+      "total": "Gesamt pro Minute"
+    },
+    "engineMigrated": "Ihre Standardstufe war Enhanced, die für Telefonanrufe nicht verfügbar ist. Jetzt ist es Standard; ändern Sie sie in den Telefon-Einstellungen, wenn Sie Premium bevorzugen.",
+    "carrier": {
+      "title": "Anbieterdetails",
+      "provider": "Anbieter",
+      "legs": "Anruf-IDs des Anbieters",
+      "started": "Beginn",
+      "answered": "Angenommen",
+      "ended": "Ende",
+      "hangup": "Auflegegrund",
+      "sip": "SIP-Code",
+      "billed": "Vom Anbieter berechnet",
+      "costNote": "Abrechnung des Anbieters",
+      "costNotExposed": "Der Anbieter hat die Abrechnung dieses Anrufs noch nicht bereitgestellt",
+      "costWaiting": "Warten auf die Abrechnung durch den Anbieter"
+    },
+    "micBlocked": "Das Mikrofon ist für diese Seite blockiert, die andere Person würde Sie nicht hören. Erlauben Sie es über das Schloss-Symbol in der Adressleiste und rufen Sie erneut an."
   },
   "live": {
     "nav": "Live Connect",

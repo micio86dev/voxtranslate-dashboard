@@ -213,6 +213,31 @@ const t = useTranslations(lang);
           </div>
         </dl>
         <p class="mt-2 text-xs text-muted">{t('phone.reserveHint')}</p>
+        <div id="quote-breakdown" class="mt-3 hidden border-t border-border pt-3 text-sm">
+          <h3 class="text-xs font-semibold text-muted">{t('phone.breakdown.title')}</h3>
+          <dl class="mt-1 grid gap-1">
+            <div class="flex justify-between gap-2">
+              <dt class="text-muted">{t('phone.breakdown.translation')}</dt>
+              <dd id="bd-translation">—</dd>
+            </div>
+            <div class="flex justify-between gap-2">
+              <dt class="text-muted">{t('phone.breakdown.destination')}</dt>
+              <dd id="bd-destination">—</dd>
+            </div>
+            <div id="bd-stale-row" class="flex hidden justify-between gap-2">
+              <dt class="text-muted">{t('phone.breakdown.staleMargin')}</dt>
+              <dd id="bd-stale">—</dd>
+            </div>
+            <div class="flex justify-between gap-2">
+              <dt class="text-muted">{t('phone.breakdown.other')}</dt>
+              <dd id="bd-other">—</dd>
+            </div>
+            <div class="flex justify-between gap-2 border-t border-border pt-1 font-semibold">
+              <dt>{t('phone.breakdown.total')}</dt>
+              <dd id="bd-total">—</dd>
+            </div>
+          </dl>
+        </div>
         <p id="quote-notes" class="mt-2 hidden text-xs text-warn" role="status"></p>
         <p id="quote-caller" class="hidden text-xs text-muted"></p>
       </section>
@@ -507,6 +532,28 @@ const t = useTranslations(lang);
       if (reserve) reserve.textContent = `$${formatCredits(q.reserve_credits)}`;
       renderDisclosure(q);
       renderQuoteNotes(q);
+      renderBreakdown(q);
+    }
+
+    // The per-minute price split into lines that add up to the figure above, so the number
+    // is explained rather than asserted. The server guarantees the lines sum to the total.
+    function renderBreakdown(q: VoipQuote) {
+      const box = $('quote-breakdown');
+      const b = q.breakdown;
+      if (!box) return;
+      box.classList.toggle('hidden', !b);
+      if (!b) return;
+      const money = (v: string) => `$${Number(v).toFixed(4)}`;
+      const set = (id: string, v: string) => {
+        const el = $(id);
+        if (el) el.textContent = money(v);
+      };
+      set('bd-translation', b.translation);
+      set('bd-destination', b.destination);
+      set('bd-stale', b.stale_margin);
+      set('bd-other', b.other);
+      set('bd-total', b.total);
+      $('bd-stale-row')?.classList.toggle('hidden', !(Number(b.stale_margin) > 0));
     }
 
     // Two things the customer is owed when they differ from what they expected: that the
@@ -517,6 +564,7 @@ const t = useTranslations(lang);
       const notes: string[] = [];
       if (q.rate_stale) notes.push(t('phone.rateStale'));
       if (q.ignored_default_engine) notes.push(t('phone.defaultTierIgnored'));
+      if (settings.data?.default_engine_notice) notes.push(t('phone.engineMigrated'));
       // A ticked box that the organisation or deployment has switched off would silently do
       // nothing. Say so before the call, not after, when the section is simply missing.
       const blocked = q.capture_blocked;
@@ -530,6 +578,14 @@ const t = useTranslations(lang);
             notes.push(t(`phone.cap.reason.${why}`));
           }
         }
+      }
+      // The "default" choice names the number it stands for, so the person choosing sees
+      // what the recipient will actually see rather than an abstract "organisation default".
+      const defaultOpt = callerIdSel?.querySelector<HTMLOptionElement>('option[value=""]');
+      if (defaultOpt) {
+        defaultOpt.textContent = q.caller_id_presented
+          ? `${t('phone.callerIdDefault')} · ${q.caller_id_presented}`
+          : t('phone.callerIdDefault');
       }
       const shown = $('quote-caller');
       if (shown) {
@@ -624,9 +680,10 @@ const t = useTranslations(lang);
           el.value = engine.id;
           // `/min` is copy. `phone.perMinute` already says it in five languages, right
           // beside the rate in the estimate card.
-          el.textContent = `${engine.display_name} · $${engine.rate_per_minute.toFixed(4)} ${t(
-            'phone.perMinute',
-          )}`;
+          // The name only. The per-minute figure belongs to the DESTINATION, so it is the
+          // estimate card's job: the catalogue's engine rate is a different number (what the
+          // engine costs, not what the call is priced at) and printing both read as a bug.
+          el.textContent = engine.display_name;
           tierSel.appendChild(el);
         }
         // The org's configured default, when it still exists in the catalogue.
@@ -768,6 +825,20 @@ const t = useTranslations(lang);
         showKeyed(problem.field === 'destination' ? numberError : callError, problem.key);
         control[problem.field]?.focus();
         return;
+      }
+
+      // Microphone preflight: a call placed with the microphone blocked rings the other
+      // person and then carries no voice from this side. Said now, with the way out, rather
+      // than discovered mid-call. Only an explicit "denied" blocks; an unknown or prompt
+      // state proceeds, because the browser asks when the call page opens the mic.
+      try {
+        const mic = await navigator.permissions?.query({ name: 'microphone' as PermissionName });
+        if (mic?.state === 'denied') {
+          showKeyed(callError, 'phone.micBlocked');
+          return;
+        }
+      } catch {
+        // Permissions API absent (older Safari): fall through, the call page will ask.
       }
 
       // One request at a time, and none while a call is live: a double click or a held
