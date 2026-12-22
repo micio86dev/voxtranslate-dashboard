@@ -305,12 +305,22 @@
       "transcription": "Trascrizione",
       "translation": "Traduzione",
       "ai_report": "Report IA",
-      "voip_call": "Chiamata telefonica",
+      "voip_call": "Chiamate telefoniche",
       "voip_hold": "Blocco per chiamata",
       "voip_hold_release": "Blocco chiamata rilasciato",
       "voip_overage": "Extra chiamata",
       "voip_number_purchase": "Acquisto numero",
       "voip_number_renewal": "Rinnovo numero",
+      "call_translation": "Traduzione riunioni",
+      "insight": "Analisi",
+      "storyboard": "Storyboard",
+      "webinar": "Webinar",
+      "webinar_ai_email": "Email AI del webinar",
+      "webinar_ai_report": "Report AI del webinar",
+      "help_assistant": "Assistente guida",
+      "voice_assistant": "Assistente vocale",
+      "live_connect": "Live Connect",
+      "live_summary": "Riassunto Live",
       "other": "Altro"
     },
     "call": "Chiamata",
@@ -468,7 +478,8 @@
     "kpiWatchHours": "Ore di visione",
     "kpiWebinarSpend": "Spesa webinar",
     "webinarKpis": "Webinar",
-    "kpiPhone": "Chiamate telefoniche"
+    "callsSplit": "Riunioni {meetings} · Telefono {phone}",
+    "testCalls": "{n} chiamate di prova non sono conteggiate qui. Il loro costo sì."
   },
   "teams": {
     "title": "Team",
@@ -914,7 +925,8 @@
       "recordingDownload": "Scarica registrazione",
       "summaryHint": "Il riepilogo AI e l'analisi del sentiment, se disponibili, sono mostrati insieme alla trascrizione.",
       "aiNotRequested": "Il riepilogo AI e l'analisi del sentiment non sono stati richiesti per questa chiamata.",
-      "chargeMath": "{seconds} s corrispondono a {exact}, arrotondati per eccesso a {credits} crediti."
+      "chargeMath": "{seconds} s corrispondono a {exact}, arrotondati per eccesso a {credits} crediti.",
+      "testCall": "Chiamata di prova: escludila dalle statistiche"
     },
     "videoHint": "Copia il link e mandalo alla persona che stai chiamando. Vale 15 minuti.",
     "videoCopied": "Link copiato",
@@ -1240,6 +1252,25 @@
       "leaveWarning": "Sei in chiamata. Se lasci questa pagina la chiamata termina. Vuoi uscire?",
       "terms": "Termini di servizio",
       "privacy": "Informativa sulla privacy"
+    },
+    "outcome": {
+      "ended": "Terminata normalmente",
+      "cancelled": "Annullata prima della risposta",
+      "busy": "Linea occupata",
+      "noAnswer": "Nessuna risposta",
+      "rejected": "Rifiutata",
+      "unallocated": "Numero non attivo",
+      "lost": "Collegamento audio perso",
+      "limit": "Limite di durata raggiunto",
+      "credits": "Crediti esauriti"
+    },
+    "consentAnswer": {
+      "granted": "Ha acconsentito",
+      "denied": "Non ha acconsentito",
+      "timeout": "Nessuna risposta alla domanda",
+      "pending": "Non ancora risposto",
+      "dtmf": "premendo un tasto",
+      "hangup": "ha riagganciato"
     }
   },
   "live": {

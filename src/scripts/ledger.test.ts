@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LEDGER_TYPES, ledgerTypeKey } from './ledger';
+import { LEDGER_TYPES, ledgerTypeKey, spendTypeKey } from './ledger';
 
 describe('ledgerTypeKey', () => {
   it('labels every type the server writes', () => {
@@ -8,5 +8,13 @@ describe('ledgerTypeKey', () => {
   it('reads an unknown type as "other", never as a raw key', () => {
     expect(ledgerTypeKey('something_new')).toBe('credits.ledgerType.other');
     expect(ledgerTypeKey('')).toBe('credits.ledgerType.other');
+  });
+});
+
+describe('spendTypeKey', () => {
+  it('calls a netted hold what it is: the cost of phone calls', () => {
+    expect(spendTypeKey('voip_hold')).toBe('credits.ledgerType.voip_call');
+    expect(spendTypeKey('recording')).toBe('credits.ledgerType.recording');
+    expect(spendTypeKey('something_new')).toBe('credits.ledgerType.other');
   });
 });

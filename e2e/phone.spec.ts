@@ -2091,6 +2091,37 @@ test('the analytics page answers what the telephone did and cost', async ({ page
   expect(body).not.toMatch(/provider cost/i);
 });
 
+test('the overview adds phone calls to every figure and names what the credits went on', async ({
+  page,
+}) => {
+  await signIn(page);
+  await stubApi(page);
+  await page.route('**/analytics?days=**', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        range_days: 30,
+        kpis: { calls: 4, minutes: 13, transcripts: 2, recordings: 1, credits_spent: 38 },
+        meetings: { calls: 1, minutes: 10, seconds: 600 },
+        phone: { calls: 3, minutes: 3, seconds: 180 },
+        test_calls_excluded: 1,
+        credits_by_type: [{ type: 'voip_hold', spent: 38 }],
+        calls_by_day: [{ day: '2026-12-22', calls: 4, minutes: 13 }],
+        top_projects: [{ project_id: 'p', name: 'SiS', calls: 3, minutes: 3 }],
+      }),
+    }),
+  );
+  await page.goto('/en/analytics/');
+  await expect(page.locator('#kpi-calls')).toHaveText('4');
+  await expect(page.locator('#kpi-split')).toHaveText('Meetings 1 · Phone 3');
+  await expect(page.locator('#test-note')).toContainText('1 test calls');
+  await expect(page.locator('#chart-spend')).toContainText('Phone calls');
+  await expect(page.locator('#chart-spend')).not.toContainText('voip');
+  await expect(page.locator('#top-projects')).toContainText('SiS');
+  await expect(page.locator('#chart-calls svg')).toBeVisible();
+});
+
 // ---- office hours (spec 0118) ----------------------------------------------
 
 test('a number with no hours reads as always open, and saying otherwise reveals the week', async ({

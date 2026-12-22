@@ -87,6 +87,7 @@ const t = useTranslations(lang);
       </div>
     </div>
 
+    <p id="test-note" class="hidden text-xs text-muted"></p>
     <p id="no-data" class="hidden text-sm text-muted">{t('phone.analytics.noData')}</p>
 
     <section class="card">
@@ -127,11 +128,16 @@ const t = useTranslations(lang);
 <script>
   import { onPage } from '../../../scripts/nav';
   import { boot } from '../../../scripts/app-boot';
-  import { currentOrgId, getVoipAnalytics, getVoipSettings } from '../../../lib/api';
+  import { currentOrgId, getEngines, getVoipAnalytics, getVoipSettings } from '../../../lib/api';
   import { useTranslations, type Locale } from '../../../lib/i18n';
   import { barChart, hbars } from '../../../lib/charts';
   import { formatCredits } from '../../../scripts/phone-dialer';
-  import { humanizeKey } from '../../../scripts/phone-catalogue';
+  import {
+    consentLabel,
+    mergeBuckets,
+    outcomeLabel,
+    tierLabel,
+  } from '../../../scripts/phone-catalogue';
 
   onPage('analytics-page', async () => {
     const ctx = await boot();
@@ -172,6 +178,8 @@ const t = useTranslations(lang);
       windowSel?.appendChild(opt);
     }
 
+    const engines = (await getEngines()).data?.engines ?? [];
+
     const render = async (days: number) => {
       const res = await getVoipAnalytics(org, days);
       if (!res.ok || !res.data) return;
@@ -201,9 +209,6 @@ const t = useTranslations(lang);
 
       const perDay = $('per-day');
       if (perDay) {
-        // `barChart` speaks in days, calls and minutes — the shape the meetings chart
-        // already uses. Minutes are not broken down per day by the endpoint, so the series
-        // carries zero there rather than a number invented to fill the axis.
         perDay.innerHTML = barChart(
           data.calls_by_day.map((p) => ({
             day: p.day,
@@ -219,12 +224,23 @@ const t = useTranslations(lang);
       };
       fill('by-country', data.by_country);
       fill('by-language', data.by_language);
-      fill('by-tier', data.by_tier);
+      fill(
+        'by-tier',
+        data.by_tier.map((b) => ({ ...b, label: tierLabel(engines, b.label) })),
+      );
       fill('by-project', data.by_project);
-      const words = (rows: { label: string; calls: number }[]) =>
-        rows.map((r) => ({ ...r, label: humanizeKey(r.label) }));
-      fill('by-outcome', words(data.by_outcome ?? []));
-      fill('by-consent', words(data.by_consent ?? []));
+      const named = (
+        rows: { label: string; calls: number }[] | undefined,
+        name: (raw: string, tr: typeof t) => string,
+      ) => mergeBuckets((rows ?? []).map((r) => ({ calls: r.calls, label: name(r.label, t) })));
+      fill('by-outcome', named(data.by_outcome, outcomeLabel));
+      fill('by-consent', named(data.by_consent, consentLabel));
+      const tests = data.test_calls_excluded ?? 0;
+      const note = $('test-note');
+      if (note) {
+        note.textContent = t('analytics.testCalls').replace('{n}', String(tests));
+        note.classList.toggle('hidden', tests === 0);
+      }
       const awaiting = $('awaiting-match');
       const open = data.calls_awaiting_carrier_match ?? 0;
       if (awaiting) {

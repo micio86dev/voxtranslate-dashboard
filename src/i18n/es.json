@@ -305,12 +305,22 @@
       "transcription": "Transcripción",
       "translation": "Traducción",
       "ai_report": "Informe de IA",
-      "voip_call": "Llamada telefónica",
+      "voip_call": "Llamadas telefónicas",
       "voip_hold": "Reserva de llamada",
       "voip_hold_release": "Reserva de llamada liberada",
       "voip_overage": "Exceso de llamada",
       "voip_number_purchase": "Compra de número",
       "voip_number_renewal": "Renovación de número",
+      "call_translation": "Traducción de reuniones",
+      "insight": "Análisis",
+      "storyboard": "Storyboard",
+      "webinar": "Webinar",
+      "webinar_ai_email": "Correo de IA del webinar",
+      "webinar_ai_report": "Informe de IA del webinar",
+      "help_assistant": "Asistente de ayuda",
+      "voice_assistant": "Asistente de voz",
+      "live_connect": "Live Connect",
+      "live_summary": "Resumen Live",
       "other": "Otro"
     },
     "call": "Llamada",
@@ -468,7 +478,8 @@
     "kpiWatchHours": "Horas de visualización",
     "kpiWebinarSpend": "Gasto en webinars",
     "webinarKpis": "Webinars",
-    "kpiPhone": "Llamadas telefónicas"
+    "callsSplit": "Reuniones {meetings} · Teléfono {phone}",
+    "testCalls": "{n} llamadas de prueba no se cuentan aquí. Su coste sí."
   },
   "teams": {
     "title": "Equipos",
@@ -914,7 +925,8 @@
       "recordingDownload": "Descargar grabación",
       "summaryHint": "El resumen de IA y el análisis de sentimiento, cuando estén disponibles, se muestran junto con la transcripción.",
       "aiNotRequested": "No se solicitaron resumen de IA ni análisis de sentimiento para esta llamada.",
-      "chargeMath": "{seconds} s equivalen a {exact}, redondeados al alza a {credits} créditos."
+      "chargeMath": "{seconds} s equivalen a {exact}, redondeados al alza a {credits} créditos.",
+      "testCall": "Llamada de prueba: excluirla de las estadísticas"
     },
     "videoHint": "Copia el enlace y envíaselo a la persona a la que estás llamando. Sirve durante 15 minutos.",
     "videoCopied": "Enlace copiado",
@@ -1240,6 +1252,25 @@
       "leaveWarning": "Estás en una llamada. Si sales de esta página, terminará. ¿Salir?",
       "terms": "Términos del servicio",
       "privacy": "Política de privacidad"
+    },
+    "outcome": {
+      "ended": "Terminó con normalidad",
+      "cancelled": "Cancelada antes de responder",
+      "busy": "Línea ocupada",
+      "noAnswer": "Sin respuesta",
+      "rejected": "Rechazada",
+      "unallocated": "Número fuera de servicio",
+      "lost": "Conexión de audio perdida",
+      "limit": "Límite de tiempo alcanzado",
+      "credits": "Créditos agotados"
+    },
+    "consentAnswer": {
+      "granted": "Aceptó",
+      "denied": "No aceptó",
+      "timeout": "Sin respuesta a la pregunta",
+      "pending": "Aún sin responder",
+      "dtmf": "pulsando una tecla",
+      "hangup": "colgó"
     }
   },
   "live": {

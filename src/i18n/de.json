@@ -305,12 +305,22 @@
       "transcription": "Transkription",
       "translation": "Übersetzung",
       "ai_report": "KI-Bericht",
-      "voip_call": "Telefonanruf",
+      "voip_call": "Telefonanrufe",
       "voip_hold": "Anrufreservierung",
       "voip_hold_release": "Anrufreservierung freigegeben",
       "voip_overage": "Anrufmehrverbrauch",
       "voip_number_purchase": "Nummernkauf",
       "voip_number_renewal": "Nummernverlängerung",
+      "call_translation": "Meeting-Übersetzung",
+      "insight": "Analysen",
+      "storyboard": "Storyboard",
+      "webinar": "Webinar",
+      "webinar_ai_email": "KI-E-Mail zum Webinar",
+      "webinar_ai_report": "KI-Bericht zum Webinar",
+      "help_assistant": "Hilfeassistent",
+      "voice_assistant": "Sprachassistent",
+      "live_connect": "Live Connect",
+      "live_summary": "Live-Zusammenfassung",
       "other": "Sonstiges"
     },
     "call": "Anruf",
@@ -468,7 +478,8 @@
     "kpiWatchHours": "Sehstunden",
     "kpiWebinarSpend": "Webinar-Ausgaben",
     "webinarKpis": "Webinare",
-    "kpiPhone": "Telefonanrufe"
+    "callsSplit": "Meetings {meetings} · Telefon {phone}",
+    "testCalls": "{n} Testanrufe werden hier nicht gezählt. Ihre Kosten schon."
   },
   "teams": {
     "title": "Teams",
@@ -914,7 +925,8 @@
       "recordingDownload": "Aufnahme herunterladen",
       "summaryHint": "Die KI-Zusammenfassung und die Stimmungsanalyse werden, sofern verfügbar, zusammen mit der Abschrift angezeigt.",
       "aiNotRequested": "Für diesen Anruf wurden weder eine KI-Zusammenfassung noch eine Stimmungsanalyse angefordert.",
-      "chargeMath": "{seconds} s ergeben {exact}, aufgerundet auf {credits} Guthabenpunkte."
+      "chargeMath": "{seconds} s ergeben {exact}, aufgerundet auf {credits} Guthabenpunkte.",
+      "testCall": "Testanruf: aus den Statistiken ausschließen"
     },
     "videoHint": "Kopieren Sie den Link und senden Sie ihn der angerufenen Person. Er gilt 15 Minuten.",
     "videoCopied": "Link kopiert",
@@ -1240,6 +1252,25 @@
       "leaveWarning": "Sie sind in einem Anruf. Wenn Sie diese Seite verlassen, endet er. Verlassen?",
       "terms": "Nutzungsbedingungen",
       "privacy": "Datenschutzerklärung"
+    },
+    "outcome": {
+      "ended": "Normal beendet",
+      "cancelled": "Vor der Annahme abgebrochen",
+      "busy": "Leitung besetzt",
+      "noAnswer": "Keine Antwort",
+      "rejected": "Abgelehnt",
+      "unallocated": "Nummer nicht vergeben",
+      "lost": "Audioverbindung verloren",
+      "limit": "Zeitlimit erreicht",
+      "credits": "Guthaben aufgebraucht"
+    },
+    "consentAnswer": {
+      "granted": "Zugestimmt",
+      "denied": "Nicht zugestimmt",
+      "timeout": "Frage nicht beantwortet",
+      "pending": "Noch nicht beantwortet",
+      "dtmf": "per Tastendruck",
+      "hangup": "aufgelegt"
     }
   },
   "live": {

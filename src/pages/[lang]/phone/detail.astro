@@ -85,6 +85,11 @@ const t = useTranslations(lang);
       </div>
       <p id="rate" class="text-sm text-muted"></p>
       <p id="charge-math" class="hidden text-xs text-muted"></p>
+      <label id="test-box" class="hidden items-center gap-2 text-sm">
+        <input id="is-test" type="checkbox" class="checkbox" />
+        {t('phone.detail.testCall')}
+      </label>
+      <p id="test-msg" class="hidden text-xs text-danger" role="alert"></p>
       <div id="price-split" class="hidden border-t border-border pt-3 text-sm">
         <h3 class="text-xs font-semibold text-muted">{t('phone.breakdown.title')}</h3>
         <dl id="price-lines" class="mt-1 grid gap-1"></dl>
@@ -224,6 +229,7 @@ const t = useTranslations(lang);
     getEngines,
     getVoipCall,
     getVoipCallRecording,
+    markCallAsTest,
     retryCallAnalysis,
     retryCallTranscript,
   } from '../../../lib/api';
@@ -436,6 +442,22 @@ const t = useTranslations(lang);
 
     // Offer the conversation only when there is one to offer. A link into an empty
     // transcript reads as a broken page rather than as a call nobody recorded.
+    // An admin can set a trial call aside. It leaves the analytics, not the bill.
+    const testBox = $<HTMLInputElement>('is-test');
+    if (testBox && (ctx.activeOrg.role === 'admin' || ctx.activeOrg.role === 'owner')) {
+      testBox.checked = call.is_test === true;
+      $('test-box')?.classList.replace('hidden', 'flex');
+      testBox.addEventListener('change', async () => {
+        testBox.disabled = true;
+        const r = await markCallAsTest(org, call.id, testBox.checked);
+        testBox.disabled = false;
+        if (!r.ok) testBox.checked = !testBox.checked;
+        const err = $('test-msg');
+        if (err) err.textContent = r.ok ? '' : t('common.error');
+        err?.classList.toggle('hidden', r.ok);
+      });
+    }
+
     if (canRebuildTranscript(call)) {
       $('tr-retry-box')?.classList.remove('hidden');
       $<HTMLButtonElement>('tr-retry')?.addEventListener('click', async () => {
