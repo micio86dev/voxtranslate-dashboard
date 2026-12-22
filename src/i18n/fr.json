@@ -833,7 +833,7 @@
       "invalid_ring_mode": "Choisissez qui doit sonner.",
       "invalid_no_answer_action": "Choisissez ce qui se passe si personne ne répond.",
       "forward_to_required": "Un transfert a besoin d'un numéro de destination.",
-      "already_answered": "Quelqu'un d'autre a pris cet appel.",
+      "already_answered": "Un collègue a déjà répondu à cet appel.",
       "invalid_timezone": "Ce fuseau horaire nous est inconnu. Essayez Europe/Paris.",
       "recording_unavailable": "Aucun enregistrement n'est disponible pour cet appel.",
       "regulatory_not_required": "Ce numéro ne nécessite pas de documents réglementaires.",
@@ -857,17 +857,20 @@
       "engine_not_available_on_phone": "Ce niveau ne peut pas être utilisé pour les appels téléphoniques. Choisissez-en un autre.",
       "engine_not_available": "Ce niveau n'est pas disponible. Choisissez-en un autre.",
       "bad_attempt_key": "Un problème est survenu lors de l'envoi de la demande. Réessayez.",
-      "answer_failed": "L'appel n'a pas pu être connecté. Réessayez.",
+      "answer_failed": "L’appel n’a pas pu être connecté. L’appelant a peut-être raccroché.",
       "bad_dtmf": "Ces touches ne peuvent pas être envoyées.",
       "call_not_connected": "L'appel n'est pas connecté.",
       "dtmf_unsupported": "Cette ligne ne peut pas envoyer de tonalités.",
       "dtmf_failed": "Les touches n'ont pas été envoyées. Réessayez.",
       "recording_delete_failed": "L'enregistrement n'a pas pu être supprimé. Réessayez.",
-      "forward_not_supported": "Le transfert n'est pas encore disponible : l'appelant a été libéré.",
+      "forward_not_supported": "Le renvoi vers un autre numéro n’est pas encore disponible.",
       "outside_business_hours": "Hors des heures ouvrables.",
       "bad_retention": "La durée de conservation doit être comprise entre 0 et 3650 jours.",
       "recording_unavailable_organization": "L’enregistrement est désactivé pour votre organisation. Activez-le dans les paramètres du téléphone ou appelez sans enregistrer.",
-      "recording_unavailable_deployment": "L’enregistrement n’est pas disponible sur ce service pour le moment. Appelez sans enregistrer."
+      "recording_unavailable_deployment": "L’enregistrement n’est pas disponible sur ce service pour le moment. Appelez sans enregistrer.",
+      "inbound_unavailable": "La réception d’appels n’est pas encore activée sur ce service.",
+      "inbound_price_missing": "La réception d’appels attend le prix de l’opérateur pour les minutes entrantes.",
+      "number_not_active": "Ce numéro n’est pas encore actif."
     },
     "settings": {
       "title": "Paramètres des appels téléphoniques",
@@ -1066,7 +1069,8 @@
       "porting": "Le transfert d’un numéro depuis ou vers un autre opérateur n’est pas encore possible ici.",
       "sms": "SMS",
       "emergency": "Appels d’urgence",
-      "unknown": "non précisé"
+      "unknown": "non précisé",
+      "takesCalls": "Reçoit des appels"
     },
     "routing": {
       "answer": "Répondre",
@@ -1087,7 +1091,11 @@
       "strangerLanguage": "Langue pour les appelants inconnus",
       "title": "Quand quelqu'un appelle",
       "voicemail": "Prendre un message",
-      "forwardUnsupported": "Le transfert n’est pas encore disponible : si personne ne répond, l’appelant est libéré et l’appel est marqué manqué. Choisissez la messagerie pour recueillir un message."
+      "forwardUnsupported": "Le transfert n’est pas encore disponible : si personne ne répond, l’appelant est libéré et l’appel est marqué manqué. Choisissez la messagerie pour recueillir un message.",
+      "keep": "Ce qui est conservé de chaque appel",
+      "consent": "Comment l’appelant est interrogé",
+      "consentKey": "Il appuie sur une touche pour accepter",
+      "consentNotice": "Il est informé et peut raccrocher"
     },
     "analytics": {
       "adminOnly": "Les dépenses téléphoniques sont visibles par les propriétaires et administrateurs.",
@@ -1280,6 +1288,11 @@
       "pending": "Pas encore répondu",
       "dtmf": "en appuyant sur une touche",
       "hangup": "a raccroché"
+    },
+    "incoming": {
+      "title": "Appel entrant",
+      "hint": "Le micro vous sera demandé et vous serez traduit depuis la langue que vous parlez, indiquée plus haut.",
+      "answer": "Répondre"
     }
   },
   "live": {

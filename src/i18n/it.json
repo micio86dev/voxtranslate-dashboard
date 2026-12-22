@@ -833,7 +833,7 @@
       "invalid_ring_mode": "Scegli chi deve squillare.",
       "invalid_no_answer_action": "Scegli cosa succede se non risponde nessuno.",
       "forward_to_required": "L'inoltro ha bisogno di un numero a cui inoltrare.",
-      "already_answered": "Ha risposto qualcun altro.",
+      "already_answered": "Un collega ha già risposto a questa chiamata.",
       "invalid_timezone": "Non è un fuso orario che conosciamo. Prova con Europe/Rome.",
       "recording_unavailable": "Nessuna registrazione disponibile per questa chiamata.",
       "regulatory_not_required": "Questo numero non richiede documenti normativi.",
@@ -857,17 +857,20 @@
       "engine_not_available_on_phone": "Questo livello non è utilizzabile nelle chiamate telefoniche. Scegline un altro.",
       "engine_not_available": "Questo livello non è disponibile. Scegline un altro.",
       "bad_attempt_key": "Qualcosa è andato storto nell'invio della richiesta. Riprova.",
-      "answer_failed": "Impossibile collegare la chiamata. Riprova.",
+      "answer_failed": "Non è stato possibile collegare la chiamata. Chi chiamava potrebbe aver riagganciato.",
       "bad_dtmf": "Questi tasti non possono essere inviati.",
       "call_not_connected": "La chiamata non è connessa.",
       "dtmf_unsupported": "Questa linea non può inviare toni del tastierino.",
       "dtmf_failed": "I tasti non sono stati inviati. Riprova.",
       "recording_delete_failed": "Impossibile eliminare la registrazione. Riprova.",
-      "forward_not_supported": "L'inoltro non è ancora disponibile: il chiamante è stato rilasciato.",
+      "forward_not_supported": "L’inoltro a un altro numero non è ancora disponibile.",
       "outside_business_hours": "Fuori orario di apertura.",
       "bad_retention": "Il periodo di conservazione deve essere tra 0 e 3650 giorni.",
       "recording_unavailable_organization": "La registrazione è disattivata per la tua organizzazione. Attivala nelle impostazioni del telefono oppure chiama senza registrare.",
-      "recording_unavailable_deployment": "In questo momento la registrazione non è disponibile sul servizio. Chiama senza registrare."
+      "recording_unavailable_deployment": "In questo momento la registrazione non è disponibile sul servizio. Chiama senza registrare.",
+      "inbound_unavailable": "La ricezione delle chiamate non è ancora attiva su questo servizio.",
+      "inbound_price_missing": "La ricezione delle chiamate attende il prezzo dell’operatore per i minuti in entrata.",
+      "number_not_active": "Questo numero non è ancora attivo."
     },
     "settings": {
       "title": "Impostazioni chiamate telefoniche",
@@ -1066,7 +1069,8 @@
       "porting": "Trasferire un numero da o verso un altro operatore non è ancora possibile qui.",
       "sms": "SMS",
       "emergency": "Chiamate di emergenza",
-      "unknown": "non dichiarato"
+      "unknown": "non dichiarato",
+      "takesCalls": "Riceve chiamate"
     },
     "routing": {
       "answer": "Rispondi",
@@ -1087,7 +1091,11 @@
       "strangerLanguage": "Lingua per chi non conosciamo",
       "title": "Quando qualcuno chiama",
       "voicemail": "Registra un messaggio",
-      "forwardUnsupported": "L’inoltro non è ancora disponibile: se nessuno risponde, il chiamante viene rilasciato e la chiamata risulta persa. Scegli la segreteria per raccogliere un messaggio."
+      "forwardUnsupported": "L’inoltro non è ancora disponibile: se nessuno risponde, il chiamante viene rilasciato e la chiamata risulta persa. Scegli la segreteria per raccogliere un messaggio.",
+      "keep": "Cosa conservare di ogni chiamata",
+      "consent": "Come viene chiesto a chi chiama",
+      "consentKey": "Preme un tasto per accettare",
+      "consentNotice": "Viene avvisato e può riagganciare"
     },
     "analytics": {
       "adminOnly": "La spesa telefonica è visibile a proprietari e amministratori.",
@@ -1280,6 +1288,11 @@
       "pending": "Non ancora risposto",
       "dtmf": "premendo un tasto",
       "hangup": "ha riagganciato"
+    },
+    "incoming": {
+      "title": "Chiamata in arrivo",
+      "hint": "Ti verrà chiesto il microfono e sarai tradotto dalla lingua che parli, indicata sopra.",
+      "answer": "Rispondi"
     }
   },
   "live": {

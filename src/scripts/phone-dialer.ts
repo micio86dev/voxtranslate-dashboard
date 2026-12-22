@@ -342,6 +342,12 @@ const KNOWN_REASONS = new Set([
   'forward_not_supported',
   'outside_business_hours',
   'bad_retention',
+  'inbound_unavailable',
+  'inbound_price_missing',
+  'number_not_active',
+  'forward_not_supported',
+  'already_answered',
+  'answer_failed',
   'recording_unavailable_organization',
   'recording_unavailable_deployment',
 ]);

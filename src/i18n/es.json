@@ -833,7 +833,7 @@
       "invalid_ring_mode": "Elige a quién hacer sonar.",
       "invalid_no_answer_action": "Elige qué pasa si no contesta nadie.",
       "forward_to_required": "El desvío necesita un número al que desviar.",
-      "already_answered": "Otra persona atendió la llamada.",
+      "already_answered": "Un compañero ya ha respondido a esta llamada.",
       "invalid_timezone": "No reconocemos esa zona horaria. Prueba con Europe/Madrid.",
       "recording_unavailable": "No hay ninguna grabación disponible para esta llamada.",
       "regulatory_not_required": "Este número no requiere documentación regulatoria.",
@@ -857,17 +857,20 @@
       "engine_not_available_on_phone": "Este nivel no se puede usar en llamadas telefónicas. Elige otro.",
       "engine_not_available": "Ese nivel no está disponible. Elige otro.",
       "bad_attempt_key": "Algo salió mal al enviar la solicitud. Inténtalo de nuevo.",
-      "answer_failed": "No se pudo conectar la llamada. Inténtalo de nuevo.",
+      "answer_failed": "No se pudo conectar la llamada. Puede que quien llamaba haya colgado.",
       "bad_dtmf": "Esas teclas no se pueden enviar.",
       "call_not_connected": "La llamada no está conectada.",
       "dtmf_unsupported": "Esta línea no puede enviar tonos del teclado.",
       "dtmf_failed": "Las teclas no se enviaron. Inténtalo de nuevo.",
       "recording_delete_failed": "No se pudo eliminar la grabación. Inténtalo de nuevo.",
-      "forward_not_supported": "El desvío aún no está disponible, así que se liberó al llamante.",
+      "forward_not_supported": "El desvío a otro número aún no está disponible.",
       "outside_business_hours": "Fuera del horario de atención.",
       "bad_retention": "El periodo de conservación debe estar entre 0 y 3650 días.",
       "recording_unavailable_organization": "La grabación está desactivada para tu organización. Actívala en los ajustes del teléfono o llama sin grabar.",
-      "recording_unavailable_deployment": "La grabación no está disponible en este servicio ahora mismo. Llama sin grabar."
+      "recording_unavailable_deployment": "La grabación no está disponible en este servicio ahora mismo. Llama sin grabar.",
+      "inbound_unavailable": "Recibir llamadas aún no está activado en este servicio.",
+      "inbound_price_missing": "Recibir llamadas está pendiente del precio del operador para los minutos entrantes.",
+      "number_not_active": "Este número aún no está activo."
     },
     "settings": {
       "title": "Ajustes de llamadas telefónicas",
@@ -1066,7 +1069,8 @@
       "porting": "Trasladar un número desde o hacia otro operador aún no está disponible aquí.",
       "sms": "SMS",
       "emergency": "Llamadas de emergencia",
-      "unknown": "no indicado"
+      "unknown": "no indicado",
+      "takesCalls": "Recibe llamadas"
     },
     "routing": {
       "answer": "Responder",
@@ -1087,7 +1091,11 @@
       "strangerLanguage": "Idioma para quien no conocemos",
       "title": "Cuando alguien llama",
       "voicemail": "Grabar un mensaje",
-      "forwardUnsupported": "El desvío aún no está disponible: si nadie contesta, se libera al llamante y la llamada figura como perdida. Elige el buzón de voz para recibir un mensaje."
+      "forwardUnsupported": "El desvío aún no está disponible: si nadie contesta, se libera al llamante y la llamada figura como perdida. Elige el buzón de voz para recibir un mensaje.",
+      "keep": "Qué guardar de cada llamada",
+      "consent": "Cómo se pregunta a quien llama",
+      "consentKey": "Pulsa una tecla para aceptar",
+      "consentNotice": "Se le avisa y puede colgar"
     },
     "analytics": {
       "adminOnly": "El gasto telefónico lo ven propietarios y administradores.",
@@ -1280,6 +1288,11 @@
       "pending": "Aún sin responder",
       "dtmf": "pulsando una tecla",
       "hangup": "colgó"
+    },
+    "incoming": {
+      "title": "Llamada entrante",
+      "hint": "Se te pedirá el micrófono y se te traducirá desde el idioma que hablas, indicado arriba.",
+      "answer": "Responder"
     }
   },
   "live": {

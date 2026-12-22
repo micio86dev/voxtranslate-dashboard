@@ -833,7 +833,7 @@
       "invalid_ring_mode": "Wählen Sie, bei wem es klingeln soll.",
       "invalid_no_answer_action": "Wählen Sie, was passiert, wenn niemand abnimmt.",
       "forward_to_required": "Eine Weiterleitung braucht eine Zielnummer.",
-      "already_answered": "Jemand anderes hat den Anruf angenommen.",
+      "already_answered": "Eine Kollegin oder ein Kollege hat diesen Anruf bereits angenommen.",
       "invalid_timezone": "Diese Zeitzone kennen wir nicht. Versuchen Sie Europe/Berlin.",
       "recording_unavailable": "Für diesen Anruf ist keine Aufnahme verfügbar.",
       "regulatory_not_required": "Für diese Nummer sind keine behördlichen Unterlagen erforderlich.",
@@ -857,17 +857,20 @@
       "engine_not_available_on_phone": "Diese Stufe kann bei Telefonanrufen nicht verwendet werden. Wählen Sie eine andere.",
       "engine_not_available": "Diese Stufe ist nicht verfügbar. Wählen Sie eine andere.",
       "bad_attempt_key": "Beim Senden der Anfrage ist etwas schiefgelaufen. Bitte versuchen Sie es erneut.",
-      "answer_failed": "Der Anruf konnte nicht verbunden werden. Versuche es erneut.",
+      "answer_failed": "Der Anruf konnte nicht verbunden werden. Möglicherweise wurde aufgelegt.",
       "bad_dtmf": "Diese Tasten können nicht gesendet werden.",
       "call_not_connected": "Der Anruf ist nicht verbunden.",
       "dtmf_unsupported": "Diese Leitung kann keine Tastentöne senden.",
       "dtmf_failed": "Die Tasten wurden nicht gesendet. Versuche es erneut.",
       "recording_delete_failed": "Die Aufnahme konnte nicht gelöscht werden. Versuche es erneut.",
-      "forward_not_supported": "Die Weiterleitung ist noch nicht verfügbar, der Anrufer wurde freigegeben.",
+      "forward_not_supported": "Die Weiterleitung an eine andere Nummer ist noch nicht verfügbar.",
       "outside_business_hours": "Außerhalb der Geschäftszeiten.",
       "bad_retention": "Die Aufbewahrungsdauer muss zwischen 0 und 3650 Tagen liegen.",
       "recording_unavailable_organization": "Die Aufnahme ist für Ihre Organisation deaktiviert. Aktivieren Sie sie in den Telefoneinstellungen oder rufen Sie ohne Aufnahme an.",
-      "recording_unavailable_deployment": "Die Aufnahme ist in diesem Dienst derzeit nicht verfügbar. Rufen Sie ohne Aufnahme an."
+      "recording_unavailable_deployment": "Die Aufnahme ist in diesem Dienst derzeit nicht verfügbar. Rufen Sie ohne Aufnahme an.",
+      "inbound_unavailable": "Eingehende Anrufe sind in diesem Dienst noch nicht aktiviert.",
+      "inbound_price_missing": "Für eingehende Anrufe fehlt noch der Minutenpreis des Anbieters.",
+      "number_not_active": "Diese Nummer ist noch nicht aktiv."
     },
     "settings": {
       "title": "Einstellungen für Telefonanrufe",
@@ -1066,7 +1069,8 @@
       "porting": "Die Mitnahme einer Nummer von oder zu einem anderen Anbieter ist hier noch nicht möglich.",
       "sms": "SMS",
       "emergency": "Notrufe",
-      "unknown": "keine Angabe"
+      "unknown": "keine Angabe",
+      "takesCalls": "Nimmt Anrufe an"
     },
     "routing": {
       "answer": "Annehmen",
@@ -1087,7 +1091,11 @@
       "strangerLanguage": "Sprache für unbekannte Anrufer",
       "title": "Wenn jemand anruft",
       "voicemail": "Nachricht aufnehmen",
-      "forwardUnsupported": "Die Weiterleitung ist noch nicht verfügbar: Wenn niemand abnimmt, wird der Anrufer getrennt und der Anruf als verpasst geführt. Wählen Sie die Mailbox, um eine Nachricht aufzunehmen."
+      "forwardUnsupported": "Die Weiterleitung ist noch nicht verfügbar: Wenn niemand abnimmt, wird der Anrufer getrennt und der Anruf als verpasst geführt. Wählen Sie die Mailbox, um eine Nachricht aufzunehmen.",
+      "keep": "Was von jedem Anruf gespeichert wird",
+      "consent": "Wie Anrufer gefragt werden",
+      "consentKey": "Sie stimmen per Tastendruck zu",
+      "consentNotice": "Sie werden informiert und können auflegen"
     },
     "analytics": {
       "adminOnly": "Telefonkosten sehen Inhaber und Administratoren.",
@@ -1280,6 +1288,11 @@
       "pending": "Noch nicht beantwortet",
       "dtmf": "per Tastendruck",
       "hangup": "aufgelegt"
+    },
+    "incoming": {
+      "title": "Eingehender Anruf",
+      "hint": "Sie werden nach dem Mikrofon gefragt und aus Ihrer oben gewählten Sprache übersetzt.",
+      "answer": "Annehmen"
     }
   },
   "live": {

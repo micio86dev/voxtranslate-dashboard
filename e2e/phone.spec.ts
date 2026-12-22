@@ -2020,9 +2020,7 @@ test('routing opens showing what will actually happen, not a blank form', async 
   await expect(page.locator('#forward-box')).toBeHidden();
 });
 
-test('choosing a forward reveals where it forwards to', async ({ page }) => {
-  // A forward with nowhere to forward to is a call that dies silently at the moment it
-  // matters most. The server refuses it; the form asks for it.
+test('forwarding cannot be chosen while nothing carries it out', async ({ page }) => {
   await signIn(page);
   await stubApi(page);
   await page.goto('/en/phone/numbers/');
@@ -2031,15 +2029,79 @@ test('choosing a forward reveals where it forwards to', async ({ page }) => {
     .first()
     .getByRole('button', { name: /When somebody calls/ })
     .click();
-
-  await page.selectOption('#no-answer', 'forward');
-  await expect(page.locator('#forward-box')).toBeVisible();
-  // The limit is stated, not discovered by a caller being released.
-  await expect(page.locator('#forward-unsupported')).toContainText(/not available yet/i);
+  await expect(page.locator('#opt-forward')).toBeDisabled();
 
   await page.selectOption('#ring-mode', 'team');
   await expect(page.locator('#ring-team-box')).toBeVisible();
   await expect(page.locator('#ring-users-box')).toBeHidden();
+});
+
+test('a call coming in is answered from the dialer, with the microphone, in the call', async ({
+  page,
+}) => {
+  await openDialer(page, { callStatuses: ['answered', 'answered', 'answered', 'answered'] });
+  await page.route('**/voip/numbers', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        numbers: [{ id: 'n', e164: '+390212345678', inbound_enabled: true, status: 'active' }],
+      }),
+    }),
+  );
+  let answered: unknown = null;
+  await page.route('**/voip/incoming', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        calls: answered ? [] : [{ id: CALL, from: 'Wei', to: '+390212345678', language: 'zh' }],
+      }),
+    }),
+  );
+  await page.route('**/voip/calls/*/answer', (route) => {
+    answered = route.request().postDataJSON();
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ room: 'ph-in' }),
+    });
+  });
+  await page.reload();
+  await expect(page.locator('#incoming')).toContainText('Wei');
+  await page.selectOption('#my-lang', 'it');
+  await page.locator('#incoming').getByRole('button', { name: 'Answer' }).click();
+  await expect(page.locator('#room-status')).toContainText(/you are connected/i);
+  await expect(page.locator('#incoming')).toBeHidden();
+  expect(answered).toEqual({ language: 'it' });
+});
+
+test('a number that cannot take calls yet says why instead of offering a dead switch', async ({
+  page,
+}) => {
+  await signIn(page);
+  await stubApi(page);
+  await page.route('**/voip/numbers', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        inbound_blocker: 'inbound_price_missing',
+        numbers: [
+          {
+            id: 'n',
+            e164: '+390212345678',
+            inbound_enabled: false,
+            status: 'active',
+            verification_status: 'verified',
+          },
+        ],
+      }),
+    }),
+  );
+  await page.goto('/en/phone/numbers/');
+  await expect(page.locator('#owned li')).toContainText(/waiting for the carrier/i);
+  await expect(page.locator('[data-inbound]')).toBeDisabled();
 });
 
 test('saving routing sends what was chosen', async ({ page }) => {

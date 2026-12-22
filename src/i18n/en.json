@@ -833,7 +833,7 @@
       "invalid_ring_mode": "Choose who should be rung.",
       "invalid_no_answer_action": "Choose what happens when nobody answers.",
       "forward_to_required": "A forward needs a number to forward to.",
-      "already_answered": "Somebody else took this call.",
+      "already_answered": "A colleague has already answered this call.",
       "invalid_timezone": "That is not a timezone we recognise. Try one like Europe/Rome.",
       "recording_unavailable": "No recording is available for this call.",
       "regulatory_not_required": "This number does not require regulatory paperwork.",
@@ -857,17 +857,20 @@
       "engine_not_available_on_phone": "This tier can't be used on phone calls. Choose another one.",
       "engine_not_available": "That tier isn't available. Choose another one.",
       "bad_attempt_key": "Something went wrong sending the request. Please try again.",
-      "answer_failed": "The call could not be connected. Try again.",
+      "answer_failed": "The call could not be connected. The caller may have hung up.",
       "bad_dtmf": "Those keys cannot be sent.",
       "call_not_connected": "The call is not connected.",
       "dtmf_unsupported": "This line cannot send keypad tones.",
       "dtmf_failed": "The keys were not sent. Try again.",
       "recording_delete_failed": "The recording could not be deleted. Try again.",
-      "forward_not_supported": "Forwarding is not available yet, so the caller was released.",
+      "forward_not_supported": "Forwarding to another number is not available yet.",
       "outside_business_hours": "Outside business hours.",
       "bad_retention": "The retention period must be between 0 and 3650 days.",
       "recording_unavailable_organization": "Recording is turned off for your organisation. Turn it on in phone settings, or call without recording.",
-      "recording_unavailable_deployment": "Recording is not available on this service right now. Call without recording."
+      "recording_unavailable_deployment": "Recording is not available on this service right now. Call without recording.",
+      "inbound_unavailable": "Taking calls is not switched on for this service yet.",
+      "inbound_price_missing": "Taking calls is waiting for the carrier’s price for incoming minutes.",
+      "number_not_active": "This number is not active yet."
     },
     "settings": {
       "title": "Phone call settings",
@@ -1066,7 +1069,8 @@
       "porting": "Moving a number to or from another provider is not available here yet.",
       "sms": "Text messages",
       "emergency": "Emergency calls",
-      "unknown": "not stated"
+      "unknown": "not stated",
+      "takesCalls": "Takes calls"
     },
     "routing": {
       "answer": "Answer",
@@ -1087,7 +1091,11 @@
       "strangerLanguage": "Language for callers we do not know",
       "title": "When somebody calls",
       "voicemail": "Take a message",
-      "forwardUnsupported": "Forwarding is not available yet: when nobody answers, the caller is released and the call is listed as missed. Pick voicemail to take a message instead."
+      "forwardUnsupported": "Forwarding is not available yet: when nobody answers, the caller is released and the call is listed as missed. Pick voicemail to take a message instead.",
+      "keep": "What to keep of each call",
+      "consent": "How callers are asked",
+      "consentKey": "They press a key to agree",
+      "consentNotice": "They are told, and may hang up"
     },
     "analytics": {
       "adminOnly": "Phone spending is visible to owners and admins.",
@@ -1280,6 +1288,11 @@
       "pending": "Not answered yet",
       "dtmf": "by pressing a key",
       "hangup": "hung up"
+    },
+    "incoming": {
+      "title": "Incoming call",
+      "hint": "You will be asked for the microphone, and translated from the language you speak above.",
+      "answer": "Answer"
     }
   },
   "live": {
