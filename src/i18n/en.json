@@ -295,7 +295,28 @@
     "type": "Type",
     "date": "Date",
     "noTxns": "No transactions yet.",
-    "subscribeHint": "Subscriptions renew automatically. Cancel anytime from the billing portal."
+    "subscribeHint": "Subscriptions renew automatically. Cancel anytime from the billing portal.",
+    "ledgerType": {
+      "purchase": "Credit purchase",
+      "subscription_grant": "Plan credits",
+      "gift": "Gift",
+      "recording": "Recording",
+      "transcription": "Transcription",
+      "translation": "Translation",
+      "ai_report": "AI report",
+      "voip_call": "Phone call",
+      "voip_hold": "Call hold",
+      "voip_hold_release": "Call hold released",
+      "voip_overage": "Call overage",
+      "voip_number_purchase": "Number purchase",
+      "voip_number_renewal": "Number renewal",
+      "other": "Other"
+    },
+    "call": "Call",
+    "openCall": "Open call",
+    "loadMore": "Load more",
+    "export": "Export CSV",
+    "exportError": "The export could not be created."
   },
   "invoices": {
     "title": "Invoices",

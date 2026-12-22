@@ -823,6 +823,55 @@ test('phone settings never offer Enhanced and say when a default was moved off i
   expect(dismissed).toBe(true);
 });
 
+test('the credits ledger reads as words, links a call row and loads the next page', async ({
+  page,
+}) => {
+  await signIn(page);
+  await stubApi(page);
+  const row = (id: string, type: string, amount: number, call_id: string | null = null) => ({
+    id,
+    type,
+    amount,
+    call_id,
+    description: null,
+    created_at: '2026-12-21T17:31:05Z',
+  });
+  const requested: string[] = [];
+  await page.route(/\/api\/business\/organizations\/[^/]+\/credits(\?.*)?$/, (route) => {
+    const url = route.request().url();
+    requested.push(url);
+    const second = url.includes('before=');
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(
+        second
+          ? { balance: 5730, transactions: [row('t3', 'purchase', 100)], next_cursor: null }
+          : {
+              balance: 5730,
+              transactions: [
+                row('t1', 'voip_hold_release', 4, 'call-1'),
+                row('t2', 'voip_hold', -10, 'call-1'),
+              ],
+              next_cursor: '2026-12-21T17:31:05+00:00|t2',
+            },
+      ),
+    });
+  });
+
+  await page.goto('/en/credits/');
+  const body = page.locator('#txns');
+  await expect(body).toContainText('Call hold released');
+  await expect(body).toContainText('Call hold');
+  await expect(body).not.toContainText('voip_hold');
+  await expect(body.locator('a').first()).toHaveAttribute('href', '/en/phone/detail/?id=call-1');
+
+  await page.click('#txns-more');
+  await expect(body).toContainText('Credit purchase');
+  await expect(page.locator('#txns-more')).toBeHidden();
+  expect(requested.some((u) => u.includes('before='))).toBe(true);
+});
+
 test('the call detail page shows what was charged and never our margin', async ({ page }) => {
   await signIn(page);
   await stubApi(page);

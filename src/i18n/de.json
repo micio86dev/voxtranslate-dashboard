@@ -295,7 +295,28 @@
     "type": "Typ",
     "date": "Datum",
     "noTxns": "Noch keine Transaktionen.",
-    "subscribeHint": "Abos verlängern sich automatisch. Jederzeit über das Abrechnungsportal kündbar."
+    "subscribeHint": "Abos verlängern sich automatisch. Jederzeit über das Abrechnungsportal kündbar.",
+    "ledgerType": {
+      "purchase": "Guthabenkauf",
+      "subscription_grant": "Plan-Guthaben",
+      "gift": "Geschenk",
+      "recording": "Aufnahme",
+      "transcription": "Transkription",
+      "translation": "Übersetzung",
+      "ai_report": "KI-Bericht",
+      "voip_call": "Telefonanruf",
+      "voip_hold": "Anrufreservierung",
+      "voip_hold_release": "Anrufreservierung freigegeben",
+      "voip_overage": "Anrufmehrverbrauch",
+      "voip_number_purchase": "Nummernkauf",
+      "voip_number_renewal": "Nummernverlängerung",
+      "other": "Sonstiges"
+    },
+    "call": "Anruf",
+    "openCall": "Anruf öffnen",
+    "loadMore": "Mehr laden",
+    "export": "CSV exportieren",
+    "exportError": "Der Export konnte nicht erstellt werden."
   },
   "invoices": {
     "title": "Rechnungen",
