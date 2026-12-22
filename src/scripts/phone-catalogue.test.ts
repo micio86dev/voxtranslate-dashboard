@@ -16,6 +16,7 @@ import {
   validateDial,
   type EngineOption,
   type LanguageCatalogue,
+  humanizeKey,
 } from './phone-catalogue';
 
 const CATALOGUE: LanguageCatalogue = {
@@ -391,5 +392,13 @@ describe('formatAge', () => {
     expect(formatAge(null)).toBe('—');
     expect(formatAge(undefined)).toBe('—');
     expect(formatAge(-5)).toBe('—');
+  });
+});
+
+describe('humanizeKey', () => {
+  it('turns stored codes into words and never leaves an underscore on screen', () => {
+    expect(humanizeKey('normal_clearing')).toBe('Normal clearing');
+    expect(humanizeKey('granted / dtmf')).toBe('Granted · Dtmf');
+    expect(humanizeKey(null)).toBe('');
   });
 });

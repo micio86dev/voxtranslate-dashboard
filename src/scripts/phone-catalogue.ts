@@ -62,6 +62,21 @@ export function phoneEngines(engines: readonly EngineOption[]): EngineOption[] {
 }
 
 /** The name to show for a stored engine id; the id itself when the catalogue lost it. */
+/**
+ * A stored machine value (`normal_clearing`, `granted / dtmf`) as words. The server keeps
+ * the raw code; the screen never shows it with its underscores.
+ */
+export function humanizeKey(raw: string | null | undefined): string {
+  return (raw ?? '')
+    .split(' / ')
+    .map((part) => {
+      const words = part.replace(/_/g, ' ').trim();
+      return words ? words.charAt(0).toUpperCase() + words.slice(1) : '';
+    })
+    .filter(Boolean)
+    .join(' · ');
+}
+
 export function tierLabel(engines: readonly EngineOption[], id: string | null | undefined): string {
   if (!id) return '';
   return engines.find((e) => e.id === id)?.display_name ?? id;

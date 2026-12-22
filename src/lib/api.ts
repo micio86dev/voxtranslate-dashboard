@@ -852,6 +852,8 @@ export interface AnalyticsSummary {
   kpis: AnalyticsKpis;
   credits_by_type: AnalyticsTypeSpend[];
   calls_by_day: AnalyticsDay[];
+  /** Telephone calls, which the meeting rollup above does not count. */
+  phone?: { calls: number; minutes: number; seconds: number };
   top_projects: AnalyticsProject[];
   /** Webinar KPIs (webinar-analytics epic). May be absent on older servers. */
   webinars?: AnalyticsWebinars;
@@ -1845,9 +1847,12 @@ export interface VoipAnalytics {
   by_consent?: VoipBucket[];
   /** Completed calls whose carrier cost has not been matched yet. */
   calls_awaiting_carrier_match?: number;
-  calls_by_day: { day: string; calls: number }[];
+  calls_by_day: { day: string; calls: number; seconds?: number }[];
   /** From the ledger: what was actually PAID, including numbers bought and renewed. */
   telephony_credits_spent: number;
+  /** The same figure, split: what calls cost (net of the hold handed back) and what numbers cost. */
+  calls_credits_spent?: number;
+  numbers_credits_spent?: number;
 }
 
 /** Admin only — spend is financial data, the same gate the credits endpoint uses. */

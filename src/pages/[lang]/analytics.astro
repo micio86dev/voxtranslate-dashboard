@@ -38,6 +38,10 @@ const t = useTranslations(lang);
         <div id="kpi-minutes" class="mt-1 text-2xl font-bold">—</div>
       </div>
       <div class="card">
+        <div class="text-xs text-muted">{t('analytics.kpiPhone')}</div>
+        <div id="kpi-phone" class="mt-1 text-2xl font-bold">—</div>
+      </div>
+      <div class="card">
         <div class="text-xs text-muted">{t('analytics.kpiTranscripts')}</div>
         <div id="kpi-transcripts" class="mt-1 text-2xl font-bold">—</div>
       </div>
@@ -124,6 +128,10 @@ const t = useTranslations(lang);
       set('kpi-transcripts', a.kpis.transcripts);
       set('kpi-recordings', a.kpis.recordings);
       set('kpi-credits', a.kpis.credits_spent);
+      // Telephone calls are not in `kpis` (that is the meeting rollup): shown on their own.
+      document.getElementById('kpi-phone')!.textContent = a.phone
+        ? `${a.phone.calls} · ${a.phone.minutes} ${t('analytics.minutes')}`
+        : '—';
 
       // Webinar KPIs — only shown when the server includes the block.
       const w = a.webinars;

@@ -466,7 +466,8 @@
     "kpiBroadcastHours": "Sendestunden",
     "kpiWatchHours": "Sehstunden",
     "kpiWebinarSpend": "Webinar-Ausgaben",
-    "webinarKpis": "Webinare"
+    "webinarKpis": "Webinare",
+    "kpiPhone": "Telefonanrufe"
   },
   "teams": {
     "title": "Teams",
@@ -1078,7 +1079,8 @@
       "window": "Letzte 30 Tage",
       "byOutcome": "Wie die Anrufe endeten",
       "byConsent": "Einwilligung zum Aufzeichnungshinweis",
-      "awaitingMatch": "{n} abgeschlossene Anrufe warten noch auf den Abgleich mit der Anbieterrechnung."
+      "awaitingMatch": "{n} abgeschlossene Anrufe warten noch auf den Abgleich mit der Anbieterrechnung.",
+      "spentSplit": "Anrufe {calls} · Nummern {numbers}"
     },
     "hours": {
       "always": "Rund um die Uhr geöffnet",
