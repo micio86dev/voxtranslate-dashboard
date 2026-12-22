@@ -411,6 +411,7 @@ describe('how calls ended and how consent went', () => {
   it('reads as copy, not as carrier codes', () => {
     expect(outcomeLabel('normal_clearing', t)).toBe('[phone.outcome.ended]');
     expect(outcomeLabel('some_new_cause', t)).toBe('Some new cause');
+    expect(outcomeLabel('unmapped', t)).toBe('[phone.outcome.unknown]');
     expect(consentLabel('granted / dtmf', t)).toBe(
       '[phone.consentAnswer.granted] · [phone.consentAnswer.dtmf]',
     );

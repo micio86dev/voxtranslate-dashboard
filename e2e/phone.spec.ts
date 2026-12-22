@@ -102,6 +102,7 @@ async function stubApi(page: Page, opts: StubOptions = {}) {
       destination: '+39••••4567',
       country: 'IT',
       price_per_minute: '0.0468',
+      per_started_minute: '0.0344',
       breakdown: {
         translation: '0.0200',
         destination: '0.0150',
@@ -127,6 +128,7 @@ async function stubApi(page: Page, opts: StubOptions = {}) {
       status: 'dialing',
       reserved_credits: 47,
       price_per_minute: '0.0468',
+      per_started_minute: '0.0344',
     },
     callStatuses = ['ringing', 'answered', 'completed'],
     settingsExtra = {},
@@ -1015,6 +1017,7 @@ test('the call detail page shows what was charged and never our margin', async (
         duration_seconds: 95,
         credits_consumed: 120,
         quoted_price_per_min: '0.0468',
+        quoted_per_started_minute: '0.0344',
         cost_status: 'final',
         recording_status: 'none',
         transcription_status: 'ready',
@@ -1037,6 +1040,7 @@ test('the call detail page shows what was charged and never our margin', async (
   await expect(page.locator('#consent')).toHaveText(/consent given/i);
 
   // What the carrier reported, for a ticket with the carrier — and no raw key anywhere.
+  await expect(page.locator('#charge-math')).toContainText('2 min started × $0.0344');
   await expect(page.locator('#carrier-provider')).toHaveText('telnyx · eu-frankfurt');
   await expect(page.locator('#carrier-legs')).toHaveText('v3:abc123');
   await expect(page.locator('#carrier-hangup')).toHaveText('normal_clearing');
@@ -2325,6 +2329,7 @@ test('the admin check prints the same breakdown as the dialer, and no blank rows
         quote: {
           ok: true,
           price_per_minute: '0.138016',
+          per_started_minute: '0.036266',
           reserve_credits: 139,
           estimated_minutes: 10,
           markup_amount: '0.037641',
@@ -2361,6 +2366,7 @@ test('the admin check prints the same breakdown as the dialer, and no blank rows
     expect(dd.trim()).not.toBe('');
     expect(dd).not.toMatch(/—|phone\./);
   }
+  await expect(page.locator('#diag-started-minute')).toContainText('$0.0363');
   const shown = await printedBreakdown(page, '#diag-breakdown');
   expect(shown.total).toBe(1380);
   expect(shown.sum).toBe(shown.total);
@@ -2371,6 +2377,8 @@ test('the estimate explains itself: its lines add up to the per-minute price', a
   await page.fill('#number', '+393201234567');
   await expect(page.locator('#rate')).toHaveText('$0.0468', { timeout: 10_000 });
   await expect(page.locator('#quote-breakdown')).toBeVisible();
+  await expect(page.locator('#started-minute')).toContainText('$0.0344');
+  await expect(page.locator('#started-minute')).toContainText('every minute started');
   const shown = await printedBreakdown(page, '#breakdown-lines');
   expect(shown.sum).toBe(shown.total);
   expect(shown.total).toBe(468);

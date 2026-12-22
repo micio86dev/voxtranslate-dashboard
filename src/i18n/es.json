@@ -731,6 +731,7 @@
     "aiNeedsTranscript": "El análisis de IA necesita la transcripción.",
     "estimate": "Coste estimado",
     "perMinute": "por minuto",
+    "startedMinute": "La conexión con el destino y el transporte del audio ({network}) se cobran por cada minuto iniciado. El resto se cobra por segundo.",
     "forMinutes": "por {minutes} min",
     "balance": "Créditos disponibles",
     "reserve": "Créditos retenidos durante la llamada",
@@ -930,6 +931,7 @@
       "summaryHint": "El resumen de IA y el análisis de sentimiento, cuando estén disponibles, se muestran junto con la transcripción.",
       "aiNotRequested": "No se solicitaron resumen de IA ni análisis de sentimiento para esta llamada.",
       "chargeMath": "{seconds} s equivalen a {exact}, redondeados al alza a {credits} créditos.",
+      "chargeMathMinutes": "{seconds} s: {minutes} min iniciados × {network} de red, más {rest} por segundo. Total {exact}, redondeado al alza a {credits} créditos.",
       "testCall": "Llamada de prueba: excluirla de las estadísticas"
     },
     "videoHint": "Copia el enlace y envíaselo a la persona a la que estás llamando. Sirve durante 15 minutos.",
@@ -1273,6 +1275,7 @@
       "privacy": "Política de privacidad"
     },
     "outcome": {
+      "unknown": "Motivo no indicado",
       "ended": "Terminó con normalidad",
       "cancelled": "Cancelada antes de responder",
       "busy": "Línea ocupada",

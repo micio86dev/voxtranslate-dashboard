@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { breakdownLines, perMinute, type PriceBreakdown } from './price-breakdown';
+import {
+  breakdownLines,
+  callCharge,
+  perMinute,
+  startedMinuteNote,
+  type PriceBreakdown,
+} from './price-breakdown';
 
 /** The Premium quote of 22 Dec 2026, as the server sends it. */
 const premium: PriceBreakdown = {
@@ -57,5 +63,29 @@ describe('perMinute', () => {
     expect(perMinute(null)).toBe('—');
     expect(perMinute('x')).toBe('—');
     expect(perMinute('0.0211')).toBe('$0.0211');
+  });
+});
+
+describe('callCharge', () => {
+  it('charges the network per started minute and the rest by the second', () => {
+    const c = callCharge('0.050463', '0.040563', 31);
+    expect(c.minutes).toBe(1);
+    expect(c.bySecond).toBeCloseTo(0.005115, 6);
+    expect(c.exact).toBeCloseTo(0.045678, 6);
+    expect(callCharge('0.050463', '0.040563', 61).minutes).toBe(2);
+    expect(callCharge('0.050463', '0.040563', 120).exact).toBeCloseTo(0.100926, 6);
+  });
+
+  it('is entirely by the second for a call quoted before the rule', () => {
+    expect(callCharge('0.138016', null, 31).exact).toBeCloseTo(0.071308, 6);
+  });
+});
+
+describe('startedMinuteNote', () => {
+  it('names the amount, and says nothing when nothing is charged that way', () => {
+    const t = (k: string) => (k === 'phone.startedMinute' ? 'network {network}' : k);
+    expect(startedMinuteNote('0.040563', t)).toBe('network $0.0406');
+    expect(startedMinuteNote(null, t)).toBeNull();
+    expect(startedMinuteNote('0', t)).toBeNull();
   });
 });
