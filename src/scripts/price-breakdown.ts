@@ -34,6 +34,40 @@ export function perMinute(v: string | number | null | undefined): string {
   return v == null || !Number.isFinite(Number(v)) ? '—' : `$${Number(v).toFixed(4)}`;
 }
 
+export interface CallCharge {
+  /** Minutes started: what the network part is charged for. */
+  minutes: number;
+  /** Network price per started minute. Zero on a call charged entirely by the second. */
+  network: number;
+  /** What the rest came to, by the second. */
+  bySecond: number;
+  /** Before rounding up to a whole credit. */
+  exact: number;
+}
+
+/** What a finished call owed, by the server's rule (`pricing::owed_with_started_minutes`). */
+export function callCharge(
+  price: string | number,
+  perStartedMinute: string | number | null | undefined,
+  seconds: number,
+): CallCharge {
+  const total = Number(price) || 0;
+  const network = Math.min(Math.max(Number(perStartedMinute ?? 0) || 0, 0), total);
+  const minutes = Math.ceil(seconds / 60);
+  const bySecond = ((total - network) * seconds) / 60;
+  return { minutes, network, bySecond, exact: network * minutes + bySecond };
+}
+
+/** What part of the price is charged per started minute, in words; null if none is. */
+export function startedMinuteNote(
+  perStartedMinute: string | number | null | undefined,
+  t: (key: string) => string,
+): string | null {
+  return Number(perStartedMinute ?? 0) > 0
+    ? t('phone.startedMinute').replace('{network}', perMinute(perStartedMinute))
+    : null;
+}
+
 /**
  * The lines to print. Each is rounded on its own, so the printed sum could miss the printed
  * total by the last digit; the difference goes on the largest line, where it is least.

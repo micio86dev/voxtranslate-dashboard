@@ -220,7 +220,7 @@ const t = useTranslations(lang);
 </BaseLayout>
 
 <script>
-  import { perMinute, renderBreakdownInto } from '../../../scripts/price-breakdown';
+  import { callCharge, perMinute, renderBreakdownInto } from '../../../scripts/price-breakdown';
   import { onPage } from '../../../scripts/nav';
   import { boot } from '../../../scripts/app-boot';
   import {
@@ -313,15 +313,22 @@ const t = useTranslations(lang);
     );
     if (call.quoted_price_per_min) {
       set('rate', `${perMinute(call.quoted_price_per_min)} ${t('phone.perMinute')}`);
-      // Why a 31-second call at $0.1380 costs $0.08 and not $0.0713: billed by the second,
-      // then rounded up to a whole credit.
+      // Why a 31-second call does not cost half a minute: the network is charged per started
+      // minute, the rest by the second, and the sum is rounded up to a whole credit.
       if (call.duration_seconds && call.credits_consumed) {
-        const exact = (Number(call.quoted_price_per_min) * call.duration_seconds) / 60;
+        const c = callCharge(
+          call.quoted_price_per_min,
+          call.quoted_per_started_minute,
+          call.duration_seconds,
+        );
         set(
           'charge-math',
-          t('phone.detail.chargeMath')
+          t(c.network > 0 ? 'phone.detail.chargeMathMinutes' : 'phone.detail.chargeMath')
             .replace('{seconds}', String(call.duration_seconds))
-            .replace('{exact}', `$${exact.toFixed(4)}`)
+            .replace('{minutes}', String(c.minutes))
+            .replace('{network}', perMinute(c.network))
+            .replace('{rest}', perMinute(c.bySecond))
+            .replace('{exact}', perMinute(c.exact))
             .replace('{credits}', String(call.credits_consumed)),
         );
         $('charge-math')?.classList.remove('hidden');

@@ -1180,6 +1180,8 @@ export interface VoipQuote {
   destination: string;
   country: string;
   price_per_minute: string;
+  /** The part of it charged for every minute started; the rest is by the second. */
+  per_started_minute?: string | null;
   currency: string;
   reserve_credits: number;
   estimated_minutes: number;
@@ -1239,6 +1241,8 @@ export interface VoipCallDetail extends Omit<VoipCallSummary, 'recipient_masked'
   /** The full E.164 number. This endpoint is the only place it is returned. */
   recipient_e164: string;
   quoted_price_per_min: string | null;
+  /** The part of it charged per started minute; null on a call charged by the second. */
+  quoted_per_started_minute?: string | null;
   /** When the callee picked up; null if they never did. */
   answered_at?: string | null;
   /** The number the call was placed FROM, as the recipient saw it. */
@@ -1587,6 +1591,7 @@ export interface VoipDiagnostics {
     | {
         ok: true;
         price_per_minute: string | number;
+        per_started_minute?: string | number | null;
         reserve_credits: number;
         estimated_minutes: number;
         provider_cost_per_minute?: string | number;
