@@ -1063,7 +1063,8 @@
       "seconds": "secondes",
       "strangerLanguage": "Langue pour les appelants inconnus",
       "title": "Quand quelqu'un appelle",
-      "voicemail": "Prendre un message"
+      "voicemail": "Prendre un message",
+      "forwardUnsupported": "Le transfert n’est pas encore disponible : si personne ne répond, l’appelant est libéré et l’appel est marqué manqué. Choisissez la messagerie pour recueillir un message."
     },
     "analytics": {
       "adminOnly": "Les dépenses téléphoniques sont visibles par les propriétaires et administrateurs.",

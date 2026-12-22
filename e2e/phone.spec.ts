@@ -1772,6 +1772,8 @@ test('choosing a forward reveals where it forwards to', async ({ page }) => {
 
   await page.selectOption('#no-answer', 'forward');
   await expect(page.locator('#forward-box')).toBeVisible();
+  // The limit is stated, not discovered by a caller being released.
+  await expect(page.locator('#forward-unsupported')).toContainText(/not available yet/i);
 
   await page.selectOption('#ring-mode', 'team');
   await expect(page.locator('#ring-team-box')).toBeVisible();
