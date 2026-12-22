@@ -889,8 +889,6 @@
       "saved": "Settings saved.",
       "retentionDays": "Keep recordings for (days)",
       "retentionHint": "0 keeps them until you delete them. Older recordings are removed automatically.",
-      "engineNotice": "Your default tier was {from}, which is not available for phone calls. It is now {to}, so calls keep their usual price. Choose Premium here if you prefer it.",
-      "engineNoticeOk": "Got it",
       "aiSentiment": "Allow AI sentiment analysis",
       "recordingUnavailable": "Recording is not available on this service right now, whatever is chosen here."
     },
@@ -1196,7 +1194,6 @@
       "total": "Total per minute",
       "recording": "Recording"
     },
-    "engineMigrated": "Your default tier was Enhanced, which is not available for phone calls. It is now Standard; change it in Phone settings if you prefer Premium.",
     "carrier": {
       "title": "Carrier details",
       "provider": "Carrier",

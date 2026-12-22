@@ -142,12 +142,6 @@ const t = useTranslations(lang);
         <label for="per-org" class="label">{t('phone.settings.perOrg')}</label>
         <input id="per-org" type="number" min="1" class="field" />
       </div>
-      <div id="engine-notice" class="hidden rounded border border-warn p-3 text-sm" role="status">
-        <p id="engine-notice-text"></p>
-        <button id="engine-notice-ok" type="button" class="btn-secondary mt-2">
-          {t('phone.settings.engineNoticeOk')}
-        </button>
-      </div>
       <div>
         <label for="default-tier" class="label">{t('phone.settings.defaultTier')}</label>
         <select id="default-tier" class="field"></select>
@@ -201,7 +195,6 @@ const t = useTranslations(lang);
   import { boot } from '../../../scripts/app-boot';
   import {
     currentOrgId,
-    dismissVoipEngineNotice,
     getEngines,
     getMe,
     getServerVersion,
@@ -284,15 +277,6 @@ const t = useTranslations(lang);
       if (requireProject) requireProject.checked = s.require_project;
       if (retentionDays) retentionDays.value = String(s.recording_retention_days ?? 0);
       if (defaultTier) defaultTier.value = s.default_engine_id ?? '';
-      // Billing-relevant, so never silent: say what the default WAS and what it is now.
-      const notice = s.default_engine_notice;
-      $('engine-notice')?.classList.toggle('hidden', !notice);
-      const noticeText = $('engine-notice-text');
-      if (noticeText && notice) {
-        noticeText.textContent = t('phone.settings.engineNotice')
-          .replace('{from}', tierLabel(engineList, notice.from))
-          .replace('{to}', tierLabel(engineList, notice.to ?? ''));
-      }
       syncConsentWarning();
     }
 
@@ -330,10 +314,6 @@ const t = useTranslations(lang);
     }
 
     fill(res.data);
-    $('engine-notice-ok')?.addEventListener('click', async () => {
-      const done = await dismissVoipEngineNotice(org);
-      if (done.ok) $('engine-notice')?.classList.add('hidden');
-    });
 
     // Writing is an admin action. The server enforces it; this only avoids offering a
     // button that is going to be refused.

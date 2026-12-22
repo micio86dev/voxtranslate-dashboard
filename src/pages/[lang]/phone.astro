@@ -577,7 +577,6 @@ const t = useTranslations(lang);
       const notes: string[] = [];
       if (q.rate_stale) notes.push(t('phone.rateStale'));
       if (q.ignored_default_engine) notes.push(t('phone.defaultTierIgnored'));
-      if (settings.data?.default_engine_notice) notes.push(t('phone.engineMigrated'));
       // The "default" choice names the number it stands for, so the person choosing sees
       // what the recipient will actually see rather than an abstract "organisation default".
       const defaultOpt = callerIdSel?.querySelector<HTMLOptionElement>('option[value=""]');

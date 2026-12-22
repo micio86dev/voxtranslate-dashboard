@@ -889,8 +889,6 @@
       "saved": "Einstellungen gespeichert.",
       "retentionDays": "Aufnahmen aufbewahren (Tage)",
       "retentionHint": "0 behält sie, bis du sie löschst. Ältere Aufnahmen werden automatisch entfernt.",
-      "engineNotice": "Ihre Standardstufe war {from}, die für Telefonanrufe nicht verfügbar ist. Jetzt ist es {to}, die Anrufpreise bleiben also gleich. Wählen Sie hier Premium, wenn Sie das bevorzugen.",
-      "engineNoticeOk": "Verstanden",
       "aiSentiment": "KI-Stimmungsanalyse erlauben",
       "recordingUnavailable": "Die Aufnahme ist in diesem Dienst derzeit nicht verfügbar, unabhängig von der Auswahl hier."
     },
@@ -1196,7 +1194,6 @@
       "total": "Gesamt pro Minute",
       "recording": "Aufnahme"
     },
-    "engineMigrated": "Ihre Standardstufe war Enhanced, die für Telefonanrufe nicht verfügbar ist. Jetzt ist es Standard; ändern Sie sie in den Telefon-Einstellungen, wenn Sie Premium bevorzugen.",
     "carrier": {
       "title": "Anbieterdetails",
       "provider": "Anbieter",
