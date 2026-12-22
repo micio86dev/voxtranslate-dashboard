@@ -295,7 +295,28 @@
     "type": "Type",
     "date": "Date",
     "noTxns": "Aucune transaction pour l'instant.",
-    "subscribeHint": "Les abonnements se renouvellent automatiquement. Annulez à tout moment depuis le portail de facturation."
+    "subscribeHint": "Les abonnements se renouvellent automatiquement. Annulez à tout moment depuis le portail de facturation.",
+    "ledgerType": {
+      "purchase": "Achat de crédits",
+      "subscription_grant": "Crédits du forfait",
+      "gift": "Cadeau",
+      "recording": "Enregistrement",
+      "transcription": "Transcription",
+      "translation": "Traduction",
+      "ai_report": "Rapport IA",
+      "voip_call": "Appel téléphonique",
+      "voip_hold": "Réserve d’appel",
+      "voip_hold_release": "Réserve d’appel libérée",
+      "voip_overage": "Dépassement d’appel",
+      "voip_number_purchase": "Achat de numéro",
+      "voip_number_renewal": "Renouvellement de numéro",
+      "other": "Autre"
+    },
+    "call": "Appel",
+    "openCall": "Ouvrir l’appel",
+    "loadMore": "Charger plus",
+    "export": "Exporter en CSV",
+    "exportError": "L’export n’a pas pu être créé."
   },
   "invoices": {
     "title": "Factures",

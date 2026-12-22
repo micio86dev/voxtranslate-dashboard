@@ -593,6 +593,9 @@ export const searchTranscripts = (orgId: string, q: SearchQuery) => {
 // --- Org billing -------------------------------------------------------------
 
 export interface LedgerTxn {
+  id: string;
+  /** The phone call this row belongs to, when it belongs to one. */
+  call_id?: string | null;
   amount: number;
   type: string;
   description: string | null;
@@ -602,10 +605,27 @@ export interface LedgerTxn {
 export interface CreditsView {
   balance: number;
   transactions: LedgerTxn[];
+  /** Pass back as `before` for the next page; null on the last one. */
+  next_cursor?: string | null;
 }
 
-export const getCredits = (orgId: string) =>
-  request<CreditsView>('GET', `/api/business/organizations/${orgId}/credits`);
+export const getCredits = (orgId: string, before?: string | null) =>
+  request<CreditsView>(
+    'GET',
+    `/api/business/organizations/${orgId}/credits${before ? `?before=${encodeURIComponent(before)}` : ''}`,
+  );
+
+/** The whole ledger as CSV, or null when the export was refused or failed. */
+export async function exportCreditsCsv(orgId: string): Promise<Blob | null> {
+  try {
+    const res = await fetch(`${API_BASE}/api/business/organizations/${orgId}/credits/export`, {
+      headers: { ...authHeaders() },
+    });
+    return res.ok ? await res.blob() : null;
+  } catch {
+    return null;
+  }
+}
 
 export const purchaseCredits = (orgId: string, credits_amount: number) =>
   request<{ url: string }>('POST', `/api/business/organizations/${orgId}/credits/purchase`, {

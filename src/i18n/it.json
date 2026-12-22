@@ -295,7 +295,28 @@
     "type": "Tipo",
     "date": "Data",
     "noTxns": "Ancora nessuna transazione.",
-    "subscribeHint": "Gli abbonamenti si rinnovano automaticamente. Annulla quando vuoi dal portale di fatturazione."
+    "subscribeHint": "Gli abbonamenti si rinnovano automaticamente. Annulla quando vuoi dal portale di fatturazione.",
+    "ledgerType": {
+      "purchase": "Acquisto crediti",
+      "subscription_grant": "Crediti del piano",
+      "gift": "Regalo",
+      "recording": "Registrazione",
+      "transcription": "Trascrizione",
+      "translation": "Traduzione",
+      "ai_report": "Report IA",
+      "voip_call": "Chiamata telefonica",
+      "voip_hold": "Blocco per chiamata",
+      "voip_hold_release": "Blocco chiamata rilasciato",
+      "voip_overage": "Extra chiamata",
+      "voip_number_purchase": "Acquisto numero",
+      "voip_number_renewal": "Rinnovo numero",
+      "other": "Altro"
+    },
+    "call": "Chiamata",
+    "openCall": "Apri chiamata",
+    "loadMore": "Carica altro",
+    "export": "Esporta CSV",
+    "exportError": "Impossibile creare l’esportazione."
   },
   "invoices": {
     "title": "Fatture",

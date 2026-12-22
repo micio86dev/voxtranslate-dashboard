@@ -295,7 +295,28 @@
     "type": "Tipo",
     "date": "Fecha",
     "noTxns": "Aún no hay transacciones.",
-    "subscribeHint": "Las suscripciones se renuevan automáticamente. Cancela cuando quieras desde el portal de facturación."
+    "subscribeHint": "Las suscripciones se renuevan automáticamente. Cancela cuando quieras desde el portal de facturación.",
+    "ledgerType": {
+      "purchase": "Compra de créditos",
+      "subscription_grant": "Créditos del plan",
+      "gift": "Regalo",
+      "recording": "Grabación",
+      "transcription": "Transcripción",
+      "translation": "Traducción",
+      "ai_report": "Informe de IA",
+      "voip_call": "Llamada telefónica",
+      "voip_hold": "Reserva de llamada",
+      "voip_hold_release": "Reserva de llamada liberada",
+      "voip_overage": "Exceso de llamada",
+      "voip_number_purchase": "Compra de número",
+      "voip_number_renewal": "Renovación de número",
+      "other": "Otro"
+    },
+    "call": "Llamada",
+    "openCall": "Abrir llamada",
+    "loadMore": "Cargar más",
+    "export": "Exportar CSV",
+    "exportError": "No se pudo crear la exportación."
   },
   "invoices": {
     "title": "Facturas",
