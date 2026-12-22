@@ -261,6 +261,7 @@ async function stubApi(page: Page, opts: StubOptions = {}) {
             kind: 'local',
             monthly: '1.620000',
             setup: '1.200000',
+            total_due_now: '2.820000',
             currency: 'USD',
             regulatory_requirement: null,
           },
@@ -270,6 +271,7 @@ async function stubApi(page: Page, opts: StubOptions = {}) {
             kind: 'local',
             monthly: '1.620000',
             setup: '1.200000',
+            total_due_now: '2.820000',
             currency: 'USD',
             regulatory_requirement: 'A local address in this country is required.',
           },
@@ -1662,12 +1664,38 @@ test('buying carries a key, and the same button cannot buy twice', async ({ page
   await page.goto('/en/phone/numbers/');
   await page.click('#find-form button[type="submit"]');
 
+  // The price, the renewal and the way out are said BEFORE anything is charged.
+  let said = '';
+  page.on('dialog', (d) => {
+    said = d.message();
+    void d.accept();
+  });
+  await expect(page.locator('#offers li').first()).toContainText('$2.82');
+  await expect(page.locator('#offers li').first()).toContainText(/renews monthly/i);
   const buy = page.locator('#offers li').first().getByRole('button', { name: 'Buy' });
   await buy.click();
   await expect(page.locator('#bought')).toBeVisible();
+  expect(said).toContain('$2.82');
+  expect(said).toContain('$1.62');
 
   expect(keys).toHaveLength(1);
   expect(keys[0]).toMatch(/^[0-9a-f-]{36}$/);
+});
+
+test('declining the purchase confirmation buys nothing', async ({ page }) => {
+  let bought = 0;
+  page.on('request', (req) => {
+    if (req.method() === 'POST' && /\/voip\/numbers$/.test(new URL(req.url()).pathname))
+      bought += 1;
+  });
+  page.on('dialog', (d) => void d.dismiss());
+  await signIn(page);
+  await stubApi(page);
+  await page.goto('/en/phone/numbers/');
+  await page.click('#find-form button[type="submit"]');
+  await page.locator('#offers li').first().getByRole('button', { name: 'Buy' }).click();
+  await expect(page.locator('#bought')).toBeHidden();
+  expect(bought).toBe(0);
 });
 
 test('a provider that cannot sell numbers says so, in the reader language', async ({ page }) => {

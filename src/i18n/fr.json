@@ -1037,7 +1037,13 @@
       "verifying": "Vérification lancée",
       "stopRenewal": "Ne pas renouveler",
       "resumeRenewal": "Continuer à renouveler",
-      "endsOn": "Se termine le {date}"
+      "endsOn": "Se termine le {date}",
+      "defaultLine": "Vos appels sont présentés depuis {number}, une ligne fournie par VoxTranslate.",
+      "defaultLineHint": "Achetez un numéro pour utiliser le vôtre.",
+      "showReleased": "Afficher les numéros libérés",
+      "totalNow": "À payer maintenant : {amount} (premier mois + mise en service)",
+      "terms": "Se renouvelle chaque mois depuis vos crédits jusqu’à ce que vous l’arrêtiez ; l’arrêter conserve la ligne jusqu’à la fin de la période payée. L’identifiant d’appelant sortant fonctionne une fois le numéro vérifié.",
+      "confirmBuy": "Acheter {number} ? {amount} sont débités maintenant, puis {monthly} chaque mois jusqu’à l’arrêt du renouvellement."
     },
     "routing": {
       "answer": "Répondre",
