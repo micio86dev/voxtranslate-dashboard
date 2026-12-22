@@ -277,7 +277,8 @@
     "sentimentMoodPositive": "Positif",
     "sentimentMoodNegative": "Négatif",
     "sentimentMoodNeutral": "Neutre",
-    "sentimentMoodMixed": "Mitigé"
+    "sentimentMoodMixed": "Mitigé",
+    "noSpeech": "L’appel s’est terminé sans qu’aucune parole ne soit captée, il n’y a donc pas de transcription."
   },
   "credits": {
     "title": "Crédits et facturation",
@@ -304,12 +305,22 @@
       "transcription": "Transcription",
       "translation": "Traduction",
       "ai_report": "Rapport IA",
-      "voip_call": "Appel téléphonique",
+      "voip_call": "Appels téléphoniques",
       "voip_hold": "Réserve d’appel",
       "voip_hold_release": "Réserve d’appel libérée",
       "voip_overage": "Dépassement d’appel",
       "voip_number_purchase": "Achat de numéro",
       "voip_number_renewal": "Renouvellement de numéro",
+      "call_translation": "Traduction des réunions",
+      "insight": "Analyses",
+      "storyboard": "Storyboard",
+      "webinar": "Webinaire",
+      "webinar_ai_email": "E-mail IA du webinaire",
+      "webinar_ai_report": "Rapport IA du webinaire",
+      "help_assistant": "Assistant d’aide",
+      "voice_assistant": "Assistant vocal",
+      "live_connect": "Live Connect",
+      "live_summary": "Résumé Live",
       "other": "Autre"
     },
     "call": "Appel",
@@ -467,7 +478,8 @@
     "kpiWatchHours": "Heures de visionnage",
     "kpiWebinarSpend": "Dépenses webinaires",
     "webinarKpis": "Webinaires",
-    "kpiPhone": "Appels téléphoniques"
+    "callsSplit": "Réunions {meetings} · Téléphone {phone}",
+    "testCalls": "{n} appels de test ne sont pas comptés ici. Leur coût l’est."
   },
   "teams": {
     "title": "Équipes",
@@ -821,7 +833,7 @@
       "invalid_ring_mode": "Choisissez qui doit sonner.",
       "invalid_no_answer_action": "Choisissez ce qui se passe si personne ne répond.",
       "forward_to_required": "Un transfert a besoin d'un numéro de destination.",
-      "already_answered": "Quelqu'un d'autre a pris cet appel.",
+      "already_answered": "Un collègue a déjà répondu à cet appel.",
       "invalid_timezone": "Ce fuseau horaire nous est inconnu. Essayez Europe/Paris.",
       "recording_unavailable": "Aucun enregistrement n'est disponible pour cet appel.",
       "regulatory_not_required": "Ce numéro ne nécessite pas de documents réglementaires.",
@@ -845,15 +857,21 @@
       "engine_not_available_on_phone": "Ce niveau ne peut pas être utilisé pour les appels téléphoniques. Choisissez-en un autre.",
       "engine_not_available": "Ce niveau n'est pas disponible. Choisissez-en un autre.",
       "bad_attempt_key": "Un problème est survenu lors de l'envoi de la demande. Réessayez.",
-      "answer_failed": "L'appel n'a pas pu être connecté. Réessayez.",
+      "answer_failed": "L’appel n’a pas pu être connecté. L’appelant a peut-être raccroché.",
       "bad_dtmf": "Ces touches ne peuvent pas être envoyées.",
       "call_not_connected": "L'appel n'est pas connecté.",
       "dtmf_unsupported": "Cette ligne ne peut pas envoyer de tonalités.",
       "dtmf_failed": "Les touches n'ont pas été envoyées. Réessayez.",
       "recording_delete_failed": "L'enregistrement n'a pas pu être supprimé. Réessayez.",
-      "forward_not_supported": "Le transfert n'est pas encore disponible : l'appelant a été libéré.",
+      "forward_not_supported": "Le renvoi vers un autre numéro n’est pas encore disponible.",
+      "voicemail_needs_notice_only": "Aucun message enregistré : ce numéro demande d’appuyer sur une touche, et la messagerie exige l’option avec avis (« Il est informé et peut raccrocher »).",
       "outside_business_hours": "Hors des heures ouvrables.",
-      "bad_retention": "La durée de conservation doit être comprise entre 0 et 3650 jours."
+      "bad_retention": "La durée de conservation doit être comprise entre 0 et 3650 jours.",
+      "recording_unavailable_organization": "L’enregistrement est désactivé pour votre organisation. Activez-le dans les paramètres du téléphone ou appelez sans enregistrer.",
+      "recording_unavailable_deployment": "L’enregistrement n’est pas disponible sur ce service pour le moment. Appelez sans enregistrer.",
+      "inbound_unavailable": "La réception d’appels n’est pas encore activée sur ce service.",
+      "inbound_price_missing": "La réception d’appels attend le prix de l’opérateur pour les minutes entrantes.",
+      "number_not_active": "Ce numéro n’est pas encore actif."
     },
     "settings": {
       "title": "Paramètres des appels téléphoniques",
@@ -886,9 +904,8 @@
       "saved": "Paramètres enregistrés.",
       "retentionDays": "Conserver les enregistrements pendant (jours)",
       "retentionHint": "0 les conserve jusqu'à leur suppression manuelle. Les enregistrements plus anciens sont supprimés automatiquement.",
-      "engineNotice": "Votre niveau par défaut était {from}, indisponible pour les appels téléphoniques. C’est maintenant {to}, les appels gardent donc leur prix habituel. Choisissez Premium ici si vous préférez.",
-      "engineNoticeOk": "Compris",
-      "aiSentiment": "Autoriser l’analyse de sentiment IA"
+      "aiSentiment": "Autoriser l’analyse de sentiment IA",
+      "recordingUnavailable": "L’enregistrement n’est pas disponible sur ce service pour le moment, quel que soit le choix fait ici."
     },
     "detail": {
       "title": "Détail de l'appel",
@@ -911,10 +928,10 @@
       "consentPending": "En attente de consentement",
       "recordingDownload": "Télécharger l'enregistrement",
       "summaryHint": "Le résumé IA et l'analyse de sentiment, lorsqu'ils sont disponibles, sont affichés avec la transcription.",
-      "aiNotRequested": "Le résumé IA et l'analyse de sentiment n'ont pas été demandés pour cet appel."
+      "aiNotRequested": "Le résumé IA et l'analyse de sentiment n'ont pas été demandés pour cet appel.",
+      "chargeMath": "{seconds} s représentent {exact}, arrondis au supérieur à {credits} crédits.",
+      "testCall": "Appel de test : l’exclure des statistiques"
     },
-    "join": "Rejoindre l'appel",
-    "joinHint": "Ouvre l'appel dans l'application VoxTranslate, où se trouvent votre micro et l'audio traduit.",
     "videoHint": "Copiez le lien et envoyez-le à la personne que vous appelez. Il est valable 15 minutes.",
     "videoCopied": "Lien copié",
     "videoUnavailable": "La vidéo n'est pas disponible pour cet appel.",
@@ -1044,7 +1061,17 @@
       "showReleased": "Afficher les numéros libérés",
       "totalNow": "À payer maintenant : {amount} (premier mois + mise en service)",
       "terms": "Se renouvelle chaque mois depuis vos crédits jusqu’à ce que vous l’arrêtiez ; l’arrêter conserve la ligne jusqu’à la fin de la période payée. L’identifiant d’appelant sortant fonctionne une fois le numéro vérifié.",
-      "confirmBuy": "Acheter {number} ? {amount} sont débités maintenant, puis {monthly} chaque mois jusqu’à l’arrêt du renouvellement."
+      "confirmBuy": "Acheter {number} ? {amount} sont débités maintenant, puis {monthly} chaque mois jusqu’à l’arrêt du renouvellement.",
+      "kindMobile": "Mobile",
+      "beforeBuying": "Avant d’acheter",
+      "documents": "Documents qui vous seront demandés",
+      "documentsNone": "Aucun document n’est nécessaire pour ce type de numéro.",
+      "documentsUnknown": "Impossible de vérifier quels documents sont nécessaires. Ils pourront vous être demandés après l’achat.",
+      "porting": "Le transfert d’un numéro depuis ou vers un autre opérateur n’est pas encore possible ici.",
+      "sms": "SMS",
+      "emergency": "Appels d’urgence",
+      "unknown": "non précisé",
+      "takesCalls": "Reçoit des appels"
     },
     "routing": {
       "answer": "Répondre",
@@ -1065,7 +1092,12 @@
       "strangerLanguage": "Langue pour les appelants inconnus",
       "title": "Quand quelqu'un appelle",
       "voicemail": "Prendre un message",
-      "forwardUnsupported": "Le transfert n’est pas encore disponible : si personne ne répond, l’appelant est libéré et l’appel est marqué manqué. Choisissez la messagerie pour recueillir un message."
+      "forwardUnsupported": "Le transfert n’est pas encore disponible : si personne ne répond, l’appelant est libéré et l’appel est marqué manqué. Choisissez la messagerie pour recueillir un message.",
+      "keep": "Ce qui est conservé de chaque appel",
+      "consent": "Comment l’appelant est interrogé",
+      "consentKey": "Il appuie sur une touche pour accepter",
+      "consentVoicemailHint": "La messagerie n’enregistre des messages qu’avec « Il est informé et peut raccrocher ».",
+      "consentNotice": "Il est informé et peut raccrocher"
     },
     "analytics": {
       "adminOnly": "Les dépenses téléphoniques sont visibles par les propriétaires et administrateurs.",
@@ -1125,20 +1157,24 @@
         "NoRow": "Aucun tarif pour cette destination",
         "Expired": "Tarif trop ancien pour être utilisé"
       },
-      "rateRaw": "Tarif opérateur (brut)",
+      "rateRaw": "L’opérateur nous facture",
       "rateAge": "Ancienneté du tarif",
       "rateRefresh": "Tarif récupéré → valide jusqu’au",
       "stale": "plus ancien que d’habitude, marge de sécurité de {p}% appliquée",
-      "markup": "Notre marge",
+      "markup": "Notre marge, sur l’appel entier",
       "hold": "Blocage de crédits",
       "holdValue": "{n} crédits pour {m} min",
-      "build": "Tableau de bord {dash} · Serveur {srv} · Connecté en tant que {who}"
+      "build": "Tableau de bord {dash} · Serveur {srv} · Connecté en tant que {who}",
+      "ratePadded": "Utilisé pour le prix",
+      "destinationPrice": "Le client paie pour la destination",
+      "observed": "d’un appel récent déjà facturé",
+      "anyCaller": "tout appelant",
+      "breakdownNote": "Pour un appel de 10 minutes sans enregistrement, la même base que le composeur."
     },
     "cap": {
       "title": "État des captures",
       "recording": "Enregistrement",
       "transcript": "Transcription",
-      "analysis": "Résumé et sentiment IA",
       "state": {
         "available": "Disponible",
         "inProgress": "En cours",
@@ -1150,7 +1186,12 @@
         "not_requested": "Non demandé pour cet appel.",
         "org_disabled": "Désactivé pour votre organisation.",
         "deployment_disabled": "Indisponible sur cet environnement.",
-        "unknown": "Aucun motif enregistré (appel antérieur à ce suivi)."
+        "unknown": "Aucun motif enregistré (appel antérieur à ce suivi).",
+        "consent_declined": "L’autre personne n’a pas donné son accord.",
+        "consent_timeout": "L’autre personne n’a pas répondu à la demande de consentement.",
+        "announcement_failed": "L’annonce n’a pas pu être diffusée, rien n’a donc été conservé.",
+        "not_answered": "L’appel n’a pas reçu de réponse.",
+        "not_started": "L’appel s’est terminé avant que cela puisse commencer."
       },
       "recordingFailed": "Le fournisseur n’a pas pu enregistrer cet appel.",
       "recordingDeleted": "L’enregistrement a été supprimé.",
@@ -1160,20 +1201,28 @@
         "needs_transcript": "Nécessite une transcription, que cet appel n’a pas.",
         "no_transcript": "Aucune transcription à analyser.",
         "insufficient_credits": "Crédits insuffisants au moment de l’analyse.",
-        "failed": "L’analyse a échoué après plusieurs tentatives."
-      }
+        "failed": "L’analyse a échoué après plusieurs tentatives.",
+        "retry": "Relancer l’analyse",
+        "retryStarted": "Relancée. Cela prend une à deux minutes ; rechargez la page.",
+        "retryError": "Impossible de la relancer."
+      },
+      "summary": "Résumé IA",
+      "sentiment": "Sentiment IA",
+      "recordingNotDelivered": "L’enregistrement a démarré, mais l’opérateur n’a jamais livré le fichier.",
+      "rebuild": "Transcrire depuis l’enregistrement",
+      "rebuildError": "La transcription n’a pas pu être reconstituée."
     },
     "keypadFailed": "La touche n’a pas pu être envoyée. L’appel est peut-être terminé.",
     "callerShown": "Le destinataire verra {n}",
     "breakdown": {
       "title": "Comment ce prix est composé",
       "translation": "Traduction (dans les deux sens)",
-      "destination": "Destination (tarif de l’opérateur)",
+      "destination": "Joindre la destination",
       "staleMargin": "Marge de sécurité (tarif non récent)",
-      "other": "Plateforme et médias",
-      "total": "Total par minute"
+      "other": "Transport de l’audio de l’appel",
+      "total": "Total par minute",
+      "recording": "Enregistrement"
     },
-    "engineMigrated": "Votre niveau par défaut était Enhanced, indisponible pour les appels téléphoniques. C’est maintenant Standard ; modifiez-le dans les réglages Téléphone si vous préférez Premium.",
     "carrier": {
       "title": "Détails de l’opérateur",
       "provider": "Opérateur",
@@ -1186,10 +1235,67 @@
       "billed": "Facturé par l’opérateur",
       "costNote": "Tarification de l’opérateur",
       "costNotExposed": "L’opérateur n’a pas encore exposé la tarification de cet appel",
-      "costWaiting": "En attente de la tarification par l’opérateur"
+      "costWaiting": "En attente de la tarification par l’opérateur",
+      "costNoRecord": "L’opérateur n’a aucune trace du coût de cet appel"
     },
-    "micBlocked": "Le micro est bloqué pour ce site, l’autre personne ne vous entendrait pas. Autorisez-le depuis l’icône de cadenas dans la barre d’adresse, puis rappelez.",
-    "aiSentiment": "Sentiment IA"
+    "aiSentiment": "Sentiment IA",
+    "mic": {
+      "title": "Micro",
+      "test": "Tester le micro",
+      "level": "Niveau du micro",
+      "hint": "Vous parlez et écoutez ici, sur cette page. Votre navigateur demandera l’accès au micro.",
+      "ready": "Votre micro fonctionne. Parlez : la barre devrait bouger.",
+      "needed": "L’appel n’a pas été lancé : votre micro n’est pas prêt, l’autre personne ne vous entendrait pas.",
+      "blocked": "Le micro est bloqué pour ce site. Ouvrez l’icône de cadenas dans la barre d’adresse, autorisez le micro, puis réessayez.",
+      "missing": "Aucun micro trouvé. Branchez-en un, puis réessayez.",
+      "busy": "Une autre application utilise le micro. Fermez-la, puis réessayez.",
+      "unsupported": "Ce navigateur ne peut pas utiliser de micro ici. Essayez une version à jour de Chrome, Edge, Firefox ou Safari."
+    },
+    "room": {
+      "connecting": "Connexion à l’appel…",
+      "live": "Vous êtes en ligne. Parlez normalement : vous êtes traduit au fur et à mesure.",
+      "muted": "Votre micro est coupé. L’autre personne ne vous entend pas.",
+      "reconnecting": "Connexion perdue : l’autre personne ne vous entend pas. Reconnexion…",
+      "ended": "L’appel est terminé.",
+      "lost": "Vous n’êtes plus connecté à l’appel.",
+      "notMember": "Seuls les membres de cette organisation peuvent rejoindre cet appel.",
+      "consentRequired": "Confirmez les conditions ci-dessous pour parler dans cet appel.",
+      "signInAgain": "Votre session a expiré. Reconnectez-vous pour parler dans cet appel.",
+      "mute": "Couper le micro",
+      "unmute": "Rétablir le micro",
+      "you": "Vous",
+      "them": "Autre personne",
+      "transcript": "Transcription en direct",
+      "consentText": "Pour parler dans une conversation VoxTranslate, vous devez avoir au moins 18 ans et accepter les Conditions d’utilisation et la Politique de confidentialité.",
+      "consentAccept": "J’ai au moins 18 ans et j’accepte",
+      "leaveWarning": "Vous êtes en appel. Quitter cette page y met fin. Quitter ?",
+      "terms": "Conditions d’utilisation",
+      "privacy": "Politique de confidentialité"
+    },
+    "outcome": {
+      "ended": "Terminé normalement",
+      "cancelled": "Annulé avant la réponse",
+      "busy": "Ligne occupée",
+      "noAnswer": "Pas de réponse",
+      "rejected": "Refusé",
+      "unallocated": "Numéro non attribué",
+      "lost": "Connexion audio perdue",
+      "limit": "Limite de durée atteinte",
+      "credits": "Crédits épuisés"
+    },
+    "consentAnswer": {
+      "granted": "A accepté",
+      "denied": "N’a pas accepté",
+      "timeout": "Pas de réponse à la question",
+      "pending": "Pas encore répondu",
+      "dtmf": "en appuyant sur une touche",
+      "hangup": "a raccroché"
+    },
+    "incoming": {
+      "title": "Appel entrant",
+      "hint": "Le micro vous sera demandé et vous serez traduit depuis la langue que vous parlez, indiquée plus haut.",
+      "answer": "Répondre"
+    }
   },
   "live": {
     "nav": "Live Connect",

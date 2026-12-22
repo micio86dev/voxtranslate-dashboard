@@ -19,6 +19,16 @@ export const LEDGER_TYPES = [
   'voip_overage',
   'voip_number_purchase',
   'voip_number_renewal',
+  'call_translation',
+  'insight',
+  'storyboard',
+  'webinar',
+  'webinar_ai_email',
+  'webinar_ai_report',
+  'help_assistant',
+  'voice_assistant',
+  'live_connect',
+  'live_summary',
 ] as const;
 
 /** Translation key for a ledger row type. Never returns a key that is not in the catalogue. */
@@ -26,4 +36,12 @@ export function ledgerTypeKey(type: string): string {
   return (LEDGER_TYPES as readonly string[]).includes(type)
     ? `credits.ledgerType.${type}`
     : 'credits.ledgerType.other';
+}
+
+/**
+ * The label for a TOTAL by type, where a call's hold has already had the unused part taken
+ * off: what is left is the price of the call, not a hold on anything.
+ */
+export function spendTypeKey(type: string): string {
+  return ledgerTypeKey(type === 'voip_hold' ? 'voip_call' : type);
 }

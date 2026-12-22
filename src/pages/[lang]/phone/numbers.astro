@@ -90,7 +90,9 @@ const t = useTranslations(lang);
             <label for="no-answer" class="label">{t('phone.routing.ifNobody')}</label>
             <select id="no-answer" class="field">
               <option value="voicemail">{t('phone.routing.voicemail')}</option>
-              <option value="forward">{t('phone.routing.forward')}</option>
+              <!-- Enabled only for a number that already says so: nothing executes it yet. -->
+              <option id="opt-forward" value="forward" disabled>{t('phone.routing.forward')}</option
+              >
               <option value="refuse">{t('phone.routing.refuse')}</option>
             </select>
           </div>
@@ -107,6 +109,31 @@ const t = useTranslations(lang);
           <label for="stranger-lang" class="label">{t('phone.routing.strangerLanguage')}</label>
           <select id="stranger-lang" class="field"></select>
         </div>
+        <div>
+          <label for="routing-project" class="label">{t('phone.project')}</label>
+          <select id="routing-project" class="field">
+            <option value="">{t('phone.noProject')}</option>
+          </select>
+        </div>
+        <fieldset class="grid gap-2">
+          <legend class="label">{t('phone.routing.keep')}</legend>
+          <label class="flex items-center gap-2 text-sm">
+            <input id="routing-record" type="checkbox" class="checkbox" />
+            {t('phone.record')}
+          </label>
+          <label class="flex items-center gap-2 text-sm">
+            <input id="routing-transcribe" type="checkbox" class="checkbox" />
+            {t('phone.transcribe')}
+          </label>
+          <label for="routing-consent" class="label">{t('phone.routing.consent')}</label>
+          <select id="routing-consent" class="field" aria-describedby="routing-consent-hint">
+            <option value="press_key">{t('phone.routing.consentKey')}</option>
+            <option value="notice_only">{t('phone.routing.consentNotice')}</option>
+          </select>
+          <p id="routing-consent-hint" class="mt-1 text-xs text-muted">
+            {t('phone.routing.consentVoicemailHint')}
+          </p>
+        </fieldset>
 
         <!--
           Office hours (spec 0118). Same panel as the rest of a number's routing, because
@@ -165,12 +192,18 @@ const t = useTranslations(lang);
             <option value="local">{t('phone.numbers.kindLocal')}</option>
             <option value="national">{t('phone.numbers.kindNational')}</option>
             <option value="toll_free">{t('phone.numbers.kindTollFree')}</option>
+            <option value="mobile">{t('phone.numbers.kindMobile')}</option>
           </select>
         </div>
         <button type="submit" class="btn-primary text-sm">{t('phone.numbers.find')}</button>
       </form>
 
       <p id="no-offers" class="mt-3 hidden text-sm text-muted">{t('phone.numbers.noOffers')}</p>
+      <div id="before-buying" class="mt-3 hidden rounded-lg border border-line p-3 text-sm">
+        <h3 class="font-medium">{t('phone.numbers.beforeBuying')}</h3>
+        <p id="documents" class="mt-1"></p>
+        <p class="mt-1 text-muted">{t('phone.numbers.porting')}</p>
+      </div>
       <ul id="offers" class="mt-3 grid"></ul>
       <p id="numbers-error" class="mt-3 hidden text-sm text-danger" role="alert"></p>
       <p id="bought" class="mt-3 hidden text-sm text-ok" role="status">
@@ -201,6 +234,8 @@ const t = useTranslations(lang);
     getVoipHours,
     getVoipRouting,
     listMembers,
+    listProjects,
+    setNumberInbound,
     listTeams,
     listVoipNumbers,
     releaseVoipNumber,
@@ -219,6 +254,7 @@ const t = useTranslations(lang);
   } from '../../../scripts/phone-catalogue';
   import { tList, useTranslations, type Locale } from '../../../lib/i18n';
   import { refusalKey } from '../../../scripts/phone-dialer';
+  import { captureBlock } from '../../../scripts/phone-capture';
 
   onPage('numbers-page', async () => {
     const ctx = await boot();
@@ -264,6 +300,32 @@ const t = useTranslations(lang);
     const noAnswer = $<HTMLSelectElement>('no-answer');
     const strangerLang = $<HTMLSelectElement>('stranger-lang');
     const ringTeam = $<HTMLSelectElement>('ring-team');
+    const routingProject = $<HTMLSelectElement>('routing-project');
+    const routingRecord = $<HTMLInputElement>('routing-record');
+    const routingTranscribe = $<HTMLInputElement>('routing-transcribe');
+    const routingConsent = $<HTMLSelectElement>('routing-consent');
+    // What the organisation or this service cannot keep cannot be ticked here either.
+    for (const [box, why] of [
+      [
+        routingRecord,
+        captureBlock(settings.data.recording_enabled, settings.data.capture_available?.recording),
+      ],
+      [
+        routingTranscribe,
+        captureBlock(
+          settings.data.transcription_enabled,
+          settings.data.capture_available?.transcription,
+        ),
+      ],
+    ] as const) {
+      if (box && why) {
+        box.disabled = true;
+        box.title = t(why);
+      }
+    }
+    for (const p of (await listProjects(org)).data ?? []) {
+      routingProject?.appendChild(new Option(p.name, p.id));
+    }
 
     if (strangerLang) {
       const none = document.createElement('option');
@@ -303,6 +365,12 @@ const t = useTranslations(lang);
       if (noAnswer) noAnswer.value = routing.no_answer_action;
       if (ringTeam) ringTeam.value = routing.ring_team_id ?? '';
       if (strangerLang) strangerLang.value = routing.stranger_language ?? '';
+      const forwardOpt = $<HTMLOptionElement>('opt-forward');
+      if (forwardOpt) forwardOpt.disabled = routing.no_answer_action !== 'forward';
+      if (routingProject) routingProject.value = routing.project_id ?? '';
+      if (routingRecord) routingRecord.checked = routing.record === true;
+      if (routingTranscribe) routingTranscribe.checked = routing.transcribe === true;
+      if (routingConsent) routingConsent.value = routing.consent_policy ?? 'press_key';
       ($<HTMLInputElement>('ring-seconds') as HTMLInputElement).value = String(
         routing.ring_seconds,
       );
@@ -428,6 +496,10 @@ const t = useTranslations(lang);
         no_answer_action: (noAnswer?.value ?? 'voicemail') as VoipRouting['no_answer_action'],
         forward_to: ($<HTMLInputElement>('forward-to') as HTMLInputElement).value || null,
         stranger_language: strangerLang?.value || null,
+        project_id: routingProject?.value || null,
+        record: !!routingRecord?.checked && !routingRecord.disabled,
+        transcribe: !!routingTranscribe?.checked && !routingTranscribe.disabled,
+        consent_policy: (routingConsent?.value ?? 'press_key') as 'press_key' | 'notice_only',
       });
       if (!res.ok) {
         const code = (res.data as unknown as { error?: string } | null)?.error ?? null;
@@ -568,6 +640,37 @@ const t = useTranslations(lang);
         const actions = document.createElement('span');
         actions.className = 'flex gap-2';
 
+        // Taking calls is a switch of its own, off until somebody turns it on. When it cannot
+        // be, the reason is on the row and not behind a refused click.
+        if (n.status === 'active') {
+          const takes = document.createElement('label');
+          takes.className = 'flex items-center gap-2 text-xs';
+          const box = document.createElement('input');
+          box.type = 'checkbox';
+          box.className = 'checkbox';
+          box.dataset.inbound = n.id;
+          box.checked = n.inbound_enabled;
+          const blocker = res.data?.inbound_blocker ?? null;
+          box.disabled = !isAdmin || (blocker !== null && !n.inbound_enabled);
+          takes.append(box, document.createTextNode(t('phone.numbers.takesCalls')));
+          actions.appendChild(takes);
+          if (blocker) {
+            const why = document.createElement('span');
+            why.className = 'block text-xs text-muted';
+            why.textContent = t(refusalKey(blocker));
+            left.appendChild(why);
+          }
+          box.addEventListener('change', async () => {
+            box.disabled = true;
+            const r = await setNumberInbound(org, n.id, box.checked);
+            box.disabled = false;
+            if (!r.ok) {
+              box.checked = !box.checked;
+              showError((r.data as unknown as { error?: string } | null)?.error ?? null);
+            }
+          });
+        }
+
         // A number stuck on the provider's paperwork gets its own, most-urgent action:
         // completing it is the only thing standing between this row and outbound caller
         // id actually working (spec 0119).
@@ -687,11 +790,21 @@ const t = useTranslations(lang);
       terms.className = 'block text-xs text-muted';
       terms.textContent = t('phone.numbers.terms');
       left.append(e164, price, due, terms);
+      // What the line cannot do is said before it is paid for, and "unknown" is its own word.
+      const limits = document.createElement('span');
+      limits.className = 'block text-xs text-muted';
+      const say = (v: boolean | null | undefined) =>
+        t(v == null ? 'phone.numbers.unknown' : v ? 'phone.diag.yes' : 'phone.diag.no');
+      limits.textContent = `${t('phone.numbers.sms')}: ${say(offer.sms)} · ${t(
+        'phone.numbers.emergency',
+      )}: ${say(offer.emergency)}`;
+      left.append(limits);
 
       if (offer.regulatory_requirement) {
         const flag = document.createElement('span');
         flag.className = 'block text-xs text-warn';
-        flag.textContent = `${t('phone.numbers.regulatory')}: ${offer.regulatory_requirement}`;
+        // What exactly is listed above the offers; the server's field only says that some is.
+        flag.textContent = t('phone.numbers.regulatory');
         left.appendChild(flag);
       }
 
@@ -717,6 +830,7 @@ const t = useTranslations(lang);
           e164: offer.e164,
           country: offer.country,
           area_code: ($<HTMLInputElement>('area') as HTMLInputElement).value || undefined,
+          kind: offer.kind,
           purchase_key: purchaseKey,
         });
         if (!res.ok) {
@@ -753,6 +867,17 @@ const t = useTranslations(lang);
       }
       const list = res.data?.offers ?? [];
       $('no-offers')?.classList.toggle('hidden', list.length > 0);
+      const docs = res.data?.required_documents;
+      const say = $('documents');
+      if (say) {
+        say.textContent =
+          docs == null
+            ? t('phone.numbers.documentsUnknown')
+            : docs.length
+              ? `${t('phone.numbers.documents')}: ${docs.join(', ')}`
+              : t('phone.numbers.documentsNone');
+      }
+      $('before-buying')?.classList.toggle('hidden', list.length === 0);
       for (const offer of list) offers?.appendChild(offerRow(offer));
     });
 

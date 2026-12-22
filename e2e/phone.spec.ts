@@ -139,6 +139,11 @@ async function stubApi(page: Page, opts: StubOptions = {}) {
 
   let poll = 0;
 
+  // The call's room: every placed call joins it. Accepted here, so no spec touches the network.
+  await page.routeWebSocket(/\/ws\?/, (ws) => {
+    ws.send(JSON.stringify({ type: 'room_joined', peer_id: 'op', peers: [], public: false }));
+  });
+
   // Registered FIRST on purpose. Playwright matches routes in **reverse** registration
   // order, so the last one wins — a catch-all added afterwards would swallow every
   // specific stub below it, and `app-boot` would choke on an org list that came back `{}`.
@@ -505,38 +510,120 @@ test('a call walks from dialling to completed and offers hang-up only while it i
   await expect(page.locator('#call')).toBeVisible();
 });
 
-test('a live call offers a way into the room, and stops offering it once it ends', async ({
+test('the operator speaks and listens in this page, for as long as the call is live', async ({
   page,
 }) => {
-  // The dashboard places the call; the app carries the audio. Without this link the caller
-  // is not in their own call — the engine translates a speaker into the room's OTHER
-  // languages, and a room holding only the telephone has none.
-  await openDialer(page, { callStatuses: ['ringing', 'answered', 'completed'] });
+  await openDialer(page, { callStatuses: ['ringing', 'answered', 'answered', 'answered'] });
+  // The room, as the server speaks it. Registered after the default stub, so it wins.
+  const joins: URL[] = [];
+  let audioFrames = 0;
+  const controls: { type: string; muted?: boolean }[] = [];
+  let say: (m: unknown) => void = () => {};
+  await page.routeWebSocket(/\/ws\?/, (ws) => {
+    joins.push(new URL(ws.url()));
+    ws.onMessage((m) => {
+      if (typeof m === 'string') controls.push(JSON.parse(m));
+      else audioFrames += 1;
+    });
+    say = (m) => ws.send(JSON.stringify(m));
+    say({ type: 'room_joined', peer_id: 'op', peers: [], public: false });
+  });
+  await page.selectOption('#my-lang', 'en');
   await page.fill('#number', '+393201234567');
   await expect(page.locator('#rate')).not.toHaveText('—', { timeout: 10_000 });
-
   await page.click('#call');
-  const join = page.locator('#join');
-  await expect(join).toBeVisible({ timeout: 10_000 });
-  // The operator joins by CALL id, not by the room code: the app re-reads the call from the
-  // server (members only) and joins with the operator's own session, so the link carries no
-  // room and no guest terms gate.
-  await expect(join).toHaveAttribute(
-    'href',
-    new RegExp(`/\\?phone_org=${ORG}&phone_call=${CALL}$`),
-  );
-  await expect(join).not.toHaveAttribute('href', /ph-abc123/);
-  // A new tab, so hanging up from here stays available while the call is in the app.
-  await expect(join).toHaveAttribute('target', '_blank');
-  await expect(join).toHaveAttribute('rel', /noopener/);
 
-  await expect(page.locator('#phase')).toHaveText('Call ended', { timeout: 20_000 });
-  await expect(join).toBeHidden();
+  // In the call itself, not sent to another site to sign in.
+  await expect(page.locator('#room-status')).toContainText(/you are connected/i);
+  expect(joins).toHaveLength(1);
+  expect(joins[0].searchParams.get('room')).toBe('ph-abc123');
+  expect(joins[0].searchParams.get('lang')).toBe('en');
+  expect(joins[0].searchParams.get('token')).toBeTruthy();
+  await expect(page.locator('#keypad')).toBeVisible({ timeout: 10_000 });
+  await expect(page.locator('#end')).toBeVisible();
+
+  // The microphone is really being sent.
+  await expect.poll(() => audioFrames, { timeout: 10_000 }).toBeGreaterThan(2);
+  expect(controls[0]).toEqual({ type: 'start' });
+
+  // What the other person says appears as they say it, in my language.
+  say({
+    type: 'subtitle_final',
+    speaker_id: 'phone-1',
+    speaker_name: 'Phone',
+    original: '再见',
+    lang: 'zh',
+    translations: { en: 'Goodbye' },
+  });
+  await expect(page.locator('#captions')).toContainText('Goodbye');
+  await expect(page.locator('#captions')).toContainText('再见');
+
+  // Muted means nothing leaves, and it says so.
+  await page.click('#mute');
+  await expect(page.locator('#room-status')).toContainText(/muted/i);
+  await expect(page.locator('#mute')).toHaveAttribute('aria-pressed', 'true');
+  await page.waitForTimeout(300);
+  const whenMuted = audioFrames;
+  await page.waitForTimeout(500);
+  expect(audioFrames).toBe(whenMuted);
+  await page.click('#mute');
+  await expect.poll(() => audioFrames, { timeout: 5_000 }).toBeGreaterThan(whenMuted);
+
+  // The far end hangs up.
+  say({ type: 'phone_call_ended', peer_id: 'phone-1', call_id: CALL, reason: 'remote_hangup' });
+  await expect(page.locator('#room-status')).toContainText(/ended/i);
 });
 
-test('a call that never returns a room offers no way in', async ({ page }) => {
-  // A link built anyway would drop the caller into a room nobody is in, which reads as a
-  // broken call rather than a server that did not answer the question.
+test('an operator who drops out of the call is told they cannot be heard', async ({ page }) => {
+  await openDialer(page, { callStatuses: ['answered', 'answered', 'answered'] });
+  let attempts = 0;
+  await page.routeWebSocket(/\/ws\?/, (ws) => {
+    attempts += 1;
+    if (attempts === 1) {
+      ws.send(JSON.stringify({ type: 'room_joined', peer_id: 'op', peers: [], public: false }));
+      setTimeout(() => ws.close(), 300);
+    }
+    // The second attempt is accepted and never answered: still not connected.
+  });
+  await page.fill('#number', '+393201234567');
+  await expect(page.locator('#rate')).not.toHaveText('—', { timeout: 10_000 });
+  await page.click('#call');
+  await expect(page.locator('#room-status')).toContainText(/cannot hear you/i, { timeout: 10_000 });
+  await expect(page.locator('#mute')).toBeHidden();
+  await expect.poll(() => attempts).toBeGreaterThan(1);
+});
+
+test('terms that were never accepted are asked for in the call, not skipped', async ({ page }) => {
+  await openDialer(page, { callStatuses: ['answered', 'answered', 'answered', 'answered'] });
+  let accepted = false;
+  await page.route('**/api/user/consent', (route) => {
+    accepted = route.request().postDataJSON().age_confirmed === true;
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ consent_given: true }),
+    });
+  });
+  await page.routeWebSocket(/\/ws\?/, (ws) => {
+    ws.send(
+      JSON.stringify(
+        accepted
+          ? { type: 'room_joined', peer_id: 'op', peers: [], public: false }
+          : { type: 'error', message: 'x', code: 'consent_required' },
+      ),
+    );
+  });
+  await page.fill('#number', '+393201234567');
+  await expect(page.locator('#rate')).not.toHaveText('—', { timeout: 10_000 });
+  await page.click('#call');
+  await expect(page.locator('#room-consent')).toBeVisible();
+  await expect(page.locator('#room-consent a').first()).toHaveAttribute('href', /\/terms$/);
+  await page.click('#room-consent-ok');
+  await expect(page.locator('#room-status')).toContainText(/you are connected/i);
+  expect(accepted).toBe(true);
+});
+
+test('a call that never returns a room says the operator is not in it', async ({ page }) => {
   await openDialer(page, {
     dial: {
       call_id: CALL,
@@ -552,7 +639,7 @@ test('a call that never returns a room offers no way in', async ({ page }) => {
 
   await page.click('#call');
   await expect(page.locator('#end')).toBeVisible({ timeout: 10_000 });
-  await expect(page.locator('#join')).toBeHidden();
+  await expect(page.locator('#room-status')).toContainText(/no longer connected/i);
 });
 
 test('a live call can offer the recipient a video link, and it is not the room code', async ({
@@ -741,14 +828,29 @@ test('an unparseable number is reported before any language problem', async ({ p
   await expect(page.locator('#call-error')).toBeHidden();
 });
 
+test('a recording this service cannot make cannot be ticked, and says why before the call', async ({
+  page,
+}) => {
+  await signIn(page);
+  await stubApi(page, {
+    settingsExtra: { capture_available: { recording: false, transcription: true } },
+  });
+  await page.goto('/en/phone/');
+  await expect(page.locator('#opt-record')).toBeDisabled();
+  await expect(page.locator('#opt-record')).not.toBeChecked();
+  await expect(page.locator('#record-why')).toContainText(/not available/i);
+  await expect(page.locator('#opt-transcribe')).toBeEnabled();
+  // And the admin who turns it on is told it will not take effect here.
+  await page.goto('/en/phone/settings/');
+  await expect(page.locator('#recording-unavailable')).toBeVisible();
+});
+
 test('a blocked microphone stops the call before it rings, and says how to fix it', async ({
   page,
 }) => {
   await page.addInitScript(() => {
-    Object.defineProperty(navigator, 'permissions', {
-      value: { query: async () => ({ state: 'denied' }) },
-      configurable: true,
-    });
+    navigator.mediaDevices.getUserMedia = () =>
+      Promise.reject(new DOMException('denied', 'NotAllowedError'));
   });
   let placed = 0;
   page.on('request', (req) => {
@@ -758,7 +860,9 @@ test('a blocked microphone stops the call before it rings, and says how to fix i
   await page.fill('#number', '+393201234567');
   await expect(page.locator('#rate')).not.toHaveText('—', { timeout: 10_000 });
   await page.click('#call');
-  await expect(page.locator('#call-error')).toContainText(/microphone is blocked/i);
+  await expect(page.locator('#call-error')).toContainText(/was not placed/i);
+  await expect(page.locator('#mic-status')).toContainText(/lock icon/i);
+  await expect(page.locator('#call')).toBeEnabled();
   expect(placed).toBe(0);
 });
 
@@ -804,10 +908,9 @@ test('the settings page exists and round-trips what an admin saves', async ({ pa
   expect(saved!.blocked_countries).toEqual(['RU', 'BY']);
 });
 
-test('phone settings never offer Enhanced and say when a default was moved off it', async ({
-  page,
-}) => {
+test('no phone screen offers or mentions the tier a phone call cannot use', async ({ page }) => {
   await signIn(page);
+  // An older server still sends the notice; it must not reach a screen.
   await stubApi(page, {
     settingsExtra: { default_engine_notice: { from: 'cartesia', to: 'standard' } },
   });
@@ -825,11 +928,6 @@ test('phone settings never offer Enhanced and say when a default was moved off i
   await page.route(ENGINES_ROUTE, (route) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(engines) }),
   );
-  let dismissed = false;
-  await page.route('**/voip/settings/engine-notice', (route) => {
-    dismissed = true;
-    return route.fulfill({ status: 204 });
-  });
   await page.goto('/en/phone/settings/');
   await expect(page.locator('#settings-form')).toBeVisible();
   const options = await page.locator('#default-tier option').allTextContents();
@@ -837,13 +935,12 @@ test('phone settings never offer Enhanced and say when a default was moved off i
   expect(options).not.toContain('Enhanced');
   await expect(page.locator('#default-tier')).toHaveValue('standard');
 
-  // The change of default is stated with the old and the new name, never silent.
-  await expect(page.locator('#engine-notice')).toBeVisible();
-  await expect(page.locator('#engine-notice-text')).toContainText('Enhanced');
-  await expect(page.locator('#engine-notice-text')).toContainText('Standard');
-  await page.click('#engine-notice-ok');
-  await expect(page.locator('#engine-notice')).toBeHidden();
-  expect(dismissed).toBe(true);
+  await expect(page.locator('main')).not.toContainText(/enhanced|cartesia/i);
+
+  await page.goto('/en/phone/');
+  await page.fill('#number', '+393201234567');
+  await expect(page.locator('#rate')).not.toHaveText('—', { timeout: 10_000 });
+  await expect(page.locator('main')).not.toContainText(/enhanced|cartesia/i);
 });
 
 test('the credits ledger reads as words, links a call row and loads the next page', async ({
@@ -1153,6 +1250,67 @@ test('a recording reload that fails after a successful load clears the player ra
   await expect(page.locator('#rec-download')).toBeHidden();
 });
 
+test('a failed half of the analysis can be asked for again, from the call page', async ({
+  page,
+}) => {
+  await signIn(page);
+  await stubApi(page);
+  await page.route('**/voip/calls/c-33', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        id: 'c-33',
+        session_id: 's-33',
+        status: 'completed',
+        failure_reason: null,
+        direction: 'outbound',
+        recipient_e164: '+393201234567',
+        recipient_country: 'IT',
+        source_language: 'en',
+        target_language: 'it',
+        engine_id: 'standard',
+        started_at: '2026-09-01T10:00:00Z',
+        ended_at: '2026-09-01T10:01:35Z',
+        duration_seconds: 95,
+        credits_consumed: 120,
+        quoted_price_per_min: '0.0468',
+        cost_status: 'final',
+        recording_status: 'none',
+        transcription_status: 'ready',
+        consent_status: 'granted',
+        project_id: null,
+        contact_id: null,
+        contact_name: null,
+        recording_available: false,
+        ai_analysis_requested: true,
+        ai_tasks: {
+          report: { status: 'ready', error: null },
+          sentiment: { status: 'failed', error: 'timeout' },
+        },
+      }),
+    }),
+  );
+
+  let retried = 0;
+  await page.route('**/voip/calls/c-33/ai/retry', (route) => {
+    retried += 1;
+    return route.fulfill({
+      status: 202,
+      contentType: 'application/json',
+      body: JSON.stringify({ reopened: 1 }),
+    });
+  });
+
+  await page.goto('/en/phone/detail/?id=c-33');
+  await expect(page.locator('[data-cap-state="summary"]')).toHaveText('Available');
+  await expect(page.locator('[data-cap-state="sentiment"]')).toHaveText('Failed');
+  await page.click('#ai-retry');
+  await expect(page.locator('#ai-retry-msg')).toContainText(/started again/i);
+  await expect(page.locator('#ai-retry')).toBeDisabled();
+  expect(retried).toBe(1);
+});
+
 test('a call that never requested AI analysis says so on its own page, not a pending guess', async ({
   page,
 }) => {
@@ -1312,6 +1470,86 @@ test('a session detail page shows the AI summary and sentiment together with the
   await expect(page.locator('#sentiment')).toContainText(/text transcript only/i);
   await expect(page.locator('#sentiment-body')).toContainText('Positive');
   await expect(page.locator('#sentiment-body')).toContainText('Alex');
+});
+
+test('an analysis that failed says why on the transcript page, not that it is being generated', async ({
+  page,
+}) => {
+  await signIn(page);
+  await stubApi(page);
+  await page.route('**/rooms/s-32/transcript**', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        status: 'failed',
+        reason: 'no_speech_captured',
+        source: 'live',
+        segments: [],
+        ai_tasks: {
+          report: { status: 'failed', error: 'no_transcript' },
+          sentiment: { status: 'running', error: null },
+        },
+      }),
+    }),
+  );
+  await page.route('**/sessions/s-32/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: 'null' }),
+  );
+  await page.goto('/en/history/detail/?session=s-32&kind=phone&ai=1');
+  await expect(page.locator('#report-body')).toContainText(/no transcript to analyse/i);
+  await expect(page.locator('#sentiment-body')).toContainText(/in progress/i);
+});
+
+test('a phone transcript shows who spoke, when, and the words as spoken', async ({ page }) => {
+  await signIn(page);
+  await stubApi(page);
+  await page.route('**/rooms/s-30/transcript**', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        status: 'ready',
+        source: 'live',
+        segments: [
+          {
+            speaker_id: 'phone-1',
+            speaker_name: 'Phone',
+            text: 'See you on 22 December, 31 euros, goodbye',
+            original_text: 'Ci vediamo il 22 dicembre, 31 euro, arrivederci',
+            original_lang: 'it',
+            start_ms: 16_000,
+            end_ms: 16_000,
+          },
+        ],
+      }),
+    }),
+  );
+  await page.goto('/en/history/detail/?session=s-30&kind=phone');
+  const body = page.locator('#body');
+  await expect(body).toContainText('Phone');
+  await expect(body).toContainText('0:16');
+  await expect(body).toContainText('31 euros, goodbye');
+  await expect(body).toContainText('31 euro, arrivederci');
+});
+
+test('a call where nobody was heard says so instead of a bare no-transcript', async ({ page }) => {
+  await signIn(page);
+  await stubApi(page);
+  await page.route('**/rooms/s-31/transcript**', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        status: 'failed',
+        reason: 'no_speech_captured',
+        source: 'live',
+        segments: [],
+      }),
+    }),
+  );
+  await page.goto('/en/history/detail/?session=s-31&kind=phone');
+  await expect(page.locator('#msg')).toContainText(/no speech was captured/i);
 });
 
 test('a still-processing transcript shows the AI summary and sentiment as pending, not missing', async ({
@@ -1670,6 +1908,9 @@ test('a search shows both prices before anything is bought', async ({ page }) =>
 
   // A number a regulator has not cleared says so rather than being quietly omitted.
   await expect(offers.nth(1)).toContainText(/paperwork required/i);
+  // What the line can do and what will be asked for, before paying. Silence is not a "no".
+  await expect(offers.first()).toContainText('Emergency calls: not stated');
+  await expect(page.locator('#documents')).toContainText(/could not check/i);
 });
 
 test('buying carries a key, and the same button cannot buy twice', async ({ page }) => {
@@ -1779,9 +2020,7 @@ test('routing opens showing what will actually happen, not a blank form', async 
   await expect(page.locator('#forward-box')).toBeHidden();
 });
 
-test('choosing a forward reveals where it forwards to', async ({ page }) => {
-  // A forward with nowhere to forward to is a call that dies silently at the moment it
-  // matters most. The server refuses it; the form asks for it.
+test('forwarding cannot be chosen while nothing carries it out', async ({ page }) => {
   await signIn(page);
   await stubApi(page);
   await page.goto('/en/phone/numbers/');
@@ -1790,15 +2029,79 @@ test('choosing a forward reveals where it forwards to', async ({ page }) => {
     .first()
     .getByRole('button', { name: /When somebody calls/ })
     .click();
-
-  await page.selectOption('#no-answer', 'forward');
-  await expect(page.locator('#forward-box')).toBeVisible();
-  // The limit is stated, not discovered by a caller being released.
-  await expect(page.locator('#forward-unsupported')).toContainText(/not available yet/i);
+  await expect(page.locator('#opt-forward')).toBeDisabled();
 
   await page.selectOption('#ring-mode', 'team');
   await expect(page.locator('#ring-team-box')).toBeVisible();
   await expect(page.locator('#ring-users-box')).toBeHidden();
+});
+
+test('a call coming in is answered from the dialer, with the microphone, in the call', async ({
+  page,
+}) => {
+  await openDialer(page, { callStatuses: ['answered', 'answered', 'answered', 'answered'] });
+  await page.route('**/voip/numbers', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        numbers: [{ id: 'n', e164: '+390212345678', inbound_enabled: true, status: 'active' }],
+      }),
+    }),
+  );
+  let answered: unknown = null;
+  await page.route('**/voip/incoming', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        calls: answered ? [] : [{ id: CALL, from: 'Wei', to: '+390212345678', language: 'zh' }],
+      }),
+    }),
+  );
+  await page.route('**/voip/calls/*/answer', (route) => {
+    answered = route.request().postDataJSON();
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ room: 'ph-in' }),
+    });
+  });
+  await page.reload();
+  await expect(page.locator('#incoming')).toContainText('Wei');
+  await page.selectOption('#my-lang', 'it');
+  await page.locator('#incoming').getByRole('button', { name: 'Answer' }).click();
+  await expect(page.locator('#room-status')).toContainText(/you are connected/i);
+  await expect(page.locator('#incoming')).toBeHidden();
+  expect(answered).toEqual({ language: 'it' });
+});
+
+test('a number that cannot take calls yet says why instead of offering a dead switch', async ({
+  page,
+}) => {
+  await signIn(page);
+  await stubApi(page);
+  await page.route('**/voip/numbers', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        inbound_blocker: 'inbound_price_missing',
+        numbers: [
+          {
+            id: 'n',
+            e164: '+390212345678',
+            inbound_enabled: false,
+            status: 'active',
+            verification_status: 'verified',
+          },
+        ],
+      }),
+    }),
+  );
+  await page.goto('/en/phone/numbers/');
+  await expect(page.locator('#owned li')).toContainText(/waiting for the carrier/i);
+  await expect(page.locator('[data-inbound]')).toBeDisabled();
 });
 
 test('saving routing sends what was chosen', async ({ page }) => {
@@ -1851,6 +2154,37 @@ test('the analytics page answers what the telephone did and cost', async ({ page
   const body = await page.locator('body').innerText();
   expect(body).not.toMatch(/gross margin/i);
   expect(body).not.toMatch(/provider cost/i);
+});
+
+test('the overview adds phone calls to every figure and names what the credits went on', async ({
+  page,
+}) => {
+  await signIn(page);
+  await stubApi(page);
+  await page.route('**/analytics?days=**', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        range_days: 30,
+        kpis: { calls: 4, minutes: 13, transcripts: 2, recordings: 1, credits_spent: 38 },
+        meetings: { calls: 1, minutes: 10, seconds: 600 },
+        phone: { calls: 3, minutes: 3, seconds: 180 },
+        test_calls_excluded: 1,
+        credits_by_type: [{ type: 'voip_hold', spent: 38 }],
+        calls_by_day: [{ day: '2026-12-22', calls: 4, minutes: 13 }],
+        top_projects: [{ project_id: 'p', name: 'SiS', calls: 3, minutes: 3 }],
+      }),
+    }),
+  );
+  await page.goto('/en/analytics/');
+  await expect(page.locator('#kpi-calls')).toHaveText('4');
+  await expect(page.locator('#kpi-split')).toHaveText('Meetings 1 · Phone 3');
+  await expect(page.locator('#test-note')).toContainText('1 test calls');
+  await expect(page.locator('#chart-spend')).toContainText('Phone calls');
+  await expect(page.locator('#chart-spend')).not.toContainText('voip');
+  await expect(page.locator('#top-projects')).toContainText('SiS');
+  await expect(page.locator('#chart-calls svg')).toBeVisible();
 });
 
 // ---- office hours (spec 0118) ----------------------------------------------
@@ -1954,21 +2288,95 @@ test('a live number does not keep warning about paperwork it already cleared', a
   await expect(row).not.toContainText('verified');
 });
 
+/** The lines as printed, in ten-thousandths of a dollar. */
+async function printedBreakdown(page: Page, dl: string) {
+  const amounts = (await page.locator(`${dl} dd`).allTextContents()).map((x) =>
+    Math.round(Number(x.replace('$', '')) * 1e4),
+  );
+  const total = amounts.pop() ?? Number.NaN;
+  return { amounts, total, sum: amounts.reduce((a, b) => a + b, 0) };
+}
+
+test('the admin check prints the same breakdown as the dialer, and no blank rows', async ({
+  page,
+}) => {
+  const breakdown = {
+    translation: '0.101750',
+    destination: '0.029013',
+    stale_margin: '0.007253',
+    recording: '0',
+    other: '0',
+    total: '0.138016',
+  };
+  await signIn(page);
+  await stubApi(page);
+  await page.route('**/voip/diagnostics**', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        destination: '+34••••1234',
+        normalized_destination: '+34600001234',
+        country: 'ES',
+        number_type: 'mobile',
+        provider: { id: 'telnyx', region: 'Frankfurt, Germany', eu_telephony: true },
+        // A tier whose display name came back empty rendered as a blank row.
+        engine: { id: 'standard', display_name: '' },
+        quote: {
+          ok: true,
+          price_per_minute: '0.138016',
+          reserve_credits: 139,
+          estimated_minutes: 10,
+          markup_amount: '0.037641',
+          markup_percent: '37.50',
+          breakdown,
+        },
+        caller_id: { ok: true, resolved: '+34600000000' },
+        permission: { allowed: true, reason: null, detail: null },
+        rate: {
+          outcome: 'Stale',
+          matched_prefix: '34600',
+          age_secs: 99 * 86400,
+          origination: '',
+          stale: true,
+          raw_cost_per_minute: '0.0211',
+          cost_per_minute: '0.026375',
+          stale_margin_percent: 25,
+          fetched_at: '2026-09-14T10:00:00Z',
+          fresh_until: '2026-10-14T10:00:00Z',
+        },
+        balance_credits: 5722,
+      }),
+    }),
+  );
+  await page.goto('/en/phone/settings/');
+  await page.fill('#diag-to', '+34600001234');
+  await page.click('#diag-run');
+  const out = page.locator('#diag-out');
+  await expect(out).toContainText('$0.0211');
+  await expect(out).toContainText('$0.0264');
+  await expect(out).toContainText('$0.0363');
+  await expect(out).toContainText('any caller');
+  for (const dd of await out.locator('dd').allTextContents()) {
+    expect(dd.trim()).not.toBe('');
+    expect(dd).not.toMatch(/—|phone\./);
+  }
+  const shown = await printedBreakdown(page, '#diag-breakdown');
+  expect(shown.total).toBe(1380);
+  expect(shown.sum).toBe(shown.total);
+});
+
 test('the estimate explains itself: its lines add up to the per-minute price', async ({ page }) => {
   await openDialer(page);
   await page.fill('#number', '+393201234567');
   await expect(page.locator('#rate')).toHaveText('$0.0468', { timeout: 10_000 });
   await expect(page.locator('#quote-breakdown')).toBeVisible();
-  const n = async (id: string) => Number((await page.locator(id).textContent())!.replace('$', ''));
-  const parts =
-    (await n('#bd-translation')) +
-    (await n('#bd-destination')) +
-    (await n('#bd-stale')) +
-    (await n('#bd-other'));
-  expect(Math.round(parts * 1e4)).toBe(Math.round((await n('#bd-total')) * 1e4));
-  expect(await n('#bd-total')).toBe(await n('#rate'));
-  // The stale line shows only when there is a stale margin to show.
-  await expect(page.locator('#bd-stale-row')).toBeVisible();
+  const shown = await printedBreakdown(page, '#breakdown-lines');
+  expect(shown.sum).toBe(shown.total);
+  expect(shown.total).toBe(468);
+  // The safety margin shows only when there is one; so does a recording.
+  await expect(page.locator('#breakdown-lines [data-line="staleMargin"]')).toBeVisible();
+  await expect(page.locator('#breakdown-lines [data-line="recording"]')).toHaveCount(0);
   // The tier picker no longer prints a second, different per-minute figure.
   const tierText = await page.locator('#tier option').first().textContent();
   expect(tierText).not.toMatch(/\$/);

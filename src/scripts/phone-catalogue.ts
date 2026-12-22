@@ -61,7 +61,6 @@ export function phoneEngines(engines: readonly EngineOption[]): EngineOption[] {
   return engines.filter((e) => e.capabilities?.client_direct !== true);
 }
 
-/** The name to show for a stored engine id; the id itself when the catalogue lost it. */
 /**
  * A stored machine value (`normal_clearing`, `granted / dtmf`) as words. The server keeps
  * the raw code; the screen never shows it with its underscores.
@@ -77,6 +76,52 @@ export function humanizeKey(raw: string | null | undefined): string {
     .join(' · ');
 }
 
+/** Carrier and server codes for how a call ended, grouped by what they mean to a reader. */
+const OUTCOMES: Record<string, string> = {
+  normal_clearing: 'ended',
+  completed: 'ended',
+  unreported: 'ended',
+  originator_cancel: 'cancelled',
+  user_busy: 'busy',
+  busy: 'busy',
+  no_answer: 'noAnswer',
+  no_user_response: 'noAnswer',
+  timeout: 'noAnswer',
+  call_rejected: 'rejected',
+  rejected: 'rejected',
+  unallocated_number: 'unallocated',
+  media_lost: 'lost',
+  time_limit: 'limit',
+  max_duration_reached: 'limit',
+  credits_exhausted: 'credits',
+};
+
+/** How a call ended, in the reader's language; the code itself, as words, if it is new. */
+export function outcomeLabel(raw: string, t: (key: string) => string): string {
+  const key = OUTCOMES[raw];
+  return key ? t(`phone.outcome.${key}`) : humanizeKey(raw);
+}
+
+/** `granted / dtmf` → "Agreed · by pressing a key", in the reader's language. */
+export function consentLabel(raw: string, t: (key: string) => string): string {
+  const [status, method] = raw.split(' / ');
+  const known = ['granted', 'denied', 'timeout', 'pending'];
+  const first = known.includes(status) ? t(`phone.consentAnswer.${status}`) : humanizeKey(status);
+  // Only where it adds something: "no answer · no answer" does not.
+  const how = method === 'dtmf' || method === 'hangup' ? t(`phone.consentAnswer.${method}`) : '';
+  return how ? `${first} · ${how}` : first;
+}
+
+/** Add up buckets that now share a label, keeping the busiest first. */
+export function mergeBuckets<T extends { label: string; calls: number }>(
+  rows: readonly T[],
+): { label: string; calls: number }[] {
+  const by = new Map<string, number>();
+  for (const r of rows) by.set(r.label, (by.get(r.label) ?? 0) + r.calls);
+  return [...by].map(([label, calls]) => ({ label, calls })).sort((a, b) => b.calls - a.calls);
+}
+
+/** The name to show for a stored engine id; the id itself when the catalogue lost it. */
 export function tierLabel(engines: readonly EngineOption[], id: string | null | undefined): string {
   if (!id) return '';
   return engines.find((e) => e.id === id)?.display_name ?? id;

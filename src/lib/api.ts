@@ -395,10 +395,17 @@ export interface Segment {
   text: string;
   start_ms: number;
   end_ms: number;
+  /** Live transcripts: the words as spoken, present only when `text` is a translation. */
+  original_text?: string;
+  original_lang?: string;
 }
 
 export interface TranscriptDoc {
   status: string;
+  /** Why there is none, for a phone call: `no_speech_captured`, `not_requested`… */
+  reason?: string | null;
+  /** Phone calls: the state of each half of the AI analysis. */
+  ai_tasks?: import('../scripts/phone-capture').AiTasks;
   /** 'recording' = diarized from the cloud recording; 'live' = reconstructed from
    *  the realtime transcript captured during the call (no recording was made). */
   source?: 'recording' | 'live';
@@ -852,8 +859,12 @@ export interface AnalyticsSummary {
   kpis: AnalyticsKpis;
   credits_by_type: AnalyticsTypeSpend[];
   calls_by_day: AnalyticsDay[];
-  /** Telephone calls, which the meeting rollup above does not count. */
+  /** The phone half of `kpis.calls`. */
   phone?: { calls: number; minutes: number; seconds: number };
+  /** The other half of `kpis.calls`. Absent on a server that counted meetings only. */
+  meetings?: { calls: number; minutes: number; seconds: number };
+  /** Calls an admin set aside as tests: not in any figure here, still on the bill. */
+  test_calls_excluded?: number;
   top_projects: AnalyticsProject[];
   /** Webinar KPIs (webinar-analytics epic). May be absent on older servers. */
   webinars?: AnalyticsWebinars;
@@ -1185,14 +1196,7 @@ export interface VoipQuote {
   rate_stale?: boolean;
   rate_age_days?: number | null;
   /** Per-minute price split into lines that sum to `price_per_minute`. */
-  breakdown?: {
-    translation: string;
-    destination: string;
-    stale_margin: string;
-    other: string;
-    total: string;
-    markup_percent: string;
-  } | null;
+  breakdown?: import('../scripts/price-breakdown').PriceBreakdown | null;
   /** Numbers that may be presented, the org's default first. */
   caller_id_options?: { e164: string; default: boolean; source: 'organization' | 'deployment' }[];
   /** The number the recipient's phone will show; null while no caller id resolves. */
@@ -1258,6 +1262,8 @@ export interface VoipCallDetail extends Omit<VoipCallSummary, 'recipient_masked'
     price_per_minute: string;
     estimated_minutes: number;
     reserve_credits: number;
+    /** The lines the caller was shown. Absent on calls placed before they were kept. */
+    breakdown?: import('../scripts/price-breakdown').PriceBreakdown | null;
     rate: {
       outcome: string;
       stale: boolean;
@@ -1298,12 +1304,13 @@ export interface VoipCallDetail extends Omit<VoipCallSummary, 'recipient_masked'
    * that has not shipped the field yet — treated as unknown, never as a negative, so a
    * missing field does not read as "this call explicitly opted out."
    */
+  /** Left out of the analytics by an admin. */
+  is_test?: boolean;
   ai_analysis_requested?: boolean;
+  ai_tasks?: import('../scripts/phone-capture').AiTasks;
 }
 
 export interface VoipSettings {
-  /** Set when a stored default tier (Enhanced) was moved to Standard and nobody has seen it. */
-  default_engine_notice?: { from: string; to: string | null } | null;
   enabled: boolean;
   home_country: string | null;
   allowed_countries: string[];
@@ -1313,6 +1320,8 @@ export interface VoipSettings {
   consent_refused_action: string;
   recording_enabled: boolean;
   transcription_enabled: boolean;
+  /** What this deployment can capture at all, whatever the organisation chose. */
+  capture_available?: import('../scripts/phone-capture').CaptureAvailable;
   ai_analysis_enabled: boolean;
   ai_summary_enabled?: boolean;
   ai_sentiment_enabled?: boolean;
@@ -1583,6 +1592,7 @@ export interface VoipDiagnostics {
         provider_cost_per_minute?: string | number;
         markup_amount?: string | number | null;
         markup_percent?: string | number | null;
+        breakdown?: import('../scripts/price-breakdown').PriceBreakdown | null;
       }
     | { ok: false; refusal: string }
     | null;
@@ -1594,6 +1604,10 @@ export interface VoipDiagnostics {
     age_secs: number | null;
     origination: string | null;
     stale: boolean | null;
+    /** The price comes from a call the carrier has already invoiced, not from its deck. */
+    observed?: boolean | null;
+    /** What pricing uses: the raw rate, plus the safety margin when it is not recent. */
+    cost_per_minute?: string | number | null;
     /** The carrier's deck rate before any stale margin. */
     raw_cost_per_minute?: string | number | null;
     stale_margin_percent?: number | null;
@@ -1667,7 +1681,14 @@ export interface VoipDefaultLine {
 export function listVoipNumbers(
   orgId: string,
   includeReleased = false,
-): Promise<ApiResult<{ numbers: VoipNumber[]; default_line?: VoipDefaultLine | null }>> {
+): Promise<
+  ApiResult<{
+    numbers: VoipNumber[];
+    default_line?: VoipDefaultLine | null;
+    /** Why no number here can take calls yet; null when they can. */
+    inbound_blocker?: string | null;
+  }>
+> {
   return request(
     'GET',
     `/api/business/organizations/${orgId}/voip/numbers${includeReleased ? '?include_released=true' : ''}`,
@@ -1688,6 +1709,9 @@ export interface VoipNumberOffer {
   total_due_now?: string;
   currency: string;
   regulatory_requirement: string | null;
+  /** null or absent = the carrier did not say, which is not a "no". */
+  sms?: boolean | null;
+  emergency?: boolean | null;
 }
 
 export interface NumberSearchQuery {
@@ -1700,7 +1724,7 @@ export interface NumberSearchQuery {
 export function searchVoipNumbers(
   orgId: string,
   q: NumberSearchQuery,
-): Promise<ApiResult<{ offers: VoipNumberOffer[] }>> {
+): Promise<ApiResult<{ offers: VoipNumberOffer[]; required_documents?: string[] | null }>> {
   const params = new URLSearchParams({ country: q.country });
   if (q.areaCode) params.set('area_code', q.areaCode);
   if (q.kind) params.set('kind', q.kind);
@@ -1720,7 +1744,13 @@ export function searchVoipNumbers(
  */
 export function buyVoipNumber(
   orgId: string,
-  body: { e164: string; country: string; area_code?: string; purchase_key: string },
+  body: {
+    e164: string;
+    country: string;
+    area_code?: string;
+    kind?: string;
+    purchase_key: string;
+  },
 ): Promise<
   ApiResult<{ id: string; e164: string; status: string; monthly: string; setup: string }>
 > {
@@ -1769,6 +1799,10 @@ export interface VoipRouting {
   no_answer_action: 'voicemail' | 'forward' | 'refuse';
   forward_to: string | null;
   stranger_language: string | null;
+  project_id?: string | null;
+  record?: boolean;
+  transcribe?: boolean;
+  consent_policy?: 'notice_only' | 'press_key';
 }
 
 /**
@@ -1836,8 +1870,37 @@ export function clearVoipHours(orgId: string, numberId: string): Promise<ApiResu
 export function answerVoipCall(
   orgId: string,
   callId: string,
+  /** What the person picking up speaks: the caller is translated into it. */
+  language: string,
 ): Promise<ApiResult<{ room: string | null }>> {
-  return request('POST', `/api/business/organizations/${orgId}/voip/calls/${callId}/answer`);
+  return request('POST', `/api/business/organizations/${orgId}/voip/calls/${callId}/answer`, {
+    language,
+  });
+}
+
+export interface IncomingCall {
+  id: string;
+  /** The contact's name, or the masked number. */
+  from: string;
+  /** Which of our numbers was rung. */
+  to: string | null;
+  language: string;
+}
+
+/** The calls ringing for me right now. */
+export function getIncomingCalls(orgId: string): Promise<ApiResult<{ calls: IncomingCall[] }>> {
+  return request('GET', `/api/business/organizations/${orgId}/voip/incoming`);
+}
+
+/** Take calls on this number, or stop (admin). */
+export function setNumberInbound(
+  orgId: string,
+  numberId: string,
+  enabled: boolean,
+): Promise<ApiResult<{ inbound_enabled: boolean }>> {
+  return request('PUT', `/api/business/organizations/${orgId}/voip/numbers/${numberId}/inbound`, {
+    enabled,
+  });
 }
 
 // --- Telephony analytics (spec 0117) -----------------------------------------
@@ -1867,6 +1930,7 @@ export interface VoipAnalytics {
   by_outcome?: VoipBucket[];
   by_consent?: VoipBucket[];
   /** Completed calls whose carrier cost has not been matched yet. */
+  test_calls_excluded?: number;
   calls_awaiting_carrier_match?: number;
   calls_by_day: { day: string; calls: number; seconds?: number }[];
   /** From the ledger: what was actually PAID, including numbers bought and renewed. */
@@ -1874,6 +1938,36 @@ export interface VoipAnalytics {
   /** The same figure, split: what calls cost (net of the hold handed back) and what numbers cost. */
   calls_credits_spent?: number;
   numbers_credits_spent?: number;
+}
+
+/** Count a call as business activity, or not (admin). Analytics only: it stays on the bill. */
+export function markCallAsTest(
+  orgId: string,
+  callId: string,
+  isTest: boolean,
+): Promise<ApiResult<{ is_test: boolean }>> {
+  return request('PUT', `/api/business/organizations/${orgId}/voip/calls/${callId}/test`, {
+    is_test: isTest,
+  });
+}
+
+/** Rebuild a failed transcript from the call's recording. Free of charge. */
+export function retryCallTranscript(
+  orgId: string,
+  callId: string,
+): Promise<ApiResult<{ status: string }>> {
+  return request(
+    'POST',
+    `/api/business/organizations/${orgId}/voip/calls/${callId}/transcript/retry`,
+  );
+}
+
+/** Ask for the failed half of a call's analysis again. 409 when nothing can be retried. */
+export function retryCallAnalysis(
+  orgId: string,
+  callId: string,
+): Promise<ApiResult<{ reopened: number }>> {
+  return request('POST', `/api/business/organizations/${orgId}/voip/calls/${callId}/ai/retry`);
 }
 
 /** Admin only — spend is financial data, the same gate the credits endpoint uses. */
@@ -2362,6 +2456,11 @@ export function getMe(): Promise<ApiResult<MeProfile>> {
   return request('GET', '/api/user/me');
 }
 
+/** Confirm 18+ and the current terms: what any room asks of a person before they speak in it. */
+export function acceptTerms(): Promise<ApiResult<{ consent_given: boolean }>> {
+  return request('POST', '/api/user/consent', { age_confirmed: true });
+}
+
 export interface ServerVersion {
   version: string;
   commit: string;
@@ -2377,7 +2476,3 @@ export async function getServerVersion(): Promise<ServerVersion | null> {
     return null;
   }
 }
-
-/** Admin has seen that the default tier changed; the notice stops showing. */
-export const dismissVoipEngineNotice = (orgId: string) =>
-  request<null>('DELETE', `/api/business/organizations/${orgId}/voip/settings/engine-notice`);

@@ -277,7 +277,8 @@
     "sentimentMoodPositive": "Positiv",
     "sentimentMoodNegative": "Negativ",
     "sentimentMoodNeutral": "Neutral",
-    "sentimentMoodMixed": "Gemischt"
+    "sentimentMoodMixed": "Gemischt",
+    "noSpeech": "Der Anruf endete, ohne dass Sprache erfasst wurde. Daher gibt es kein Transkript."
   },
   "credits": {
     "title": "Guthaben & Abrechnung",
@@ -304,12 +305,22 @@
       "transcription": "Transkription",
       "translation": "Übersetzung",
       "ai_report": "KI-Bericht",
-      "voip_call": "Telefonanruf",
+      "voip_call": "Telefonanrufe",
       "voip_hold": "Anrufreservierung",
       "voip_hold_release": "Anrufreservierung freigegeben",
       "voip_overage": "Anrufmehrverbrauch",
       "voip_number_purchase": "Nummernkauf",
       "voip_number_renewal": "Nummernverlängerung",
+      "call_translation": "Meeting-Übersetzung",
+      "insight": "Analysen",
+      "storyboard": "Storyboard",
+      "webinar": "Webinar",
+      "webinar_ai_email": "KI-E-Mail zum Webinar",
+      "webinar_ai_report": "KI-Bericht zum Webinar",
+      "help_assistant": "Hilfeassistent",
+      "voice_assistant": "Sprachassistent",
+      "live_connect": "Live Connect",
+      "live_summary": "Live-Zusammenfassung",
       "other": "Sonstiges"
     },
     "call": "Anruf",
@@ -467,7 +478,8 @@
     "kpiWatchHours": "Sehstunden",
     "kpiWebinarSpend": "Webinar-Ausgaben",
     "webinarKpis": "Webinare",
-    "kpiPhone": "Telefonanrufe"
+    "callsSplit": "Meetings {meetings} · Telefon {phone}",
+    "testCalls": "{n} Testanrufe werden hier nicht gezählt. Ihre Kosten schon."
   },
   "teams": {
     "title": "Teams",
@@ -821,7 +833,7 @@
       "invalid_ring_mode": "Wählen Sie, bei wem es klingeln soll.",
       "invalid_no_answer_action": "Wählen Sie, was passiert, wenn niemand abnimmt.",
       "forward_to_required": "Eine Weiterleitung braucht eine Zielnummer.",
-      "already_answered": "Jemand anderes hat den Anruf angenommen.",
+      "already_answered": "Eine Kollegin oder ein Kollege hat diesen Anruf bereits angenommen.",
       "invalid_timezone": "Diese Zeitzone kennen wir nicht. Versuchen Sie Europe/Berlin.",
       "recording_unavailable": "Für diesen Anruf ist keine Aufnahme verfügbar.",
       "regulatory_not_required": "Für diese Nummer sind keine behördlichen Unterlagen erforderlich.",
@@ -845,15 +857,21 @@
       "engine_not_available_on_phone": "Diese Stufe kann bei Telefonanrufen nicht verwendet werden. Wählen Sie eine andere.",
       "engine_not_available": "Diese Stufe ist nicht verfügbar. Wählen Sie eine andere.",
       "bad_attempt_key": "Beim Senden der Anfrage ist etwas schiefgelaufen. Bitte versuchen Sie es erneut.",
-      "answer_failed": "Der Anruf konnte nicht verbunden werden. Versuche es erneut.",
+      "answer_failed": "Der Anruf konnte nicht verbunden werden. Möglicherweise wurde aufgelegt.",
       "bad_dtmf": "Diese Tasten können nicht gesendet werden.",
       "call_not_connected": "Der Anruf ist nicht verbunden.",
       "dtmf_unsupported": "Diese Leitung kann keine Tastentöne senden.",
       "dtmf_failed": "Die Tasten wurden nicht gesendet. Versuche es erneut.",
       "recording_delete_failed": "Die Aufnahme konnte nicht gelöscht werden. Versuche es erneut.",
-      "forward_not_supported": "Die Weiterleitung ist noch nicht verfügbar, der Anrufer wurde freigegeben.",
+      "forward_not_supported": "Die Weiterleitung an eine andere Nummer ist noch nicht verfügbar.",
+      "voicemail_needs_notice_only": "Keine Nachricht aufgezeichnet: Diese Nummer verlangt einen Tastendruck, die Mailbox braucht die Option mit Hinweis („Sie werden informiert und können auflegen“).",
       "outside_business_hours": "Außerhalb der Geschäftszeiten.",
-      "bad_retention": "Die Aufbewahrungsdauer muss zwischen 0 und 3650 Tagen liegen."
+      "bad_retention": "Die Aufbewahrungsdauer muss zwischen 0 und 3650 Tagen liegen.",
+      "recording_unavailable_organization": "Die Aufnahme ist für Ihre Organisation deaktiviert. Aktivieren Sie sie in den Telefoneinstellungen oder rufen Sie ohne Aufnahme an.",
+      "recording_unavailable_deployment": "Die Aufnahme ist in diesem Dienst derzeit nicht verfügbar. Rufen Sie ohne Aufnahme an.",
+      "inbound_unavailable": "Eingehende Anrufe sind in diesem Dienst noch nicht aktiviert.",
+      "inbound_price_missing": "Für eingehende Anrufe fehlt noch der Minutenpreis des Anbieters.",
+      "number_not_active": "Diese Nummer ist noch nicht aktiv."
     },
     "settings": {
       "title": "Einstellungen für Telefonanrufe",
@@ -886,9 +904,8 @@
       "saved": "Einstellungen gespeichert.",
       "retentionDays": "Aufnahmen aufbewahren (Tage)",
       "retentionHint": "0 behält sie, bis du sie löschst. Ältere Aufnahmen werden automatisch entfernt.",
-      "engineNotice": "Ihre Standardstufe war {from}, die für Telefonanrufe nicht verfügbar ist. Jetzt ist es {to}, die Anrufpreise bleiben also gleich. Wählen Sie hier Premium, wenn Sie das bevorzugen.",
-      "engineNoticeOk": "Verstanden",
-      "aiSentiment": "KI-Stimmungsanalyse erlauben"
+      "aiSentiment": "KI-Stimmungsanalyse erlauben",
+      "recordingUnavailable": "Die Aufnahme ist in diesem Dienst derzeit nicht verfügbar, unabhängig von der Auswahl hier."
     },
     "detail": {
       "title": "Anrufdetails",
@@ -911,10 +928,10 @@
       "consentPending": "Warten auf Einwilligung",
       "recordingDownload": "Aufnahme herunterladen",
       "summaryHint": "Die KI-Zusammenfassung und die Stimmungsanalyse werden, sofern verfügbar, zusammen mit der Abschrift angezeigt.",
-      "aiNotRequested": "Für diesen Anruf wurden weder eine KI-Zusammenfassung noch eine Stimmungsanalyse angefordert."
+      "aiNotRequested": "Für diesen Anruf wurden weder eine KI-Zusammenfassung noch eine Stimmungsanalyse angefordert.",
+      "chargeMath": "{seconds} s ergeben {exact}, aufgerundet auf {credits} Guthabenpunkte.",
+      "testCall": "Testanruf: aus den Statistiken ausschließen"
     },
-    "join": "Anruf beitreten",
-    "joinHint": "Öffnet den Anruf in der VoxTranslate-App, wo Ihr Mikrofon und die übersetzte Audioausgabe sind.",
     "videoHint": "Kopieren Sie den Link und senden Sie ihn der angerufenen Person. Er gilt 15 Minuten.",
     "videoCopied": "Link kopiert",
     "videoUnavailable": "Video ist für diesen Anruf nicht verfügbar.",
@@ -1044,7 +1061,17 @@
       "showReleased": "Freigegebene Nummern anzeigen",
       "totalNow": "Jetzt fällig: {amount} (erster Monat + Einrichtung)",
       "terms": "Verlängert sich monatlich aus Ihrem Guthaben, bis Sie es beenden; beim Beenden bleibt die Leitung bis zum Ende des bezahlten Zeitraums. Die Anrufer-ID funktioniert nach der Verifizierung der Nummer.",
-      "confirmBuy": "{number} kaufen? Jetzt werden {amount} berechnet, danach {monthly} pro Monat, bis Sie die Verlängerung beenden."
+      "confirmBuy": "{number} kaufen? Jetzt werden {amount} berechnet, danach {monthly} pro Monat, bis Sie die Verlängerung beenden.",
+      "kindMobile": "Mobil",
+      "beforeBuying": "Vor dem Kauf",
+      "documents": "Unterlagen, die angefordert werden",
+      "documentsNone": "Für diese Art von Nummer sind keine Unterlagen nötig.",
+      "documentsUnknown": "Wir konnten nicht prüfen, welche Unterlagen nötig sind. Sie werden möglicherweise nach dem Kauf danach gefragt.",
+      "porting": "Die Mitnahme einer Nummer von oder zu einem anderen Anbieter ist hier noch nicht möglich.",
+      "sms": "SMS",
+      "emergency": "Notrufe",
+      "unknown": "keine Angabe",
+      "takesCalls": "Nimmt Anrufe an"
     },
     "routing": {
       "answer": "Annehmen",
@@ -1065,7 +1092,12 @@
       "strangerLanguage": "Sprache für unbekannte Anrufer",
       "title": "Wenn jemand anruft",
       "voicemail": "Nachricht aufnehmen",
-      "forwardUnsupported": "Die Weiterleitung ist noch nicht verfügbar: Wenn niemand abnimmt, wird der Anrufer getrennt und der Anruf als verpasst geführt. Wählen Sie die Mailbox, um eine Nachricht aufzunehmen."
+      "forwardUnsupported": "Die Weiterleitung ist noch nicht verfügbar: Wenn niemand abnimmt, wird der Anrufer getrennt und der Anruf als verpasst geführt. Wählen Sie die Mailbox, um eine Nachricht aufzunehmen.",
+      "keep": "Was von jedem Anruf gespeichert wird",
+      "consent": "Wie Anrufer gefragt werden",
+      "consentKey": "Sie stimmen per Tastendruck zu",
+      "consentVoicemailHint": "Die Mailbox nimmt Nachrichten nur mit „Sie werden informiert und können auflegen“ auf.",
+      "consentNotice": "Sie werden informiert und können auflegen"
     },
     "analytics": {
       "adminOnly": "Telefonkosten sehen Inhaber und Administratoren.",
@@ -1125,20 +1157,24 @@
         "NoRow": "Kein Tarif für dieses Ziel",
         "Expired": "Tarif zu alt, um verwendet zu werden"
       },
-      "rateRaw": "Netztarif (roh)",
+      "rateRaw": "Der Anbieter berechnet uns",
       "rateAge": "Alter des Tarifs",
       "rateRefresh": "Tarif abgerufen → aktuell bis",
       "stale": "älter als üblich, {p}% Sicherheitsaufschlag angewendet",
-      "markup": "Unser Aufschlag",
+      "markup": "Unser Aufschlag auf den gesamten Anruf",
       "hold": "Guthabenreservierung",
       "holdValue": "{n} Guthaben für {m} Min.",
-      "build": "Dashboard {dash} · Server {srv} · Angemeldet als {who}"
+      "build": "Dashboard {dash} · Server {srv} · Angemeldet als {who}",
+      "ratePadded": "Für den Preis verwendet",
+      "destinationPrice": "Der Kunde zahlt für das Ziel",
+      "observed": "aus einem kürzlich abgerechneten Anruf",
+      "anyCaller": "jeder Anrufer",
+      "breakdownNote": "Für einen 10-minütigen Anruf ohne Aufnahme, dieselbe Grundlage wie im Wählfeld."
     },
     "cap": {
       "title": "Status der Aufzeichnungen",
       "recording": "Aufzeichnung",
       "transcript": "Transkript",
-      "analysis": "KI-Zusammenfassung & Stimmung",
       "state": {
         "available": "Verfügbar",
         "inProgress": "In Arbeit",
@@ -1150,7 +1186,12 @@
         "not_requested": "Für diesen Anruf nicht angefordert.",
         "org_disabled": "Für Ihre Organisation deaktiviert.",
         "deployment_disabled": "In dieser Umgebung nicht verfügbar.",
-        "unknown": "Kein Grund erfasst (Anruf vor dieser Protokollierung)."
+        "unknown": "Kein Grund erfasst (Anruf vor dieser Protokollierung).",
+        "consent_declined": "Die andere Person hat nicht zugestimmt.",
+        "consent_timeout": "Die andere Person hat die Einwilligungsfrage nicht beantwortet.",
+        "announcement_failed": "Die Ansage konnte nicht abgespielt werden, daher wurde nichts gespeichert.",
+        "not_answered": "Der Anruf wurde nicht angenommen.",
+        "not_started": "Der Anruf endete, bevor es beginnen konnte."
       },
       "recordingFailed": "Der Anbieter konnte diesen Anruf nicht aufzeichnen.",
       "recordingDeleted": "Die Aufzeichnung wurde gelöscht.",
@@ -1160,20 +1201,28 @@
         "needs_transcript": "Benötigt ein Transkript, das dieser Anruf nicht hat.",
         "no_transcript": "Es gab kein Transkript zum Analysieren.",
         "insufficient_credits": "Nicht genug Guthaben bei der Analyse.",
-        "failed": "Die Analyse ist nach mehreren Versuchen fehlgeschlagen."
-      }
+        "failed": "Die Analyse ist nach mehreren Versuchen fehlgeschlagen.",
+        "retry": "Analyse erneut versuchen",
+        "retryStarted": "Neu gestartet. Das dauert ein bis zwei Minuten; laden Sie die Seite neu.",
+        "retryError": "Der Neustart ist fehlgeschlagen."
+      },
+      "summary": "KI-Zusammenfassung",
+      "sentiment": "KI-Stimmungsanalyse",
+      "recordingNotDelivered": "Die Aufnahme wurde gestartet, aber der Anbieter hat keine Datei geliefert.",
+      "rebuild": "Aus der Aufnahme transkribieren",
+      "rebuildError": "Das Transkript konnte nicht wiederhergestellt werden."
     },
     "keypadFailed": "Die Taste konnte nicht gesendet werden. Der Anruf ist möglicherweise beendet.",
     "callerShown": "Der Empfänger sieht {n}",
     "breakdown": {
       "title": "So setzt sich dieser Preis zusammen",
       "translation": "Übersetzung (beide Richtungen)",
-      "destination": "Ziel (Tarif des Netzbetreibers)",
-      "staleMargin": "Sicherheitsaufschlag (Tarif nicht aktuell)",
-      "other": "Plattform & Medien",
-      "total": "Gesamt pro Minute"
+      "destination": "Verbindung zum Ziel",
+      "staleMargin": "Sicherheitszuschlag (Tarif nicht aktuell)",
+      "other": "Übertragung des Gesprächstons",
+      "total": "Gesamt pro Minute",
+      "recording": "Aufnahme"
     },
-    "engineMigrated": "Ihre Standardstufe war Enhanced, die für Telefonanrufe nicht verfügbar ist. Jetzt ist es Standard; ändern Sie sie in den Telefon-Einstellungen, wenn Sie Premium bevorzugen.",
     "carrier": {
       "title": "Anbieterdetails",
       "provider": "Anbieter",
@@ -1186,10 +1235,67 @@
       "billed": "Vom Anbieter berechnet",
       "costNote": "Abrechnung des Anbieters",
       "costNotExposed": "Der Anbieter hat die Abrechnung dieses Anrufs noch nicht bereitgestellt",
-      "costWaiting": "Warten auf die Abrechnung durch den Anbieter"
+      "costWaiting": "Warten auf die Abrechnung durch den Anbieter",
+      "costNoRecord": "Der Anbieter hat keinen Kostennachweis für diesen Anruf"
     },
-    "micBlocked": "Das Mikrofon ist für diese Seite blockiert, die andere Person würde Sie nicht hören. Erlauben Sie es über das Schloss-Symbol in der Adressleiste und rufen Sie erneut an.",
-    "aiSentiment": "KI-Stimmungsanalyse"
+    "aiSentiment": "KI-Stimmungsanalyse",
+    "mic": {
+      "title": "Mikrofon",
+      "test": "Mikrofon testen",
+      "level": "Mikrofonpegel",
+      "hint": "Sie sprechen und hören hier, auf dieser Seite. Ihr Browser fragt nach dem Mikrofon.",
+      "ready": "Ihr Mikrofon funktioniert. Sprechen Sie: Der Balken sollte sich bewegen.",
+      "needed": "Der Anruf wurde nicht gestartet: Ihr Mikrofon ist nicht bereit, die andere Person würde Sie nicht hören.",
+      "blocked": "Das Mikrofon ist für diese Seite blockiert. Öffnen Sie das Schloss-Symbol in der Adressleiste, erlauben Sie das Mikrofon und versuchen Sie es erneut.",
+      "missing": "Kein Mikrofon gefunden. Schließen Sie eines an und versuchen Sie es erneut.",
+      "busy": "Eine andere App verwendet das Mikrofon. Schließen Sie sie und versuchen Sie es erneut.",
+      "unsupported": "Dieser Browser kann hier kein Mikrofon verwenden. Versuchen Sie eine aktuelle Version von Chrome, Edge, Firefox oder Safari."
+    },
+    "room": {
+      "connecting": "Sie werden mit dem Anruf verbunden…",
+      "live": "Sie sind verbunden. Sprechen Sie normal: Sie werden beim Sprechen übersetzt.",
+      "muted": "Ihr Mikrofon ist stummgeschaltet. Die andere Person hört Sie nicht.",
+      "reconnecting": "Keine Verbindung: Die andere Person hört Sie nicht. Verbindung wird wiederhergestellt…",
+      "ended": "Der Anruf ist beendet.",
+      "lost": "Sie sind nicht mehr mit dem Anruf verbunden.",
+      "notMember": "Nur Mitglieder dieser Organisation können an diesem Anruf teilnehmen.",
+      "consentRequired": "Bestätigen Sie die Bedingungen unten, um in diesem Anruf zu sprechen.",
+      "signInAgain": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an, um in diesem Anruf zu sprechen.",
+      "mute": "Stummschalten",
+      "unmute": "Stummschaltung aufheben",
+      "you": "Sie",
+      "them": "Andere Person",
+      "transcript": "Live-Transkript",
+      "consentText": "Um in einem VoxTranslate-Gespräch zu sprechen, müssen Sie mindestens 18 Jahre alt sein und die Nutzungsbedingungen sowie die Datenschutzerklärung akzeptieren.",
+      "consentAccept": "Ich bin mindestens 18 und akzeptiere",
+      "leaveWarning": "Sie sind in einem Anruf. Wenn Sie diese Seite verlassen, endet er. Verlassen?",
+      "terms": "Nutzungsbedingungen",
+      "privacy": "Datenschutzerklärung"
+    },
+    "outcome": {
+      "ended": "Normal beendet",
+      "cancelled": "Vor der Annahme abgebrochen",
+      "busy": "Leitung besetzt",
+      "noAnswer": "Keine Antwort",
+      "rejected": "Abgelehnt",
+      "unallocated": "Nummer nicht vergeben",
+      "lost": "Audioverbindung verloren",
+      "limit": "Zeitlimit erreicht",
+      "credits": "Guthaben aufgebraucht"
+    },
+    "consentAnswer": {
+      "granted": "Zugestimmt",
+      "denied": "Nicht zugestimmt",
+      "timeout": "Frage nicht beantwortet",
+      "pending": "Noch nicht beantwortet",
+      "dtmf": "per Tastendruck",
+      "hangup": "aufgelegt"
+    },
+    "incoming": {
+      "title": "Eingehender Anruf",
+      "hint": "Sie werden nach dem Mikrofon gefragt und aus Ihrer oben gewählten Sprache übersetzt.",
+      "answer": "Annehmen"
+    }
   },
   "live": {
     "nav": "Live Connect",

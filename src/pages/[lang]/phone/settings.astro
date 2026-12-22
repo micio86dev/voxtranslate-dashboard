@@ -112,6 +112,9 @@ const t = useTranslations(lang);
         <input id="recording" type="checkbox" class="checkbox" />
         {t('phone.settings.recording')}
       </label>
+      <p id="recording-unavailable" class="hidden text-xs text-warn">
+        {t('phone.settings.recordingUnavailable')}
+      </p>
       <label class="flex items-center gap-2 text-sm">
         <input id="transcription" type="checkbox" class="checkbox" />
         {t('phone.settings.transcription')}
@@ -138,12 +141,6 @@ const t = useTranslations(lang);
       <div>
         <label for="per-org" class="label">{t('phone.settings.perOrg')}</label>
         <input id="per-org" type="number" min="1" class="field" />
-      </div>
-      <div id="engine-notice" class="hidden rounded border border-warn p-3 text-sm" role="status">
-        <p id="engine-notice-text"></p>
-        <button id="engine-notice-ok" type="button" class="btn-secondary mt-2">
-          {t('phone.settings.engineNoticeOk')}
-        </button>
       </div>
       <div>
         <label for="default-tier" class="label">{t('phone.settings.defaultTier')}</label>
@@ -176,6 +173,11 @@ const t = useTranslations(lang);
       </div>
       <p id="diag-error" class="hidden text-sm text-danger" role="alert"></p>
       <dl id="diag-out" class="hidden grid gap-1 text-sm"></dl>
+      <div id="diag-breakdown-box" class="mt-3 hidden border-t border-border pt-3 text-sm">
+        <h3 class="text-xs font-semibold text-muted">{t('phone.breakdown.title')}</h3>
+        <dl id="diag-breakdown" class="mt-1 grid gap-1"></dl>
+        <p class="mt-1 text-xs text-muted">{t('phone.diag.breakdownNote')}</p>
+      </div>
       <p id="build-info" class="border-t border-border pt-2 text-xs text-muted"></p>
     </section>
 
@@ -188,11 +190,11 @@ const t = useTranslations(lang);
 </BaseLayout>
 
 <script>
+  import { perMinute, renderBreakdownInto } from '../../../scripts/price-breakdown';
   import { onPage } from '../../../scripts/nav';
   import { boot } from '../../../scripts/app-boot';
   import {
     currentOrgId,
-    dismissVoipEngineNotice,
     getEngines,
     getMe,
     getServerVersion,
@@ -260,6 +262,11 @@ const t = useTranslations(lang);
       if (consent) consent.value = s.consent_policy;
       if (refused) refused.value = s.consent_refused_action;
       if (recording) recording.checked = s.recording_enabled;
+      // The choice is kept, but it does nothing here until the deployment allows it.
+      $('recording-unavailable')?.classList.toggle(
+        'hidden',
+        s.capture_available?.recording !== false,
+      );
       if (transcription) transcription.checked = s.transcription_enabled;
       // `ai-analysis` is the SUMMARY switch now; an older server only has the combined one.
       if (aiAnalysis) aiAnalysis.checked = s.ai_summary_enabled ?? s.ai_analysis_enabled;
@@ -270,15 +277,6 @@ const t = useTranslations(lang);
       if (requireProject) requireProject.checked = s.require_project;
       if (retentionDays) retentionDays.value = String(s.recording_retention_days ?? 0);
       if (defaultTier) defaultTier.value = s.default_engine_id ?? '';
-      // Billing-relevant, so never silent: say what the default WAS and what it is now.
-      const notice = s.default_engine_notice;
-      $('engine-notice')?.classList.toggle('hidden', !notice);
-      const noticeText = $('engine-notice-text');
-      if (noticeText && notice) {
-        noticeText.textContent = t('phone.settings.engineNotice')
-          .replace('{from}', tierLabel(engineList, notice.from))
-          .replace('{to}', tierLabel(engineList, notice.to ?? ''));
-      }
       syncConsentWarning();
     }
 
@@ -316,10 +314,6 @@ const t = useTranslations(lang);
     }
 
     fill(res.data);
-    $('engine-notice-ok')?.addEventListener('click', async () => {
-      const done = await dismissVoipEngineNotice(org);
-      if (done.ok) $('engine-notice')?.classList.add('hidden');
-    });
 
     // Writing is an admin action. The server enforces it; this only avoids offering a
     // button that is going to be refused.
@@ -375,20 +369,26 @@ const t = useTranslations(lang);
     });
 
     // ---- build info: which dashboard and server answered, and whose account this is ----
-    const buildInfo = $('build-info');
-    if (buildInfo) {
+    // Never awaited: this is a footnote, and a slow or odd answer to it must not leave the
+    // check below without its button.
+    const showBuild = async () => {
+      const buildInfo = $('build-info');
+      if (!buildInfo) return;
       const [me, server] = await Promise.all([getMe(), getServerVersion()]);
       const dash = `${__APP_VERSION__}${__APP_COMMIT__ ? ` · ${__APP_COMMIT__}` : ''}`;
-      const srv = server
-        ? `${server.version} · ${server.commit.slice(0, 7)}${
-            server.started_at ? ` · ${new Date(server.started_at).toLocaleString(ctx.lang)}` : ''
-          }`
-        : '—';
+      const srv = [
+        server?.version,
+        server?.commit?.slice(0, 7),
+        server?.started_at ? new Date(server.started_at).toLocaleString(ctx.lang) : '',
+      ]
+        .filter(Boolean)
+        .join(' · ');
       buildInfo.textContent = t('phone.diag.build')
         .replace('{dash}', dash)
-        .replace('{srv}', srv)
+        .replace('{srv}', srv || '—')
         .replace('{who}', me.data?.email ?? '—');
-    }
+    };
+    showBuild().catch((e) => console.error('build info failed to load', e));
 
     // ---- diagnostics (admin): why would a call to this number be priced or refused? ----
     const diagTier = sel('diag-tier');
@@ -435,13 +435,27 @@ const t = useTranslations(lang);
           [
             outcomeLabel(d.rate.outcome),
             d.rate.matched_prefix ? `${t('phone.diag.rateRow')} ${d.rate.matched_prefix}` : '—',
-            d.rate.origination || '—',
-          ].join(' · '),
+            // Empty = the row applies whoever is calling. A dash read as missing data.
+            d.rate.outcome === 'NoRow' ? '' : d.rate.origination || t('phone.diag.anyCaller'),
+          ]
+            .filter(Boolean)
+            .join(' · '),
         ],
+        // The one chain that explains the destination line of a price: what the carrier
+        // charges, what is used once its age is allowed for, and what the customer pays.
         [
           t('phone.diag.rateRaw'),
-          d.rate.raw_cost_per_minute != null
-            ? `$${Number(d.rate.raw_cost_per_minute).toFixed(4)} ${t('phone.perMinute')}`
+          `${perMinute(d.rate.raw_cost_per_minute)}${
+            d.rate.observed ? ` · ${t('phone.diag.observed')}` : ''
+          }`,
+        ],
+        [t('phone.diag.ratePadded'), perMinute(d.rate.cost_per_minute)],
+        [
+          t('phone.diag.destinationPrice'),
+          d.quote && d.quote.ok && d.quote.breakdown
+            ? perMinute(
+                Number(d.quote.breakdown.destination) + Number(d.quote.breakdown.stale_margin),
+              )
             : '—',
         ],
         [
@@ -465,7 +479,7 @@ const t = useTranslations(lang);
         [
           t('phone.diag.tier'),
           d.engine.id
-            ? (d.engine.display_name ?? tierLabel(engineList, d.engine.id))
+            ? d.engine.display_name || tierLabel(engineList, d.engine.id) || d.engine.id
             : (d.engine.error ?? '—'),
         ],
         [
@@ -495,6 +509,10 @@ const t = useTranslations(lang);
         [t('phone.diag.provider'), `${d.provider.id} · ${d.provider.region}`],
         [t('phone.balance'), `${d.balance_credits}`],
       ];
+      const lines = $('diag-breakdown');
+      const split = d.quote && d.quote.ok ? d.quote.breakdown : null;
+      $('diag-breakdown-box')?.classList.toggle('hidden', !split);
+      if (lines && split) renderBreakdownInto(lines, split, t);
       if (out) {
         out.replaceChildren();
         for (const [k, v] of rows) {

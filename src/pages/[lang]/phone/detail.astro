@@ -84,6 +84,16 @@ const t = useTranslations(lang);
         <span id="cost-status" class="text-xs text-muted"></span>
       </div>
       <p id="rate" class="text-sm text-muted"></p>
+      <p id="charge-math" class="hidden text-xs text-muted"></p>
+      <label id="test-box" class="hidden items-center gap-2 text-sm">
+        <input id="is-test" type="checkbox" class="checkbox" />
+        {t('phone.detail.testCall')}
+      </label>
+      <p id="test-msg" class="hidden text-xs text-danger" role="alert"></p>
+      <div id="price-split" class="hidden border-t border-border pt-3 text-sm">
+        <h3 class="text-xs font-semibold text-muted">{t('phone.breakdown.title')}</h3>
+        <dl id="price-lines" class="mt-1 grid gap-1"></dl>
+      </div>
     </section>
 
     <!--
@@ -128,7 +138,7 @@ const t = useTranslations(lang);
       <h2 id="cap-h" class="text-sm font-semibold">{t('phone.cap.title')}</h2>
       <dl class="grid gap-1 text-sm">
         {
-          ['recording', 'transcript', 'analysis'].map((k) => (
+          ['recording', 'transcript', 'summary', 'sentiment'].map((k) => (
             <div class="flex flex-wrap justify-between gap-2" data-cap={k}>
               <dt class="text-muted">{t(`phone.cap.${k}`)}</dt>
               <dd>
@@ -139,6 +149,18 @@ const t = useTranslations(lang);
           ))
         }
       </dl>
+      <div id="tr-retry-box" class="mt-3 hidden">
+        <button id="tr-retry" type="button" class="btn-ghost text-sm"
+          >{t('phone.cap.rebuild')}</button
+        >
+        <p id="tr-retry-msg" class="mt-1 text-xs text-muted" role="status"></p>
+      </div>
+      <div id="ai-retry-box" class="mt-3 hidden">
+        <button id="ai-retry" type="button" class="btn-ghost text-sm"
+          >{t('phone.cap.ai.retry')}</button
+        >
+        <p id="ai-retry-msg" class="mt-1 text-xs text-muted" role="status"></p>
+      </div>
     </section>
 
     <!--
@@ -198,6 +220,7 @@ const t = useTranslations(lang);
 </BaseLayout>
 
 <script>
+  import { perMinute, renderBreakdownInto } from '../../../scripts/price-breakdown';
   import { onPage } from '../../../scripts/nav';
   import { boot } from '../../../scripts/app-boot';
   import {
@@ -206,6 +229,9 @@ const t = useTranslations(lang);
     getEngines,
     getVoipCall,
     getVoipCallRecording,
+    markCallAsTest,
+    retryCallAnalysis,
+    retryCallTranscript,
   } from '../../../lib/api';
   import { useTranslations, type Locale } from '../../../lib/i18n';
   import {
@@ -216,7 +242,7 @@ const t = useTranslations(lang);
   } from '../../../scripts/phone-dialer';
   import { shouldOfferSave, tierLabel } from '../../../scripts/phone-catalogue';
   import { isRecordingUrlFresh, recordingFailureKey } from '../../../scripts/phone-recording';
-  import { captureStatus } from '../../../scripts/phone-capture';
+  import { canRebuildTranscript, canRetryAi, captureStatus } from '../../../scripts/phone-capture';
 
   onPage('call-detail', async () => {
     const ctx = await boot();
@@ -286,7 +312,25 @@ const t = useTranslations(lang);
         : t('phone.detail.providerCostPending'),
     );
     if (call.quoted_price_per_min) {
-      set('rate', `$${Number(call.quoted_price_per_min).toFixed(4)} ${t('phone.perMinute')}`);
+      set('rate', `${perMinute(call.quoted_price_per_min)} ${t('phone.perMinute')}`);
+      // Why a 31-second call at $0.1380 costs $0.08 and not $0.0713: billed by the second,
+      // then rounded up to a whole credit.
+      if (call.duration_seconds && call.credits_consumed) {
+        const exact = (Number(call.quoted_price_per_min) * call.duration_seconds) / 60;
+        set(
+          'charge-math',
+          t('phone.detail.chargeMath')
+            .replace('{seconds}', String(call.duration_seconds))
+            .replace('{exact}', `$${exact.toFixed(4)}`)
+            .replace('{credits}', String(call.credits_consumed)),
+        );
+        $('charge-math')?.classList.remove('hidden');
+      }
+    }
+    const priceLines = $('price-lines');
+    if (priceLines && call.quote_snapshot?.breakdown) {
+      renderBreakdownInto(priceLines, call.quote_snapshot.breakdown, t);
+      $('price-split')?.classList.remove('hidden');
     }
 
     // Times in the viewer's own zone, to the second: a carrier ticket is matched on them.
@@ -311,6 +355,7 @@ const t = useTranslations(lang);
     // Why the carrier's cost is not final yet, in words; a code never reaches the screen.
     const COST_NOTE: Record<string, string> = {
       provider_cost_not_exposed: 'phone.carrier.costNotExposed',
+      no_carrier_record: 'phone.carrier.costNoRecord',
     };
     set(
       'carrier-costNote',
@@ -384,7 +429,7 @@ const t = useTranslations(lang);
       failed: 'phone.cap.state.failed',
       deleted: 'phone.cap.state.deleted',
     };
-    for (const k of ['recording', 'transcript', 'analysis'] as const) {
+    for (const k of ['recording', 'transcript', 'summary', 'sentiment'] as const) {
       const line = caps[k];
       const st = document.querySelector(`[data-cap-state="${k}"]`);
       const why = document.querySelector(`[data-cap-reason="${k}"]`);
@@ -397,7 +442,47 @@ const t = useTranslations(lang);
 
     // Offer the conversation only when there is one to offer. A link into an empty
     // transcript reads as a broken page rather than as a call nobody recorded.
-    const captured = call.transcription_status !== 'none' || call.recording_status !== 'none';
+    // An admin can set a trial call aside. It leaves the analytics, not the bill.
+    const testBox = $<HTMLInputElement>('is-test');
+    if (testBox && (ctx.activeOrg.role === 'admin' || ctx.activeOrg.role === 'owner')) {
+      testBox.checked = call.is_test === true;
+      $('test-box')?.classList.replace('hidden', 'flex');
+      testBox.addEventListener('change', async () => {
+        testBox.disabled = true;
+        const r = await markCallAsTest(org, call.id, testBox.checked);
+        testBox.disabled = false;
+        if (!r.ok) testBox.checked = !testBox.checked;
+        const err = $('test-msg');
+        if (err) err.textContent = r.ok ? '' : t('common.error');
+        err?.classList.toggle('hidden', r.ok);
+      });
+    }
+
+    if (canRebuildTranscript(call)) {
+      $('tr-retry-box')?.classList.remove('hidden');
+      $<HTMLButtonElement>('tr-retry')?.addEventListener('click', async () => {
+        const btn = $<HTMLButtonElement>('tr-retry');
+        if (btn) btn.disabled = true;
+        const r = await retryCallTranscript(org, call.id);
+        set('tr-retry-msg', t(r.ok ? 'phone.cap.ai.retryStarted' : 'phone.cap.rebuildError'));
+        if (!r.ok && btn) btn.disabled = false;
+      });
+    }
+
+    if (canRetryAi(call.ai_tasks)) {
+      $('ai-retry-box')?.classList.remove('hidden');
+      $<HTMLButtonElement>('ai-retry')?.addEventListener('click', async () => {
+        const btn = $<HTMLButtonElement>('ai-retry');
+        if (btn) btn.disabled = true;
+        const r = await retryCallAnalysis(org, call.id);
+        set('ai-retry-msg', t(r.ok ? 'phone.cap.ai.retryStarted' : 'phone.cap.ai.retryError'));
+        if (!r.ok && btn) btn.disabled = false;
+      });
+    }
+
+    // `ready` is decided by the server from the words actually stored, so this link and the
+    // page behind it can no longer disagree. Every other state is explained above.
+    const captured = call.transcription_status === 'ready';
     if (captured) {
       $('conversation')?.classList.remove('hidden');
       $('conversation')?.classList.add('grid');
