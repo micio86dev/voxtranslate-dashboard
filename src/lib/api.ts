@@ -395,10 +395,15 @@ export interface Segment {
   text: string;
   start_ms: number;
   end_ms: number;
+  /** Live transcripts: the words as spoken, present only when `text` is a translation. */
+  original_text?: string;
+  original_lang?: string;
 }
 
 export interface TranscriptDoc {
   status: string;
+  /** Why there is none, for a phone call: `no_speech_captured`, `not_requested`… */
+  reason?: string | null;
   /** 'recording' = diarized from the cloud recording; 'live' = reconstructed from
    *  the realtime transcript captured during the call (no recording was made). */
   source?: 'recording' | 'live';

@@ -277,7 +277,8 @@
     "sentimentMoodPositive": "Positive",
     "sentimentMoodNegative": "Negative",
     "sentimentMoodNeutral": "Neutral",
-    "sentimentMoodMixed": "Mixed"
+    "sentimentMoodMixed": "Mixed",
+    "noSpeech": "The call ended and no speech was captured, so there is no transcript."
   },
   "credits": {
     "title": "Credits & billing",

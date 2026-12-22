@@ -277,7 +277,8 @@
     "sentimentMoodPositive": "Positif",
     "sentimentMoodNegative": "Négatif",
     "sentimentMoodNeutral": "Neutre",
-    "sentimentMoodMixed": "Mitigé"
+    "sentimentMoodMixed": "Mitigé",
+    "noSpeech": "L’appel s’est terminé sans qu’aucune parole ne soit captée, il n’y a donc pas de transcription."
   },
   "credits": {
     "title": "Crédits et facturation",

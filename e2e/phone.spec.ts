@@ -1314,6 +1314,57 @@ test('a session detail page shows the AI summary and sentiment together with the
   await expect(page.locator('#sentiment-body')).toContainText('Alex');
 });
 
+test('a phone transcript shows who spoke, when, and the words as spoken', async ({ page }) => {
+  await signIn(page);
+  await stubApi(page);
+  await page.route('**/rooms/s-30/transcript**', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        status: 'ready',
+        source: 'live',
+        segments: [
+          {
+            speaker_id: 'phone-1',
+            speaker_name: 'Phone',
+            text: 'See you on 22 December, 31 euros, goodbye',
+            original_text: 'Ci vediamo il 22 dicembre, 31 euro, arrivederci',
+            original_lang: 'it',
+            start_ms: 16_000,
+            end_ms: 16_000,
+          },
+        ],
+      }),
+    }),
+  );
+  await page.goto('/en/history/detail/?session=s-30&kind=phone');
+  const body = page.locator('#body');
+  await expect(body).toContainText('Phone');
+  await expect(body).toContainText('0:16');
+  await expect(body).toContainText('31 euros, goodbye');
+  await expect(body).toContainText('31 euro, arrivederci');
+});
+
+test('a call where nobody was heard says so instead of a bare no-transcript', async ({ page }) => {
+  await signIn(page);
+  await stubApi(page);
+  await page.route('**/rooms/s-31/transcript**', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        status: 'failed',
+        reason: 'no_speech_captured',
+        source: 'live',
+        segments: [],
+      }),
+    }),
+  );
+  await page.goto('/en/history/detail/?session=s-31&kind=phone');
+  await expect(page.locator('#msg')).toContainText(/no speech was captured/i);
+});
+
 test('a still-processing transcript shows the AI summary and sentiment as pending, not missing', async ({
   page,
 }) => {

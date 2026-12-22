@@ -277,7 +277,8 @@
     "sentimentMoodPositive": "Positiv",
     "sentimentMoodNegative": "Negativ",
     "sentimentMoodNeutral": "Neutral",
-    "sentimentMoodMixed": "Gemischt"
+    "sentimentMoodMixed": "Gemischt",
+    "noSpeech": "Der Anruf endete, ohne dass Sprache erfasst wurde. Daher gibt es kein Transkript."
   },
   "credits": {
     "title": "Guthaben & Abrechnung",
