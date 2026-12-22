@@ -1314,6 +1314,8 @@ export interface VoipSettings {
   recording_enabled: boolean;
   transcription_enabled: boolean;
   ai_analysis_enabled: boolean;
+  ai_summary_enabled?: boolean;
+  ai_sentiment_enabled?: boolean;
   max_call_minutes: number;
   max_concurrent_per_user: number;
   max_concurrent_per_org: number;
@@ -1333,6 +1335,9 @@ export interface VoipDialRequest {
   record?: boolean;
   transcribe?: boolean;
   ai_analysis?: boolean;
+  /** Each half on its own; absent = follow `ai_analysis` (older servers ignore these). */
+  ai_summary?: boolean;
+  ai_sentiment?: boolean;
   estimated_minutes?: number;
   /** One key per click; a repeat returns the existing call instead of dialling again. */
   attempt_key?: string;
