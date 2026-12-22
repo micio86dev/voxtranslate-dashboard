@@ -1037,7 +1037,13 @@
       "verifying": "Verification started",
       "stopRenewal": "Stop renewing",
       "resumeRenewal": "Keep renewing",
-      "endsOn": "Ends on {date}"
+      "endsOn": "Ends on {date}",
+      "defaultLine": "Your calls are presented from {number}, a line provided by VoxTranslate.",
+      "defaultLineHint": "Buy a number to present your own.",
+      "showReleased": "Show released numbers",
+      "totalNow": "Due now: {amount} (first month + set-up)",
+      "terms": "Renews monthly from your credits until you stop it; stopping keeps the line until the period you paid for ends. Outbound caller ID works once the number is verified.",
+      "confirmBuy": "Buy {number}? {amount} is charged now, then {monthly} every month until you stop renewal."
     },
     "routing": {
       "answer": "Answer",

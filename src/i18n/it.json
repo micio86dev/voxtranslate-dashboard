@@ -1037,7 +1037,13 @@
       "verifying": "Verifica avviata",
       "stopRenewal": "Non rinnovare",
       "resumeRenewal": "Continua a rinnovare",
-      "endsOn": "Termina il {date}"
+      "endsOn": "Termina il {date}",
+      "defaultLine": "Le tue chiamate escono da {number}, una linea fornita da VoxTranslate.",
+      "defaultLineHint": "Acquista un numero per usare il tuo.",
+      "showReleased": "Mostra i numeri rilasciati",
+      "totalNow": "Da pagare ora: {amount} (primo mese + attivazione)",
+      "terms": "Si rinnova ogni mese dai tuoi crediti finché non lo fermi; fermarlo mantiene la linea fino al termine del periodo pagato. Il caller ID in uscita funziona dopo la verifica del numero.",
+      "confirmBuy": "Acquistare {number}? Vengono addebitati {amount} ora, poi {monthly} ogni mese finché non fermi il rinnovo."
     },
     "routing": {
       "answer": "Rispondi",

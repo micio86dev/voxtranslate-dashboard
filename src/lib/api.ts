@@ -1651,8 +1651,22 @@ export interface VoipNumber {
  * be the wrong kind of tidy. Deciding which are *usable* is `usableCallerIds` in
  * `scripts/phone-catalogue.ts`, and the server re-checks it on the way out.
  */
-export function listVoipNumbers(orgId: string): Promise<ApiResult<{ numbers: VoipNumber[] }>> {
-  return request('GET', `/api/business/organizations/${orgId}/voip/numbers`);
+/** The line calls are presented from when the organisation owns no usable number. */
+export interface VoipDefaultLine {
+  provided_by: string;
+  /** Present for admins only; members get `masked`. */
+  e164?: string | null;
+  masked: string;
+}
+
+export function listVoipNumbers(
+  orgId: string,
+  includeReleased = false,
+): Promise<ApiResult<{ numbers: VoipNumber[]; default_line?: VoipDefaultLine | null }>> {
+  return request(
+    'GET',
+    `/api/business/organizations/${orgId}/voip/numbers${includeReleased ? '?include_released=true' : ''}`,
+  );
 }
 
 // --- Buying and keeping numbers (spec 0115) ----------------------------------
@@ -1665,6 +1679,8 @@ export interface VoipNumberOffer {
   /** Decimal strings, not numbers: money does not travel as a float. */
   monthly: string;
   setup: string;
+  /** First month plus set-up, summed in decimal on the server. */
+  total_due_now?: string;
   currency: string;
   regulatory_requirement: string | null;
 }

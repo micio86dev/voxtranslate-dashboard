@@ -38,6 +38,14 @@ const t = useTranslations(lang);
       <p id="owned-loading" class="mt-3 text-sm text-muted">{t('common.loading')}</p>
       <p id="owned-empty" class="mt-3 hidden text-sm text-muted">{t('phone.numbers.empty')}</p>
       <p id="owned-hint" class="mt-1 hidden text-xs text-muted">{t('phone.numbers.emptyHint')}</p>
+      <div id="default-line" class="hidden mt-3 rounded border border-line p-3 text-sm">
+        <p id="default-line-text"></p>
+        <p class="mt-1 text-xs text-muted">{t('phone.numbers.defaultLineHint')}</p>
+      </div>
+      <label class="mt-3 flex items-center gap-2 text-sm">
+        <input id="show-released" type="checkbox" />
+        {t('phone.numbers.showReleased')}
+      </label>
       <ul id="owned" class="mt-3 grid"></ul>
     </section>
 
@@ -201,7 +209,11 @@ const t = useTranslations(lang);
     type VoipNumberOffer,
     type VoipRouting,
   } from '../../../lib/api';
-  import { languageOptions, type LanguageCatalogue } from '../../../scripts/phone-catalogue';
+  import {
+    humanizeKey,
+    languageOptions,
+    type LanguageCatalogue,
+  } from '../../../scripts/phone-catalogue';
   import { tList, useTranslations, type Locale } from '../../../lib/i18n';
   import { refusalKey } from '../../../scripts/phone-dialer';
 
@@ -476,12 +488,27 @@ const t = useTranslations(lang);
       const list = $<HTMLUListElement>('owned');
       $('owned-loading')?.classList.add('hidden');
       if (!list) return;
-      const res = await listVoipNumbers(org);
+      const showReleased = $<HTMLInputElement>('show-released')?.checked ?? false;
+      const res = await listVoipNumbers(org, showReleased);
       list.replaceChildren();
 
       const numbers = res.data?.numbers ?? [];
       $('owned-empty')?.classList.toggle('hidden', numbers.length > 0);
       $('owned-hint')?.classList.toggle('hidden', numbers.length > 0);
+
+      // "You own nothing" next to calls that present a number is a contradiction. When the
+      // organisation has no usable number the line it IS using is stated here, and whose it is.
+      const line = res.data?.default_line;
+      $('default-line')?.classList.toggle('hidden', !line);
+      if (line) {
+        const text = $('default-line-text');
+        if (text) {
+          text.textContent = t('phone.numbers.defaultLine').replace(
+            '{number}',
+            line.e164 ?? line.masked,
+          );
+        }
+      }
 
       for (const n of numbers) {
         const li = document.createElement('li');
@@ -647,7 +674,16 @@ const t = useTranslations(lang);
       price.textContent = `${money(offer.monthly)} ${t('phone.numbers.monthly')} · ${money(
         offer.setup,
       )} ${t('phone.numbers.setup')}`;
-      left.append(e164, price);
+      const due = document.createElement('span');
+      due.className = 'block text-xs';
+      due.textContent = `${humanizeKey(offer.kind)} · ${t('phone.numbers.totalNow').replace(
+        '{amount}',
+        money(offer.total_due_now ?? offer.monthly),
+      )}`;
+      const terms = document.createElement('span');
+      terms.className = 'block text-xs text-muted';
+      terms.textContent = t('phone.numbers.terms');
+      left.append(e164, price, due, terms);
 
       if (offer.regulatory_requirement) {
         const flag = document.createElement('span');
@@ -666,6 +702,12 @@ const t = useTranslations(lang);
       const purchaseKey = crypto.randomUUID();
       buy.addEventListener('click', async () => {
         showError(null);
+        // The cost, the renewal and the way out, said before anything is charged.
+        const summary = t('phone.numbers.confirmBuy')
+          .replace('{number}', offer.e164)
+          .replace('{amount}', money(offer.total_due_now ?? offer.monthly))
+          .replace('{monthly}', money(offer.monthly));
+        if (!confirm(summary)) return;
         buy.disabled = true;
         buy.textContent = t('phone.numbers.buying');
         const res = await buyVoipNumber(org, {
@@ -711,6 +753,7 @@ const t = useTranslations(lang);
       for (const offer of list) offers?.appendChild(offerRow(offer));
     });
 
+    $('show-released')?.addEventListener('change', () => void loadOwned());
     await loadOwned();
   });
 </script>

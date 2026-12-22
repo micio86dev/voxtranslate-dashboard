@@ -1037,7 +1037,13 @@
       "verifying": "Verifizierung gestartet",
       "stopRenewal": "Nicht verlängern",
       "resumeRenewal": "Weiter verlängern",
-      "endsOn": "Endet am {date}"
+      "endsOn": "Endet am {date}",
+      "defaultLine": "Ihre Anrufe laufen über {number}, eine von VoxTranslate bereitgestellte Leitung.",
+      "defaultLineHint": "Kaufen Sie eine Nummer, um Ihre eigene zu verwenden.",
+      "showReleased": "Freigegebene Nummern anzeigen",
+      "totalNow": "Jetzt fällig: {amount} (erster Monat + Einrichtung)",
+      "terms": "Verlängert sich monatlich aus Ihrem Guthaben, bis Sie es beenden; beim Beenden bleibt die Leitung bis zum Ende des bezahlten Zeitraums. Die Anrufer-ID funktioniert nach der Verifizierung der Nummer.",
+      "confirmBuy": "{number} kaufen? Jetzt werden {amount} berechnet, danach {monthly} pro Monat, bis Sie die Verlängerung beenden."
     },
     "routing": {
       "answer": "Annehmen",
