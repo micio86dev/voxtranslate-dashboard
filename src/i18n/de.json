@@ -1139,7 +1139,6 @@
       "title": "Status der Aufzeichnungen",
       "recording": "Aufzeichnung",
       "transcript": "Transkript",
-      "analysis": "KI-Zusammenfassung & Stimmung",
       "state": {
         "available": "Verfügbar",
         "inProgress": "In Arbeit",
@@ -1161,8 +1160,13 @@
         "needs_transcript": "Benötigt ein Transkript, das dieser Anruf nicht hat.",
         "no_transcript": "Es gab kein Transkript zum Analysieren.",
         "insufficient_credits": "Nicht genug Guthaben bei der Analyse.",
-        "failed": "Die Analyse ist nach mehreren Versuchen fehlgeschlagen."
-      }
+        "failed": "Die Analyse ist nach mehreren Versuchen fehlgeschlagen.",
+        "retry": "Analyse erneut versuchen",
+        "retryStarted": "Neu gestartet. Das dauert ein bis zwei Minuten; laden Sie die Seite neu.",
+        "retryError": "Der Neustart ist fehlgeschlagen."
+      },
+      "summary": "KI-Zusammenfassung",
+      "sentiment": "KI-Stimmungsanalyse"
     },
     "keypadFailed": "Die Taste konnte nicht gesendet werden. Der Anruf ist möglicherweise beendet.",
     "callerShown": "Der Empfänger sieht {n}",

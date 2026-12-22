@@ -15,7 +15,7 @@
  * it does.
  */
 
-export type AiFeatureState = 'pending' | 'ready' | 'none' | 'notRequested' | 'error';
+export type AiFeatureState = 'pending' | 'ready' | 'none' | 'notRequested' | 'error' | 'failed';
 
 /** The settled outcome of one report/sentiment fetch, already unwrapped from the
  *  `PromiseSettledResult`/`ApiResult` envelopes so the decision logic below never touches
@@ -88,12 +88,18 @@ export function aiFeatureState(
   isValidRow: (row: unknown) => boolean,
   transcriptStatus: string | null | undefined,
   aiRequested: boolean | null | undefined,
+  task?: { status: string } | null,
 ): AiFeatureState {
   if (outcome.kind === 'rejected') return 'error';
   if (outcome.kind === 'http-error') {
     return outcome.status === 403 ? 'none' : 'error';
   }
   if (isValidRow(outcome.row)) return 'ready';
+  // The server tracks each half to an end; when it has said so, nothing here is a guess.
+  if (task) {
+    if (task.status === 'failed') return 'failed';
+    return task.status === 'ready' ? 'error' : 'pending';
+  }
   if (aiRequested === false) return 'notRequested';
   // A transcript that ended in failure will never produce an analysis. Saying "generating"
   // for it is a promise nobody is going to keep.

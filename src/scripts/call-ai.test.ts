@@ -96,6 +96,19 @@ describe('classifyAiFetch', () => {
   });
 });
 
+describe("aiFeatureState with the server's own task state", () => {
+  const empty = { kind: 'ok', row: null } as const;
+  it('ends when the server says it ended, whatever was requested', () => {
+    expect(aiFeatureState(empty, isReportRow, 'ready', true, { status: 'failed' })).toBe('failed');
+    expect(aiFeatureState(empty, isReportRow, 'ready', true, { status: 'running' })).toBe(
+      'pending',
+    );
+    expect(aiFeatureState(empty, isReportRow, 'failed', true, { status: 'waiting' })).toBe(
+      'pending',
+    );
+  });
+});
+
 describe('aiFeatureState', () => {
   it('stops saying "generating" once the transcript itself has failed', () => {
     const none = { kind: 'http-error', status: 404 } as const;
