@@ -800,7 +800,8 @@ const t = useTranslations(lang);
       if (offer.regulatory_requirement) {
         const flag = document.createElement('span');
         flag.className = 'block text-xs text-warn';
-        flag.textContent = `${t('phone.numbers.regulatory')}: ${offer.regulatory_requirement}`;
+        // What exactly is listed above the offers; the server's field only says that some is.
+        flag.textContent = t('phone.numbers.regulatory');
         left.appendChild(flag);
       }
 
