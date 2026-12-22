@@ -1057,7 +1057,16 @@
       "showReleased": "Mostrar números liberados",
       "totalNow": "A pagar ahora: {amount} (primer mes + alta)",
       "terms": "Se renueva cada mes con tus créditos hasta que lo detengas; detenerlo mantiene la línea hasta el fin del periodo pagado. El identificador de llamada saliente funciona cuando el número se verifica.",
-      "confirmBuy": "¿Comprar {number}? Se cobran {amount} ahora y luego {monthly} cada mes hasta que detengas la renovación."
+      "confirmBuy": "¿Comprar {number}? Se cobran {amount} ahora y luego {monthly} cada mes hasta que detengas la renovación.",
+      "kindMobile": "Móvil",
+      "beforeBuying": "Antes de comprar",
+      "documents": "Documentos que se te pedirán",
+      "documentsNone": "Este tipo de número no requiere documentos.",
+      "documentsUnknown": "No pudimos comprobar qué documentos hacen falta. Es posible que se te pidan después de comprar.",
+      "porting": "Trasladar un número desde o hacia otro operador aún no está disponible aquí.",
+      "sms": "SMS",
+      "emergency": "Llamadas de emergencia",
+      "unknown": "no indicado"
     },
     "routing": {
       "answer": "Responder",

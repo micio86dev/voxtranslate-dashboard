@@ -1702,6 +1702,9 @@ export interface VoipNumberOffer {
   total_due_now?: string;
   currency: string;
   regulatory_requirement: string | null;
+  /** null or absent = the carrier did not say, which is not a "no". */
+  sms?: boolean | null;
+  emergency?: boolean | null;
 }
 
 export interface NumberSearchQuery {
@@ -1714,7 +1717,7 @@ export interface NumberSearchQuery {
 export function searchVoipNumbers(
   orgId: string,
   q: NumberSearchQuery,
-): Promise<ApiResult<{ offers: VoipNumberOffer[] }>> {
+): Promise<ApiResult<{ offers: VoipNumberOffer[]; required_documents?: string[] | null }>> {
   const params = new URLSearchParams({ country: q.country });
   if (q.areaCode) params.set('area_code', q.areaCode);
   if (q.kind) params.set('kind', q.kind);
@@ -1734,7 +1737,13 @@ export function searchVoipNumbers(
  */
 export function buyVoipNumber(
   orgId: string,
-  body: { e164: string; country: string; area_code?: string; purchase_key: string },
+  body: {
+    e164: string;
+    country: string;
+    area_code?: string;
+    kind?: string;
+    purchase_key: string;
+  },
 ): Promise<
   ApiResult<{ id: string; e164: string; status: string; monthly: string; setup: string }>
 > {
