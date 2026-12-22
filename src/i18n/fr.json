@@ -1142,7 +1142,21 @@
       "other": "Plateforme et médias",
       "total": "Total par minute"
     },
-    "engineMigrated": "Votre niveau par défaut était Enhanced, indisponible pour les appels téléphoniques. C’est maintenant Standard ; modifiez-le dans les réglages Téléphone si vous préférez Premium."
+    "engineMigrated": "Votre niveau par défaut était Enhanced, indisponible pour les appels téléphoniques. C’est maintenant Standard ; modifiez-le dans les réglages Téléphone si vous préférez Premium.",
+    "carrier": {
+      "title": "Détails de l’opérateur",
+      "provider": "Opérateur",
+      "legs": "Identifiants d’appel de l’opérateur",
+      "started": "Début",
+      "answered": "Décroché",
+      "ended": "Fin",
+      "hangup": "Cause de raccrochage",
+      "sip": "Code SIP",
+      "billed": "Facturé par l’opérateur",
+      "costNote": "Tarification de l’opérateur",
+      "costNotExposed": "L’opérateur n’a pas encore exposé la tarification de cet appel",
+      "costWaiting": "En attente de la tarification par l’opérateur"
+    }
   },
   "live": {
     "nav": "Live Connect",

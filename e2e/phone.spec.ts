@@ -851,6 +851,13 @@ test('the call detail page shows what was charged and never our margin', async (
         transcription_status: 'ready',
         consent_status: 'granted',
         project_id: null,
+        provider: 'telnyx',
+        provider_region: 'eu-frankfurt',
+        provider_leg_ids: ['v3:abc123'],
+        answered_at: '2026-09-01T10:00:05Z',
+        hangup_cause: 'normal_clearing',
+        sip_code: 200,
+        billed_sec: 100,
       }),
     }),
   );
@@ -859,6 +866,14 @@ test('the call detail page shows what was charged and never our margin', async (
   await expect(page.locator('#recipient')).toHaveText('+8613800138000');
   await expect(page.locator('#credits')).toHaveText('$1.20');
   await expect(page.locator('#consent')).toHaveText(/consent given/i);
+
+  // What the carrier reported, for a ticket with the carrier — and no raw key anywhere.
+  await expect(page.locator('#carrier-provider')).toHaveText('telnyx · eu-frankfurt');
+  await expect(page.locator('#carrier-legs')).toHaveText('v3:abc123');
+  await expect(page.locator('#carrier-hangup')).toHaveText('normal_clearing');
+  await expect(page.locator('#carrier-sip')).toHaveText('200');
+  await expect(page.locator('#carrier-billed')).toHaveText('100 s');
+  await expect(page.locator('#carrier')).not.toContainText('phone.carrier');
 
   // The conversation is linked, not re-implemented: history/detail already renders the
   // transcript, its translation, the recording and the exports for this session.
