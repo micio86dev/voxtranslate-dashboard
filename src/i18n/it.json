@@ -1063,7 +1063,8 @@
       "seconds": "secondi",
       "strangerLanguage": "Lingua per chi non conosciamo",
       "title": "Quando qualcuno chiama",
-      "voicemail": "Registra un messaggio"
+      "voicemail": "Registra un messaggio",
+      "forwardUnsupported": "L’inoltro non è ancora disponibile: se nessuno risponde, il chiamante viene rilasciato e la chiamata risulta persa. Scegli la segreteria per raccogliere un messaggio."
     },
     "analytics": {
       "adminOnly": "La spesa telefonica è visibile a proprietari e amministratori.",

@@ -1063,7 +1063,8 @@
       "seconds": "seconds",
       "strangerLanguage": "Language for callers we do not know",
       "title": "When somebody calls",
-      "voicemail": "Take a message"
+      "voicemail": "Take a message",
+      "forwardUnsupported": "Forwarding is not available yet: when nobody answers, the caller is released and the call is listed as missed. Pick voicemail to take a message instead."
     },
     "analytics": {
       "adminOnly": "Phone spending is visible to owners and admins.",

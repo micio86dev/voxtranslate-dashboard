@@ -97,6 +97,9 @@ const t = useTranslations(lang);
           <div id="forward-box" class="hidden">
             <label for="forward-to" class="label">{t('phone.routing.forwardTo')}</label>
             <input id="forward-to" class="field" placeholder={t('phone.numberPh')} />
+            <p id="forward-unsupported" class="mt-1 text-xs text-warn" role="note">
+              {t('phone.routing.forwardUnsupported')}
+            </p>
           </div>
         </div>
 

@@ -1063,7 +1063,8 @@
       "seconds": "segundos",
       "strangerLanguage": "Idioma para quien no conocemos",
       "title": "Cuando alguien llama",
-      "voicemail": "Grabar un mensaje"
+      "voicemail": "Grabar un mensaje",
+      "forwardUnsupported": "El desvío aún no está disponible: si nadie contesta, se libera al llamante y la llamada figura como perdida. Elige el buzón de voz para recibir un mensaje."
     },
     "analytics": {
       "adminOnly": "El gasto telefónico lo ven propietarios y administradores.",

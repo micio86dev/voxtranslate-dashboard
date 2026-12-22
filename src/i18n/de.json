@@ -1063,7 +1063,8 @@
       "seconds": "Sekunden",
       "strangerLanguage": "Sprache für unbekannte Anrufer",
       "title": "Wenn jemand anruft",
-      "voicemail": "Nachricht aufnehmen"
+      "voicemail": "Nachricht aufnehmen",
+      "forwardUnsupported": "Die Weiterleitung ist noch nicht verfügbar: Wenn niemand abnimmt, wird der Anrufer getrennt und der Anruf als verpasst geführt. Wählen Sie die Mailbox, um eine Nachricht aufzunehmen."
     },
     "analytics": {
       "adminOnly": "Telefonkosten sehen Inhaber und Administratoren.",
