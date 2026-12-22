@@ -94,6 +94,7 @@ const OUTCOMES: Record<string, string> = {
   time_limit: 'limit',
   max_duration_reached: 'limit',
   credits_exhausted: 'credits',
+  unmapped: 'unknown',
 };
 
 /** How a call ended, in the reader's language; the code itself, as words, if it is new. */

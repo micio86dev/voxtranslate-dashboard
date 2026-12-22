@@ -731,6 +731,7 @@
     "aiNeedsTranscript": "AI analysis needs transcription.",
     "estimate": "Estimated cost",
     "perMinute": "per minute",
+    "startedMinute": "Reaching the destination and carrying the audio ({network}) are charged for every minute started. The rest is charged by the second.",
     "forMinutes": "for {minutes} min",
     "balance": "Available credits",
     "reserve": "Credits held while the call runs",
@@ -930,6 +931,7 @@
       "summaryHint": "The AI summary and sentiment analysis, when available, are shown together with the transcript.",
       "aiNotRequested": "AI summary and sentiment were not requested for this call.",
       "chargeMath": "{seconds} s come to {exact}, rounded up to {credits} credits.",
+      "chargeMathMinutes": "{seconds} s: {minutes} min started × {network} for the network, plus {rest} by the second. Total {exact}, rounded up to {credits} credits.",
       "testCall": "Test call: leave it out of the analytics"
     },
     "videoHint": "Copy the link and send it to the person you are calling. It works for 15 minutes.",
@@ -1273,6 +1275,7 @@
       "privacy": "Privacy Policy"
     },
     "outcome": {
+      "unknown": "Reason not reported",
       "ended": "Ended normally",
       "cancelled": "Cancelled before an answer",
       "busy": "Line busy",

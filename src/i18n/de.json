@@ -731,6 +731,7 @@
     "aiNeedsTranscript": "Die KI-Analyse benötigt die Transkription.",
     "estimate": "Geschätzte Kosten",
     "perMinute": "pro Minute",
+    "startedMinute": "Die Verbindung zum Ziel und die Audioübertragung ({network}) werden pro angefangene Minute berechnet. Der Rest wird sekundengenau berechnet.",
     "forMinutes": "für {minutes} Min.",
     "balance": "Verfügbare Credits",
     "reserve": "Während des Anrufs zurückgehaltene Credits",
@@ -930,6 +931,7 @@
       "summaryHint": "Die KI-Zusammenfassung und die Stimmungsanalyse werden, sofern verfügbar, zusammen mit der Abschrift angezeigt.",
       "aiNotRequested": "Für diesen Anruf wurden weder eine KI-Zusammenfassung noch eine Stimmungsanalyse angefordert.",
       "chargeMath": "{seconds} s ergeben {exact}, aufgerundet auf {credits} Guthabenpunkte.",
+      "chargeMathMinutes": "{seconds} s: {minutes} angefangene Min. × {network} für das Netz, plus {rest} sekundengenau. Summe {exact}, aufgerundet auf {credits} Guthabenpunkte.",
       "testCall": "Testanruf: aus den Statistiken ausschließen"
     },
     "videoHint": "Kopieren Sie den Link und senden Sie ihn der angerufenen Person. Er gilt 15 Minuten.",
@@ -1273,6 +1275,7 @@
       "privacy": "Datenschutzerklärung"
     },
     "outcome": {
+      "unknown": "Grund nicht angegeben",
       "ended": "Normal beendet",
       "cancelled": "Vor der Annahme abgebrochen",
       "busy": "Leitung besetzt",
