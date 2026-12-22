@@ -916,8 +916,6 @@
       "aiNotRequested": "AI summary and sentiment were not requested for this call.",
       "chargeMath": "{seconds} s come to {exact}, rounded up to {credits} credits."
     },
-    "join": "Join the call",
-    "joinHint": "Opens the call in the VoxTranslate app, where your microphone and the translated audio are.",
     "videoHint": "Copy the link and send it to the person you are calling. It works for 15 minutes.",
     "videoCopied": "Link copied",
     "videoUnavailable": "Video is not available on this call.",
@@ -1209,8 +1207,40 @@
       "costWaiting": "Waiting for the carrier to rate the call",
       "costNoRecord": "The carrier has no record of this call’s cost"
     },
-    "micBlocked": "The microphone is blocked for this site, so the other person would not hear you. Allow it from the lock icon in the address bar, then call again.",
-    "aiSentiment": "AI sentiment"
+    "aiSentiment": "AI sentiment",
+    "mic": {
+      "title": "Microphone",
+      "test": "Test microphone",
+      "level": "Microphone level",
+      "hint": "You speak and listen here, in this page. Your browser will ask for the microphone.",
+      "ready": "Your microphone works. Speak: the bar should move.",
+      "needed": "The call was not placed: your microphone is not ready, so the other person would not hear you.",
+      "blocked": "The microphone is blocked for this site. Open the lock icon in the address bar, allow the microphone, then try again.",
+      "missing": "No microphone was found. Connect one, then try again.",
+      "busy": "Another app is using the microphone. Close it, then try again.",
+      "unsupported": "This browser cannot use a microphone here. Try an up-to-date Chrome, Edge, Firefox or Safari."
+    },
+    "room": {
+      "connecting": "Connecting you to the call…",
+      "live": "You are connected. Speak normally: you are translated as you talk.",
+      "muted": "You are muted. The other person cannot hear you.",
+      "reconnecting": "You are not connected: the other person cannot hear you. Reconnecting…",
+      "ended": "The call has ended.",
+      "lost": "You are no longer connected to the call.",
+      "notMember": "Only members of this organisation can join this call.",
+      "consentRequired": "Confirm the terms below to speak on this call.",
+      "signInAgain": "Your session has expired. Sign in again to speak on this call.",
+      "mute": "Mute",
+      "unmute": "Unmute",
+      "you": "You",
+      "them": "Other person",
+      "transcript": "Live transcript",
+      "consentText": "To speak in a VoxTranslate conversation you must be 18 or older and accept the Terms of Service and the Privacy Policy.",
+      "consentAccept": "I am 18 or older and I accept",
+      "leaveWarning": "You are on a call. Leaving this page ends it. Leave?",
+      "terms": "Terms of Service",
+      "privacy": "Privacy Policy"
+    }
   },
   "live": {
     "nav": "Live Connect",

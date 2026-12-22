@@ -916,8 +916,6 @@
       "aiNotRequested": "Le résumé IA et l'analyse de sentiment n'ont pas été demandés pour cet appel.",
       "chargeMath": "{seconds} s représentent {exact}, arrondis au supérieur à {credits} crédits."
     },
-    "join": "Rejoindre l'appel",
-    "joinHint": "Ouvre l'appel dans l'application VoxTranslate, où se trouvent votre micro et l'audio traduit.",
     "videoHint": "Copiez le lien et envoyez-le à la personne que vous appelez. Il est valable 15 minutes.",
     "videoCopied": "Lien copié",
     "videoUnavailable": "La vidéo n'est pas disponible pour cet appel.",
@@ -1209,8 +1207,40 @@
       "costWaiting": "En attente de la tarification par l’opérateur",
       "costNoRecord": "L’opérateur n’a aucune trace du coût de cet appel"
     },
-    "micBlocked": "Le micro est bloqué pour ce site, l’autre personne ne vous entendrait pas. Autorisez-le depuis l’icône de cadenas dans la barre d’adresse, puis rappelez.",
-    "aiSentiment": "Sentiment IA"
+    "aiSentiment": "Sentiment IA",
+    "mic": {
+      "title": "Micro",
+      "test": "Tester le micro",
+      "level": "Niveau du micro",
+      "hint": "Vous parlez et écoutez ici, sur cette page. Votre navigateur demandera l’accès au micro.",
+      "ready": "Votre micro fonctionne. Parlez : la barre devrait bouger.",
+      "needed": "L’appel n’a pas été lancé : votre micro n’est pas prêt, l’autre personne ne vous entendrait pas.",
+      "blocked": "Le micro est bloqué pour ce site. Ouvrez l’icône de cadenas dans la barre d’adresse, autorisez le micro, puis réessayez.",
+      "missing": "Aucun micro trouvé. Branchez-en un, puis réessayez.",
+      "busy": "Une autre application utilise le micro. Fermez-la, puis réessayez.",
+      "unsupported": "Ce navigateur ne peut pas utiliser de micro ici. Essayez une version à jour de Chrome, Edge, Firefox ou Safari."
+    },
+    "room": {
+      "connecting": "Connexion à l’appel…",
+      "live": "Vous êtes en ligne. Parlez normalement : vous êtes traduit au fur et à mesure.",
+      "muted": "Votre micro est coupé. L’autre personne ne vous entend pas.",
+      "reconnecting": "Connexion perdue : l’autre personne ne vous entend pas. Reconnexion…",
+      "ended": "L’appel est terminé.",
+      "lost": "Vous n’êtes plus connecté à l’appel.",
+      "notMember": "Seuls les membres de cette organisation peuvent rejoindre cet appel.",
+      "consentRequired": "Confirmez les conditions ci-dessous pour parler dans cet appel.",
+      "signInAgain": "Votre session a expiré. Reconnectez-vous pour parler dans cet appel.",
+      "mute": "Couper le micro",
+      "unmute": "Rétablir le micro",
+      "you": "Vous",
+      "them": "Autre personne",
+      "transcript": "Transcription en direct",
+      "consentText": "Pour parler dans une conversation VoxTranslate, vous devez avoir au moins 18 ans et accepter les Conditions d’utilisation et la Politique de confidentialité.",
+      "consentAccept": "J’ai au moins 18 ans et j’accepte",
+      "leaveWarning": "Vous êtes en appel. Quitter cette page y met fin. Quitter ?",
+      "terms": "Conditions d’utilisation",
+      "privacy": "Politique de confidentialité"
+    }
   },
   "live": {
     "nav": "Live Connect",

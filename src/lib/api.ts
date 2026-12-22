@@ -2389,6 +2389,11 @@ export function getMe(): Promise<ApiResult<MeProfile>> {
   return request('GET', '/api/user/me');
 }
 
+/** Confirm 18+ and the current terms: what any room asks of a person before they speak in it. */
+export function acceptTerms(): Promise<ApiResult<{ consent_given: boolean }>> {
+  return request('POST', '/api/user/consent', { age_confirmed: true });
+}
+
 export interface ServerVersion {
   version: string;
   commit: string;
