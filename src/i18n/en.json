@@ -715,7 +715,7 @@
     "contact": "Contact name (optional)",
     "record": "Record this call",
     "transcribe": "Transcribe this call",
-    "aiAnalysis": "AI summary and sentiment",
+    "aiAnalysis": "AI summary",
     "aiNeedsTranscript": "AI analysis needs transcription.",
     "estimate": "Estimated cost",
     "perMinute": "per minute",
@@ -887,7 +887,8 @@
       "retentionDays": "Keep recordings for (days)",
       "retentionHint": "0 keeps them until you delete them. Older recordings are removed automatically.",
       "engineNotice": "Your default tier was {from}, which is not available for phone calls. It is now {to}, so calls keep their usual price. Choose Premium here if you prefer it.",
-      "engineNoticeOk": "Got it"
+      "engineNoticeOk": "Got it",
+      "aiSentiment": "Allow AI sentiment analysis"
     },
     "detail": {
       "title": "Call detail",
@@ -1187,7 +1188,8 @@
       "costNotExposed": "The carrier has not exposed this call’s rating yet",
       "costWaiting": "Waiting for the carrier to rate the call"
     },
-    "micBlocked": "The microphone is blocked for this site, so the other person would not hear you. Allow it from the lock icon in the address bar, then call again."
+    "micBlocked": "The microphone is blocked for this site, so the other person would not hear you. Allow it from the lock icon in the address bar, then call again.",
+    "aiSentiment": "AI sentiment"
   },
   "live": {
     "nav": "Live Connect",

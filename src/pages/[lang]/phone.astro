@@ -119,6 +119,10 @@ const t = useTranslations(lang);
               >{t('phone.aiNeedsTranscript')}</span
             >
           </label>
+          <label class="flex items-center gap-2 text-sm">
+            <input id="opt-sentiment" type="checkbox" class="checkbox" />
+            {t('phone.aiSentiment')}
+          </label>
         </fieldset>
 
         <!-- What the RECIPIENT will hear, shown before the call so nobody is surprised. -->
@@ -335,6 +339,7 @@ const t = useTranslations(lang);
     const optRecord = $<HTMLInputElement>('opt-record');
     const optTranscribe = $<HTMLInputElement>('opt-transcribe');
     const optAi = $<HTMLInputElement>('opt-ai');
+    const optSentiment = $<HTMLInputElement>('opt-sentiment');
     const aiHint = $('ai-hint');
     const rate = $('rate');
     const balance = $('balance');
@@ -474,6 +479,8 @@ const t = useTranslations(lang);
       const ok = !!optTranscribe?.checked;
       if (optAi) optAi.disabled = !ok;
       if (!ok && optAi) optAi.checked = false;
+      if (optSentiment) optSentiment.disabled = !ok;
+      if (!ok && optSentiment) optSentiment.checked = false;
       aiHint?.classList.toggle('hidden', ok);
     }
 
@@ -506,7 +513,9 @@ const t = useTranslations(lang);
         caller_id: callerIdSel?.value || null,
         record: !!optRecord?.checked,
         transcribe: !!optTranscribe?.checked,
-        ai_analysis: !!optAi?.checked,
+        ai_analysis: !!optAi?.checked || !!optSentiment?.checked,
+        ai_summary: !!optAi?.checked,
+        ai_sentiment: !!optSentiment?.checked,
       });
       // Typing races the network; only the newest answer may paint.
       if (seq !== quoteSeq) return;
@@ -762,7 +771,7 @@ const t = useTranslations(lang);
       window.clearTimeout(debounce);
       debounce = window.setTimeout(refreshQuote, 350);
     });
-    for (const el of [optRecord, optTranscribe, optAi]) {
+    for (const el of [optRecord, optTranscribe, optAi, optSentiment]) {
       el?.addEventListener('change', () => {
         syncAi();
         void refreshQuote();
@@ -860,7 +869,9 @@ const t = useTranslations(lang);
         caller_id: callerIdSel?.value || null,
         record: !!optRecord?.checked,
         transcribe: !!optTranscribe?.checked,
-        ai_analysis: !!optAi?.checked,
+        ai_analysis: !!optAi?.checked || !!optSentiment?.checked,
+        ai_summary: !!optAi?.checked,
+        ai_sentiment: !!optSentiment?.checked,
       });
 
       dialInFlight = false;

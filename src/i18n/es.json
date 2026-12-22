@@ -715,7 +715,7 @@
     "contact": "Nombre del contacto (opcional)",
     "record": "Grabar esta llamada",
     "transcribe": "Transcribir esta llamada",
-    "aiAnalysis": "Resumen de IA y sentimiento",
+    "aiAnalysis": "Resumen de IA",
     "aiNeedsTranscript": "El análisis de IA necesita la transcripción.",
     "estimate": "Coste estimado",
     "perMinute": "por minuto",
@@ -887,7 +887,8 @@
       "retentionDays": "Conservar las grabaciones durante (días)",
       "retentionHint": "0 las conserva hasta que las elimines. Las grabaciones más antiguas se eliminan automáticamente.",
       "engineNotice": "Tu nivel predeterminado era {from}, que no está disponible para llamadas telefónicas. Ahora es {to}, así que las llamadas mantienen su precio habitual. Elige Premium aquí si lo prefieres.",
-      "engineNoticeOk": "Entendido"
+      "engineNoticeOk": "Entendido",
+      "aiSentiment": "Permitir el análisis de sentimiento de IA"
     },
     "detail": {
       "title": "Detalle de la llamada",
@@ -1187,7 +1188,8 @@
       "costNotExposed": "El operador aún no ha expuesto la tarificación de esta llamada",
       "costWaiting": "Esperando a que el operador tarifique la llamada"
     },
-    "micBlocked": "El micrófono está bloqueado para este sitio, así que la otra persona no te oiría. Permítelo desde el icono del candado en la barra de direcciones y vuelve a llamar."
+    "micBlocked": "El micrófono está bloqueado para este sitio, así que la otra persona no te oiría. Permítelo desde el icono del candado en la barra de direcciones y vuelve a llamar.",
+    "aiSentiment": "Sentimiento de IA"
   },
   "live": {
     "nav": "Live Connect",
