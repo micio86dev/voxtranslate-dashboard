@@ -741,6 +741,23 @@ test('an unparseable number is reported before any language problem', async ({ p
   await expect(page.locator('#call-error')).toBeHidden();
 });
 
+test('a recording this service cannot make cannot be ticked, and says why before the call', async ({
+  page,
+}) => {
+  await signIn(page);
+  await stubApi(page, {
+    settingsExtra: { capture_available: { recording: false, transcription: true } },
+  });
+  await page.goto('/en/phone/');
+  await expect(page.locator('#opt-record')).toBeDisabled();
+  await expect(page.locator('#opt-record')).not.toBeChecked();
+  await expect(page.locator('#record-why')).toContainText(/not available/i);
+  await expect(page.locator('#opt-transcribe')).toBeEnabled();
+  // And the admin who turns it on is told it will not take effect here.
+  await page.goto('/en/phone/settings/');
+  await expect(page.locator('#recording-unavailable')).toBeVisible();
+});
+
 test('a blocked microphone stops the call before it rings, and says how to fix it', async ({
   page,
 }) => {

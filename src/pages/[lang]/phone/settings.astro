@@ -112,6 +112,9 @@ const t = useTranslations(lang);
         <input id="recording" type="checkbox" class="checkbox" />
         {t('phone.settings.recording')}
       </label>
+      <p id="recording-unavailable" class="hidden text-xs text-warn">
+        {t('phone.settings.recordingUnavailable')}
+      </p>
       <label class="flex items-center gap-2 text-sm">
         <input id="transcription" type="checkbox" class="checkbox" />
         {t('phone.settings.transcription')}
@@ -260,6 +263,11 @@ const t = useTranslations(lang);
       if (consent) consent.value = s.consent_policy;
       if (refused) refused.value = s.consent_refused_action;
       if (recording) recording.checked = s.recording_enabled;
+      // The choice is kept, but it does nothing here until the deployment allows it.
+      $('recording-unavailable')?.classList.toggle(
+        'hidden',
+        s.capture_available?.recording !== false,
+      );
       if (transcription) transcription.checked = s.transcription_enabled;
       // `ai-analysis` is the SUMMARY switch now; an older server only has the combined one.
       if (aiAnalysis) aiAnalysis.checked = s.ai_summary_enabled ?? s.ai_analysis_enabled;

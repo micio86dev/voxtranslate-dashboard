@@ -854,7 +854,9 @@
       "recording_delete_failed": "No se pudo eliminar la grabación. Inténtalo de nuevo.",
       "forward_not_supported": "El desvío aún no está disponible, así que se liberó al llamante.",
       "outside_business_hours": "Fuera del horario de atención.",
-      "bad_retention": "El periodo de conservación debe estar entre 0 y 3650 días."
+      "bad_retention": "El periodo de conservación debe estar entre 0 y 3650 días.",
+      "recording_unavailable_organization": "La grabación está desactivada para tu organización. Actívala en los ajustes del teléfono o llama sin grabar.",
+      "recording_unavailable_deployment": "La grabación no está disponible en este servicio ahora mismo. Llama sin grabar."
     },
     "settings": {
       "title": "Ajustes de llamadas telefónicas",
@@ -889,7 +891,8 @@
       "retentionHint": "0 las conserva hasta que las elimines. Las grabaciones más antiguas se eliminan automáticamente.",
       "engineNotice": "Tu nivel predeterminado era {from}, que no está disponible para llamadas telefónicas. Ahora es {to}, así que las llamadas mantienen su precio habitual. Elige Premium aquí si lo prefieres.",
       "engineNoticeOk": "Entendido",
-      "aiSentiment": "Permitir el análisis de sentimiento de IA"
+      "aiSentiment": "Permitir el análisis de sentimiento de IA",
+      "recordingUnavailable": "La grabación no está disponible en este servicio ahora mismo, sea cual sea la opción elegida aquí."
     },
     "detail": {
       "title": "Detalle de la llamada",
@@ -1150,7 +1153,12 @@
         "not_requested": "No solicitada para esta llamada.",
         "org_disabled": "Desactivada para tu organización.",
         "deployment_disabled": "No disponible en este entorno.",
-        "unknown": "No se registró ningún motivo (llamada anterior a este seguimiento)."
+        "unknown": "No se registró ningún motivo (llamada anterior a este seguimiento).",
+        "consent_declined": "La otra persona no dio su consentimiento.",
+        "consent_timeout": "La otra persona no respondió a la pregunta de consentimiento.",
+        "announcement_failed": "No se pudo reproducir el aviso, así que no se guardó nada.",
+        "not_answered": "La llamada no fue contestada.",
+        "not_started": "La llamada terminó antes de que pudiera empezar."
       },
       "recordingFailed": "El proveedor no pudo grabar esta llamada.",
       "recordingDeleted": "La grabación fue eliminada.",
@@ -1166,7 +1174,10 @@
         "retryError": "No se pudo reiniciar."
       },
       "summary": "Resumen de IA",
-      "sentiment": "Sentimiento de IA"
+      "sentiment": "Sentimiento de IA",
+      "recordingNotDelivered": "La grabación se inició, pero el operador nunca entregó el archivo.",
+      "rebuild": "Transcribir desde la grabación",
+      "rebuildError": "No se pudo reconstruir la transcripción."
     },
     "keypadFailed": "No se pudo enviar la tecla. Es posible que la llamada haya terminado.",
     "callerShown": "El destinatario verá {n}",
