@@ -9,6 +9,8 @@ export function getStaticPaths() {
 
 const lang = isLocale(Astro.params.lang) ? Astro.params.lang : DEFAULT_LOCALE;
 const t = useTranslations(lang);
+/** The legal pages live with the call app. */
+const appUrl = import.meta.env.PUBLIC_APP_URL || 'https://app.voxtranslate.app';
 ---
 
 <BaseLayout lang={lang} title={t('phone.title')} chrome>
@@ -135,6 +137,64 @@ const t = useTranslations(lang);
         </div>
 
         <!--
+          The microphone, settled before anybody's phone rings: a call placed with it blocked
+          rings a real person and then says nothing to them.
+        -->
+        <div id="mic-box" class="rounded-lg border border-line bg-base p-3 text-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="mic-device" class="font-medium">{t('phone.mic.title')}</label>
+            <button id="mic-test" type="button" class="btn-ghost text-xs"
+              >{t('phone.mic.test')}</button
+            >
+          </div>
+          <select id="mic-device" class="field mt-2 hidden"></select>
+          <div
+            id="mic-meter"
+            class="mt-2 hidden h-2 overflow-hidden rounded bg-line"
+            role="meter"
+            aria-label={t('phone.mic.level')}
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+          >
+            <div id="mic-level" class="h-full bg-brand" style="width:0%"></div>
+          </div>
+          <p id="mic-status" class="mt-1 text-xs text-muted" role="status">{t('phone.mic.hint')}</p>
+        </div>
+
+        <!-- The operator's side of a live call: heard, muted, or not connected at all. -->
+        <div id="room-box" class="hidden rounded-lg border border-line bg-base p-3 text-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p id="room-status" class="font-medium" role="status" aria-live="polite"></p>
+            <button id="mute" type="button" class="btn-ghost text-xs" aria-pressed="false"
+              >{t('phone.room.mute')}</button
+            >
+          </div>
+          <div id="room-consent" class="mt-2 hidden">
+            <p class="text-xs text-muted">{t('phone.room.consentText')}</p>
+            <p class="mt-1 flex gap-3 text-xs">
+              <a class="underline" href={`${appUrl}/terms`} target="_blank" rel="noopener"
+                >{t('phone.room.terms')}</a
+              >
+              <a class="underline" href={`${appUrl}/privacy`} target="_blank" rel="noopener"
+                >{t('phone.room.privacy')}</a
+              >
+            </p>
+            <button id="room-consent-ok" type="button" class="btn-primary mt-2 text-xs"
+              >{t('phone.room.consentAccept')}</button
+            >
+          </div>
+          <h3 class="mt-3 text-xs font-semibold text-muted">{t('phone.room.transcript')}</h3>
+          <ol
+            id="captions"
+            class="mt-1 grid max-h-64 gap-2 overflow-y-auto"
+            role="log"
+            aria-live="polite"
+          >
+          </ol>
+        </div>
+
+        <!--
           The keypad, for "press 2 for…". Only while a call is connected; each key is one
           request, so a menu that listens for a key gets it when it is pressed.
         -->
@@ -156,21 +216,11 @@ const t = useTranslations(lang);
         <div class="flex flex-wrap items-center gap-3">
           <button id="call" type="submit" class="btn-primary">{t('phone.call')}</button>
           <button id="end" type="button" class="btn-ghost hidden">{t('phone.end')}</button>
-          <!--
-            The dashboard places the call; the app carries the audio. Microphone capture,
-            translated playback and subtitles have lived there since the beginning, and a
-            second implementation of the hardest part of the product is not worth saving
-            one tab. Opened in a new tab so hanging up here stays available.
-          -->
-          <a id="join" class="btn-ghost hidden" target="_blank" rel="noopener" href="#"
-            >{t('phone.join')}</a
-          >
           <button id="video" type="button" class="btn-ghost hidden"
             >{t('phone.upgradeVideo')}</button
           >
           <span id="phase" class="badge"></span>
         </div>
-        <p id="join-hint" class="hidden text-xs text-muted">{t('phone.joinHint')}</p>
         <!--
           The link is shown rather than sent: the recipient is on a telephone and there is
           no channel from here to them. The caller is already talking to the person.
@@ -238,6 +288,14 @@ const t = useTranslations(lang);
 </BaseLayout>
 
 <script>
+  import { API_BASE, getToken, getUser } from '../../lib/auth';
+  import { micProblem, micProblemKey, PhoneMic } from '../../scripts/phone-mic';
+  import {
+    PhoneRoom,
+    roomRefusalKey,
+    type Caption,
+    type RoomStatus,
+  } from '../../scripts/phone-room';
   import { captureBlock } from '../../scripts/phone-capture';
   import { renderBreakdownInto } from '../../scripts/price-breakdown';
   import { onPage } from '../../scripts/nav';
@@ -245,6 +303,7 @@ const t = useTranslations(lang);
   import {
     currentOrgId,
     dialVoipCall,
+    acceptTerms,
     getEngines,
     getLanguageCatalogue,
     getVoipCalls,
@@ -266,12 +325,10 @@ const t = useTranslations(lang);
     canHangUp,
     canSubmitDial,
     nextAttemptKey,
-    canJoin,
     disclosureSummaryKey,
     formatCredits,
     formatDuration,
     isTerminal,
-    operatorJoinUrl,
     looksDialable,
     normaliseDestination,
     phaseFromStatus,
@@ -343,8 +400,6 @@ const t = useTranslations(lang);
         }
       });
     });
-    const joinLink = $<HTMLAnchorElement>('join');
-    const joinHint = $('join-hint');
     const videoBtn = $<HTMLButtonElement>('video');
     const videoBox = $('video-box');
     const videoUrl = $<HTMLInputElement>('video-url');
@@ -371,9 +426,171 @@ const t = useTranslations(lang);
     let activeRoom: string | null = null;
     let poll: number | undefined;
 
-    // Where the app lives. Same default as the header's link, so one deployment cannot end
-    // up pointing the two at different origins.
-    const APP_URL = import.meta.env.PUBLIC_APP_URL || 'https://app.voxtranslate.app';
+    // ---- the operator's own side of the call ------------------------------------------
+    const mic = new PhoneMic();
+    let operator: PhoneRoom | null = null;
+    const micSelect = $<HTMLSelectElement>('mic-device');
+    const micStatus = $('mic-status');
+    const roomStatus = $('room-status');
+    const muteBtn = $<HTMLButtonElement>('mute');
+    const captions = $('captions');
+
+    function showMicStatus(key: string, bad = false) {
+      if (!micStatus) return;
+      micStatus.textContent = t(key);
+      micStatus.classList.toggle('text-danger', bad);
+      micStatus.classList.toggle('text-muted', !bad);
+    }
+
+    /** Open the microphone, or say what is wrong with it and how to put it right. */
+    async function readyMic(): Promise<MediaStream | null> {
+      let stream: MediaStream;
+      try {
+        stream = await mic.open(micSelect?.value || null);
+      } catch (err) {
+        showMicStatus(micProblemKey(micProblem(err)), true);
+        return null;
+      }
+      const devices = await mic.devices();
+      const current = stream.getAudioTracks()[0]?.getSettings().deviceId ?? '';
+      micSelect?.replaceChildren(
+        ...devices.map((d) => new Option(d.label || t('phone.mic.title'), d.id)),
+      );
+      if (micSelect) micSelect.value = current;
+      micSelect?.classList.toggle('hidden', devices.length < 2);
+      const bar = $('mic-level');
+      const meter = $('mic-meter');
+      meter?.classList.remove('hidden');
+      mic.meter((level) => {
+        if (bar) bar.style.width = `${level}%`;
+        meter?.setAttribute('aria-valuenow', String(level));
+      });
+      showMicStatus('phone.mic.ready');
+      return stream;
+    }
+
+    function closeMic() {
+      mic.close();
+      $('mic-meter')?.classList.add('hidden');
+      showMicStatus('phone.mic.hint');
+    }
+
+    $('mic-test')?.addEventListener('click', () => void readyMic());
+    micSelect?.addEventListener('change', () => void readyMic());
+
+    let interim: HTMLElement | null = null;
+    function showCaption(c: Caption) {
+      if (!captions) return;
+      const line = interim ?? document.createElement('li');
+      const who = document.createElement('span');
+      who.className = 'text-xs font-semibold text-brand';
+      who.textContent = t(c.who === 'you' ? 'phone.room.you' : 'phone.room.them');
+      const text = document.createElement('p');
+      text.className = c.final ? '' : 'text-muted';
+      text.textContent = c.text;
+      line.replaceChildren(who, text);
+      if (c.other) {
+        const other = document.createElement('p');
+        other.className = 'text-xs text-muted';
+        other.textContent = c.other;
+        line.appendChild(other);
+      }
+      if (!interim) captions.appendChild(line);
+      // A partial line is overwritten by the next one; a final one stays.
+      interim = c.final ? null : line;
+      captions.scrollTop = captions.scrollHeight;
+    }
+
+    function onRoomStatus(status: RoomStatus, reason: string | null) {
+      const key: Record<RoomStatus, string> = {
+        connecting: 'phone.room.connecting',
+        live: operator?.isMuted() ? 'phone.room.muted' : 'phone.room.live',
+        reconnecting: 'phone.room.reconnecting',
+        ended: 'phone.room.ended',
+        failed: roomRefusalKey(reason),
+      };
+      if (roomStatus) {
+        roomStatus.textContent = t(key[status]);
+        // Not being heard is the one thing the operator cannot notice by themselves.
+        roomStatus.classList.toggle(
+          'text-danger',
+          status === 'reconnecting' || status === 'failed',
+        );
+      }
+      muteBtn?.classList.toggle('hidden', status !== 'live');
+      $('room-consent')?.classList.toggle('hidden', reason !== 'consent_required');
+    }
+
+    /** Join the call that was just placed, with the microphone already granted. */
+    function joinAsOperator(room: string, stream: MediaStream) {
+      operator?.stop();
+      captions?.replaceChildren();
+      interim = null;
+      $('room-box')?.classList.remove('hidden');
+      operator = new PhoneRoom(
+        {
+          apiBase: API_BASE,
+          token: getToken() ?? '',
+          room,
+          lang: (myLang?.value ?? '').toLowerCase(),
+          engine: tierSel?.value ?? '',
+          name: getUser()?.name ?? '',
+          stream,
+        },
+        { onStatus: onRoomStatus, onCaption: showCaption },
+      );
+      operator.start();
+    }
+
+    function leaveAsOperator() {
+      operator?.stop();
+      operator = null;
+      onRoomStatus('ended', null);
+      closeMic();
+    }
+
+    muteBtn?.addEventListener('click', () => {
+      if (!operator) return;
+      operator.setMuted(!operator.isMuted());
+      const muted = operator.isMuted();
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      muteBtn.textContent = t(muted ? 'phone.room.unmute' : 'phone.room.mute');
+      onRoomStatus('live', null);
+    });
+
+    // The same age and terms confirmation a meeting asks for. Asked for here, never assumed.
+    $('room-consent-ok')?.addEventListener('click', async () => {
+      const ok = await acceptTerms();
+      const stream = ok.ok && activeRoom ? await readyMic() : null;
+      if (activeRoom && stream) joinAsOperator(activeRoom, stream);
+    });
+
+    // Leaving the page leaves the call: the telephone is hung up seconds later.
+    const inCall = () => activeCall !== null && canHangUp(phase);
+    window.addEventListener('beforeunload', (e) => {
+      if (inCall()) e.preventDefault();
+    });
+    document.addEventListener(
+      'click',
+      (e) => {
+        const link = (e.target as HTMLElement | null)?.closest?.('a[href]');
+        if (!link || link.getAttribute('target') === '_blank' || !inCall()) return;
+        if (!window.confirm(t('phone.room.leaveWarning'))) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      },
+      true,
+    );
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        operator?.stop();
+        mic.close();
+        window.clearInterval(poll);
+      },
+      { once: true },
+    );
 
     function setPhase(next: CallPhase) {
       const said = announcement(phase, next, t);
@@ -388,16 +605,6 @@ const t = useTranslations(lang);
       // Keys are only meaningful once the far party is connected.
       $('keypad')?.classList.toggle('hidden', !(next === 'connected'));
 
-      // The join link is offered only while the call is live. Afterwards it would lead
-      // into a room nobody is in, which reads as a broken call rather than a finished one.
-      const href = canJoin(next, activeRoom) ? operatorJoinUrl(APP_URL, org, activeCall) : null;
-      if (joinLink) {
-        if (href) joinLink.setAttribute('href', href);
-        else joinLink.removeAttribute('href');
-        joinLink.classList.toggle('hidden', !href);
-      }
-      joinHint?.classList.toggle('hidden', !href);
-
       // Video is an upgrade to a live call, so it is offered on the same terms as the
       // join link — and withdrawn the moment the call is over, along with the link that
       // was already minted for it.
@@ -406,7 +613,10 @@ const t = useTranslations(lang);
         videoBox?.classList.add('hidden');
         if (videoUrl) videoUrl.value = '';
       }
-      if (isTerminal(next)) activeRoom = null;
+      if (isTerminal(next)) {
+        activeRoom = null;
+        if (operator) leaveAsOperator();
+      }
     }
 
     function showError(el: HTMLElement | null, code: string | null, detail: string | null = null) {
@@ -826,24 +1036,18 @@ const t = useTranslations(lang);
         return;
       }
 
-      // Microphone preflight: a call placed with the microphone blocked rings the other
-      // person and then carries no voice from this side. Said now, with the way out, rather
-      // than discovered mid-call. Only an explicit "denied" blocks; an unknown or prompt
-      // state proceeds, because the browser asks when the call page opens the mic.
-      try {
-        const mic = await navigator.permissions?.query({ name: 'microphone' as PermissionName });
-        if (mic?.state === 'denied') {
-          showKeyed(callError, 'phone.micBlocked');
-          return;
-        }
-      } catch {
-        // Permissions API absent (older Safari): fall through, the call page will ask.
-      }
-
       // One request at a time, and none while a call is live: a double click or a held
       // Enter would otherwise place two calls.
       if (!canSubmitDial(phase, dialInFlight)) return;
       dialInFlight = true;
+      // The permission is asked for now, and nothing is dialled without it.
+      const stream = await readyMic();
+      if (!stream) {
+        dialInFlight = false;
+        showKeyed(callError, 'phone.mic.needed');
+        $('mic-test')?.focus();
+        return;
+      }
       attemptKey = nextAttemptKey(attemptKey, lastAnswered);
       setPhase('preparing');
 
@@ -878,12 +1082,20 @@ const t = useTranslations(lang);
         setPhase('failed');
         showError(callError, code, body?.reason_detail ?? null);
         syncErrorCta(code);
+        closeMic();
         return;
       }
       activeCall = res.data.call_id;
       // Without this the caller is not in the call at all: the engine translates a speaker
       // into the room's OTHER languages, and a room holding only the telephone has none.
       activeRoom = res.data.room ?? null;
+      if (activeRoom) {
+        joinAsOperator(activeRoom, stream);
+      } else {
+        // The phone is ringing and there is nowhere to speak to it from. Say so.
+        $('room-box')?.classList.remove('hidden');
+        onRoomStatus('failed', null);
+      }
       setPhase(phaseFromStatus(res.data.status));
       // The authoritative state comes from the server, which learns it from the provider's
       // webhooks. Nothing here guesses that a call connected.

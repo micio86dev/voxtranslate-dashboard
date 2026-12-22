@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   announcement,
   canHangUp,
-  canJoin,
   disclosureSummaryKey,
   estimateCost,
   formatCredits,
@@ -12,8 +11,6 @@ import {
   isTerminal,
   refusalDetailKey,
   refusedBalance,
-  joinUrl,
-  operatorJoinUrl,
   looksDialable,
   normaliseDestination,
   numberProblem,
@@ -297,43 +294,6 @@ describe('disclosure preview', () => {
   });
 });
 
-describe('joining the room the call happens in', () => {
-  it('builds the app deep link the client already understands', () => {
-    expect(joinUrl('https://app.voxtranslate.app', 'ph-abc123')).toBe(
-      'https://app.voxtranslate.app/?room=ph-abc123',
-    );
-  });
-
-  it('tolerates a trailing slash on the configured base', () => {
-    expect(joinUrl('https://app.voxtranslate.app///', 'ph-abc123')).toBe(
-      'https://app.voxtranslate.app/?room=ph-abc123',
-    );
-  });
-
-  it('returns nothing rather than a link into an empty room', () => {
-    // A call that has ended carries no room. A link built anyway would drop the caller
-    // into a room nobody is in, which reads as a broken call rather than a finished one.
-    expect(joinUrl('https://app.voxtranslate.app', null)).toBeNull();
-    expect(joinUrl('https://app.voxtranslate.app', '')).toBeNull();
-  });
-
-  it('refuses a room name the app would reject', () => {
-    // Mirrors the client's own `parseRoomParam` charset. Validating here as well means a
-    // malformed value produces no link instead of one that silently fails to join.
-    expect(joinUrl('https://app.voxtranslate.app', 'ph abc')).toBeNull();
-    expect(joinUrl('https://app.voxtranslate.app', '../../etc')).toBeNull();
-    expect(joinUrl('https://app.voxtranslate.app', 'a'.repeat(65))).toBeNull();
-  });
-
-  it('offers the action only while the call is live', () => {
-    expect(canJoin('connected', 'ph-abc')).toBe(true);
-    expect(canJoin('ringing', 'ph-abc')).toBe(true);
-    expect(canJoin('completed', 'ph-abc')).toBe(false);
-    expect(canJoin('failed', 'ph-abc')).toBe(false);
-    expect(canJoin('connected', null)).toBe(false);
-  });
-});
-
 describe('numberProblem', () => {
   it('names the same problem the server would name', () => {
     // The server already ships copy for each of these codes (`phone.reason.number_*`),
@@ -455,20 +415,5 @@ describe('one click, one call', () => {
     expect(nextAttemptKey('dial-abc12345', true)).not.toBe('dial-abc12345');
     expect(nextAttemptKey('dial-abc12345', null)).not.toBe('dial-abc12345');
     expect(nextAttemptKey(null, false)).toMatch(/^dial-/);
-  });
-});
-
-describe('operatorJoinUrl', () => {
-  const O = '2b489d19-92c1-4f31-92cf-a84c920ef07c';
-  const C = '70e0f9c3-c64f-45e4-aa2a-b5c9397a6f34';
-  it('links by ids, never by room', () => {
-    expect(operatorJoinUrl('https://app.voxtranslate.app/', O, C)).toBe(
-      `https://app.voxtranslate.app/?phone_org=${O}&phone_call=${C}`,
-    );
-  });
-  it('gives no link without two real ids', () => {
-    expect(operatorJoinUrl('https://app.voxtranslate.app', O, null)).toBeNull();
-    expect(operatorJoinUrl('https://app.voxtranslate.app', 'x', C)).toBeNull();
-    expect(operatorJoinUrl('', O, C)).toBeNull();
   });
 });

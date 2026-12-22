@@ -139,6 +139,11 @@ async function stubApi(page: Page, opts: StubOptions = {}) {
 
   let poll = 0;
 
+  // The call's room: every placed call joins it. Accepted here, so no spec touches the network.
+  await page.routeWebSocket(/\/ws\?/, (ws) => {
+    ws.send(JSON.stringify({ type: 'room_joined', peer_id: 'op', peers: [], public: false }));
+  });
+
   // Registered FIRST on purpose. Playwright matches routes in **reverse** registration
   // order, so the last one wins — a catch-all added afterwards would swallow every
   // specific stub below it, and `app-boot` would choke on an org list that came back `{}`.
@@ -505,38 +510,120 @@ test('a call walks from dialling to completed and offers hang-up only while it i
   await expect(page.locator('#call')).toBeVisible();
 });
 
-test('a live call offers a way into the room, and stops offering it once it ends', async ({
+test('the operator speaks and listens in this page, for as long as the call is live', async ({
   page,
 }) => {
-  // The dashboard places the call; the app carries the audio. Without this link the caller
-  // is not in their own call — the engine translates a speaker into the room's OTHER
-  // languages, and a room holding only the telephone has none.
-  await openDialer(page, { callStatuses: ['ringing', 'answered', 'completed'] });
+  await openDialer(page, { callStatuses: ['ringing', 'answered', 'answered', 'answered'] });
+  // The room, as the server speaks it. Registered after the default stub, so it wins.
+  const joins: URL[] = [];
+  let audioFrames = 0;
+  const controls: { type: string; muted?: boolean }[] = [];
+  let say: (m: unknown) => void = () => {};
+  await page.routeWebSocket(/\/ws\?/, (ws) => {
+    joins.push(new URL(ws.url()));
+    ws.onMessage((m) => {
+      if (typeof m === 'string') controls.push(JSON.parse(m));
+      else audioFrames += 1;
+    });
+    say = (m) => ws.send(JSON.stringify(m));
+    say({ type: 'room_joined', peer_id: 'op', peers: [], public: false });
+  });
+  await page.selectOption('#my-lang', 'en');
   await page.fill('#number', '+393201234567');
   await expect(page.locator('#rate')).not.toHaveText('—', { timeout: 10_000 });
-
   await page.click('#call');
-  const join = page.locator('#join');
-  await expect(join).toBeVisible({ timeout: 10_000 });
-  // The operator joins by CALL id, not by the room code: the app re-reads the call from the
-  // server (members only) and joins with the operator's own session, so the link carries no
-  // room and no guest terms gate.
-  await expect(join).toHaveAttribute(
-    'href',
-    new RegExp(`/\\?phone_org=${ORG}&phone_call=${CALL}$`),
-  );
-  await expect(join).not.toHaveAttribute('href', /ph-abc123/);
-  // A new tab, so hanging up from here stays available while the call is in the app.
-  await expect(join).toHaveAttribute('target', '_blank');
-  await expect(join).toHaveAttribute('rel', /noopener/);
 
-  await expect(page.locator('#phase')).toHaveText('Call ended', { timeout: 20_000 });
-  await expect(join).toBeHidden();
+  // In the call itself, not sent to another site to sign in.
+  await expect(page.locator('#room-status')).toContainText(/you are connected/i);
+  expect(joins).toHaveLength(1);
+  expect(joins[0].searchParams.get('room')).toBe('ph-abc123');
+  expect(joins[0].searchParams.get('lang')).toBe('en');
+  expect(joins[0].searchParams.get('token')).toBeTruthy();
+  await expect(page.locator('#keypad')).toBeVisible({ timeout: 10_000 });
+  await expect(page.locator('#end')).toBeVisible();
+
+  // The microphone is really being sent.
+  await expect.poll(() => audioFrames, { timeout: 10_000 }).toBeGreaterThan(2);
+  expect(controls[0]).toEqual({ type: 'start' });
+
+  // What the other person says appears as they say it, in my language.
+  say({
+    type: 'subtitle_final',
+    speaker_id: 'phone-1',
+    speaker_name: 'Phone',
+    original: '再见',
+    lang: 'zh',
+    translations: { en: 'Goodbye' },
+  });
+  await expect(page.locator('#captions')).toContainText('Goodbye');
+  await expect(page.locator('#captions')).toContainText('再见');
+
+  // Muted means nothing leaves, and it says so.
+  await page.click('#mute');
+  await expect(page.locator('#room-status')).toContainText(/muted/i);
+  await expect(page.locator('#mute')).toHaveAttribute('aria-pressed', 'true');
+  await page.waitForTimeout(300);
+  const whenMuted = audioFrames;
+  await page.waitForTimeout(500);
+  expect(audioFrames).toBe(whenMuted);
+  await page.click('#mute');
+  await expect.poll(() => audioFrames, { timeout: 5_000 }).toBeGreaterThan(whenMuted);
+
+  // The far end hangs up.
+  say({ type: 'phone_call_ended', peer_id: 'phone-1', call_id: CALL, reason: 'remote_hangup' });
+  await expect(page.locator('#room-status')).toContainText(/ended/i);
 });
 
-test('a call that never returns a room offers no way in', async ({ page }) => {
-  // A link built anyway would drop the caller into a room nobody is in, which reads as a
-  // broken call rather than a server that did not answer the question.
+test('an operator who drops out of the call is told they cannot be heard', async ({ page }) => {
+  await openDialer(page, { callStatuses: ['answered', 'answered', 'answered'] });
+  let attempts = 0;
+  await page.routeWebSocket(/\/ws\?/, (ws) => {
+    attempts += 1;
+    if (attempts === 1) {
+      ws.send(JSON.stringify({ type: 'room_joined', peer_id: 'op', peers: [], public: false }));
+      setTimeout(() => ws.close(), 300);
+    }
+    // The second attempt is accepted and never answered: still not connected.
+  });
+  await page.fill('#number', '+393201234567');
+  await expect(page.locator('#rate')).not.toHaveText('—', { timeout: 10_000 });
+  await page.click('#call');
+  await expect(page.locator('#room-status')).toContainText(/cannot hear you/i, { timeout: 10_000 });
+  await expect(page.locator('#mute')).toBeHidden();
+  await expect.poll(() => attempts).toBeGreaterThan(1);
+});
+
+test('terms that were never accepted are asked for in the call, not skipped', async ({ page }) => {
+  await openDialer(page, { callStatuses: ['answered', 'answered', 'answered', 'answered'] });
+  let accepted = false;
+  await page.route('**/api/user/consent', (route) => {
+    accepted = route.request().postDataJSON().age_confirmed === true;
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ consent_given: true }),
+    });
+  });
+  await page.routeWebSocket(/\/ws\?/, (ws) => {
+    ws.send(
+      JSON.stringify(
+        accepted
+          ? { type: 'room_joined', peer_id: 'op', peers: [], public: false }
+          : { type: 'error', message: 'x', code: 'consent_required' },
+      ),
+    );
+  });
+  await page.fill('#number', '+393201234567');
+  await expect(page.locator('#rate')).not.toHaveText('—', { timeout: 10_000 });
+  await page.click('#call');
+  await expect(page.locator('#room-consent')).toBeVisible();
+  await expect(page.locator('#room-consent a').first()).toHaveAttribute('href', /\/terms$/);
+  await page.click('#room-consent-ok');
+  await expect(page.locator('#room-status')).toContainText(/you are connected/i);
+  expect(accepted).toBe(true);
+});
+
+test('a call that never returns a room says the operator is not in it', async ({ page }) => {
   await openDialer(page, {
     dial: {
       call_id: CALL,
@@ -552,7 +639,7 @@ test('a call that never returns a room offers no way in', async ({ page }) => {
 
   await page.click('#call');
   await expect(page.locator('#end')).toBeVisible({ timeout: 10_000 });
-  await expect(page.locator('#join')).toBeHidden();
+  await expect(page.locator('#room-status')).toContainText(/no longer connected/i);
 });
 
 test('a live call can offer the recipient a video link, and it is not the room code', async ({
@@ -762,10 +849,8 @@ test('a blocked microphone stops the call before it rings, and says how to fix i
   page,
 }) => {
   await page.addInitScript(() => {
-    Object.defineProperty(navigator, 'permissions', {
-      value: { query: async () => ({ state: 'denied' }) },
-      configurable: true,
-    });
+    navigator.mediaDevices.getUserMedia = () =>
+      Promise.reject(new DOMException('denied', 'NotAllowedError'));
   });
   let placed = 0;
   page.on('request', (req) => {
@@ -775,7 +860,9 @@ test('a blocked microphone stops the call before it rings, and says how to fix i
   await page.fill('#number', '+393201234567');
   await expect(page.locator('#rate')).not.toHaveText('—', { timeout: 10_000 });
   await page.click('#call');
-  await expect(page.locator('#call-error')).toContainText(/microphone is blocked/i);
+  await expect(page.locator('#call-error')).toContainText(/was not placed/i);
+  await expect(page.locator('#mic-status')).toContainText(/lock icon/i);
+  await expect(page.locator('#call')).toBeEnabled();
   expect(placed).toBe(0);
 });
 

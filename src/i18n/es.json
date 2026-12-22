@@ -916,8 +916,6 @@
       "aiNotRequested": "No se solicitaron resumen de IA ni análisis de sentimiento para esta llamada.",
       "chargeMath": "{seconds} s equivalen a {exact}, redondeados al alza a {credits} créditos."
     },
-    "join": "Unirse a la llamada",
-    "joinHint": "Abre la llamada en la aplicación VoxTranslate, donde están tu micrófono y el audio traducido.",
     "videoHint": "Copia el enlace y envíaselo a la persona a la que estás llamando. Sirve durante 15 minutos.",
     "videoCopied": "Enlace copiado",
     "videoUnavailable": "El vídeo no está disponible en esta llamada.",
@@ -1209,8 +1207,40 @@
       "costWaiting": "Esperando a que el operador tarifique la llamada",
       "costNoRecord": "El operador no tiene registro del coste de esta llamada"
     },
-    "micBlocked": "El micrófono está bloqueado para este sitio, así que la otra persona no te oiría. Permítelo desde el icono del candado en la barra de direcciones y vuelve a llamar.",
-    "aiSentiment": "Sentimiento de IA"
+    "aiSentiment": "Sentimiento de IA",
+    "mic": {
+      "title": "Micrófono",
+      "test": "Probar el micrófono",
+      "level": "Nivel del micrófono",
+      "hint": "Hablas y escuchas aquí, en esta página. El navegador te pedirá permiso para usar el micrófono.",
+      "ready": "El micrófono funciona. Habla: la barra debería moverse.",
+      "needed": "La llamada no se realizó: tu micrófono no está listo y la otra persona no te oiría.",
+      "blocked": "El micrófono está bloqueado para este sitio. Abre el icono del candado en la barra de direcciones, permite el micrófono e inténtalo de nuevo.",
+      "missing": "No se encontró ningún micrófono. Conecta uno e inténtalo de nuevo.",
+      "busy": "Otra aplicación está usando el micrófono. Ciérrala e inténtalo de nuevo.",
+      "unsupported": "Este navegador no puede usar el micrófono aquí. Prueba una versión actualizada de Chrome, Edge, Firefox o Safari."
+    },
+    "room": {
+      "connecting": "Conectándote a la llamada…",
+      "live": "Estás en la llamada. Habla con normalidad: se te traduce mientras hablas.",
+      "muted": "Tu micrófono está silenciado. La otra persona no te oye.",
+      "reconnecting": "No hay conexión: la otra persona no te oye. Reconectando…",
+      "ended": "La llamada ha terminado.",
+      "lost": "Ya no estás en la llamada.",
+      "notMember": "Solo los miembros de esta organización pueden entrar en esta llamada.",
+      "consentRequired": "Confirma las condiciones de abajo para hablar en esta llamada.",
+      "signInAgain": "Tu sesión ha caducado. Inicia sesión de nuevo para hablar en esta llamada.",
+      "mute": "Silenciar",
+      "unmute": "Activar micrófono",
+      "you": "Tú",
+      "them": "Otra persona",
+      "transcript": "Transcripción en directo",
+      "consentText": "Para hablar en una conversación de VoxTranslate debes tener al menos 18 años y aceptar los Términos del servicio y la Política de privacidad.",
+      "consentAccept": "Tengo al menos 18 años y acepto",
+      "leaveWarning": "Estás en una llamada. Si sales de esta página, terminará. ¿Salir?",
+      "terms": "Términos del servicio",
+      "privacy": "Política de privacidad"
+    }
   },
   "live": {
     "nav": "Live Connect",
