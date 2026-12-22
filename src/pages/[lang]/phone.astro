@@ -564,6 +564,7 @@ const t = useTranslations(lang);
       const notes: string[] = [];
       if (q.rate_stale) notes.push(t('phone.rateStale'));
       if (q.ignored_default_engine) notes.push(t('phone.defaultTierIgnored'));
+      if (settings.data?.default_engine_notice) notes.push(t('phone.engineMigrated'));
       // A ticked box that the organisation or deployment has switched off would silently do
       // nothing. Say so before the call, not after, when the section is simply missing.
       const blocked = q.capture_blocked;

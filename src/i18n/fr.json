@@ -863,7 +863,9 @@
       "requireProject": "Exiger un projet pour chaque appel",
       "saved": "Paramètres enregistrés.",
       "retentionDays": "Conserver les enregistrements pendant (jours)",
-      "retentionHint": "0 les conserve jusqu'à leur suppression manuelle. Les enregistrements plus anciens sont supprimés automatiquement."
+      "retentionHint": "0 les conserve jusqu'à leur suppression manuelle. Les enregistrements plus anciens sont supprimés automatiquement.",
+      "engineNotice": "Votre niveau par défaut était {from}, indisponible pour les appels téléphoniques. C’est maintenant {to}, les appels gardent donc leur prix habituel. Choisissez Premium ici si vous préférez.",
+      "engineNoticeOk": "Compris"
     },
     "detail": {
       "title": "Détail de l'appel",
@@ -1139,7 +1141,8 @@
       "staleMargin": "Marge de sécurité (tarif non récent)",
       "other": "Plateforme et médias",
       "total": "Total par minute"
-    }
+    },
+    "engineMigrated": "Votre niveau par défaut était Enhanced, indisponible pour les appels téléphoniques. C’est maintenant Standard ; modifiez-le dans les réglages Téléphone si vous préférez Premium."
   },
   "live": {
     "nav": "Live Connect",

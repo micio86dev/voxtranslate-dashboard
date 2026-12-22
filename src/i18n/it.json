@@ -863,7 +863,9 @@
       "requireProject": "Richiedi un progetto su ogni chiamata",
       "saved": "Impostazioni salvate.",
       "retentionDays": "Conserva le registrazioni per (giorni)",
-      "retentionHint": "0 le conserva finché non le elimini. Le registrazioni più vecchie vengono rimosse automaticamente."
+      "retentionHint": "0 le conserva finché non le elimini. Le registrazioni più vecchie vengono rimosse automaticamente.",
+      "engineNotice": "Il livello predefinito era {from}, che non è disponibile per le chiamate telefoniche. Ora è {to}, quindi le chiamate mantengono il prezzo abituale. Scegli Premium qui se preferisci.",
+      "engineNoticeOk": "Ho capito"
     },
     "detail": {
       "title": "Dettaglio chiamata",
@@ -1139,7 +1141,8 @@
       "staleMargin": "Margine di sicurezza (tariffa non recente)",
       "other": "Piattaforma e media",
       "total": "Totale al minuto"
-    }
+    },
+    "engineMigrated": "Il livello predefinito era Enhanced, non disponibile per le chiamate telefoniche. Ora è Standard; cambialo nelle impostazioni Telefono se preferisci Premium."
   },
   "live": {
     "nav": "Live Connect",

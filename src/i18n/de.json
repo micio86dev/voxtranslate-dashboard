@@ -863,7 +863,9 @@
       "requireProject": "Bei jedem Anruf ein Projekt verlangen",
       "saved": "Einstellungen gespeichert.",
       "retentionDays": "Aufnahmen aufbewahren (Tage)",
-      "retentionHint": "0 behält sie, bis du sie löschst. Ältere Aufnahmen werden automatisch entfernt."
+      "retentionHint": "0 behält sie, bis du sie löschst. Ältere Aufnahmen werden automatisch entfernt.",
+      "engineNotice": "Ihre Standardstufe war {from}, die für Telefonanrufe nicht verfügbar ist. Jetzt ist es {to}, die Anrufpreise bleiben also gleich. Wählen Sie hier Premium, wenn Sie das bevorzugen.",
+      "engineNoticeOk": "Verstanden"
     },
     "detail": {
       "title": "Anrufdetails",
@@ -1139,7 +1141,8 @@
       "staleMargin": "Sicherheitsaufschlag (Tarif nicht aktuell)",
       "other": "Plattform & Medien",
       "total": "Gesamt pro Minute"
-    }
+    },
+    "engineMigrated": "Ihre Standardstufe war Enhanced, die für Telefonanrufe nicht verfügbar ist. Jetzt ist es Standard; ändern Sie sie in den Telefon-Einstellungen, wenn Sie Premium bevorzugen."
   },
   "live": {
     "nav": "Live Connect",
