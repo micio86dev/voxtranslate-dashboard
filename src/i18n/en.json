@@ -466,7 +466,8 @@
     "kpiBroadcastHours": "Broadcast hours",
     "kpiWatchHours": "Watch hours",
     "kpiWebinarSpend": "Webinar spend",
-    "webinarKpis": "Webinars"
+    "webinarKpis": "Webinars",
+    "kpiPhone": "Phone calls"
   },
   "teams": {
     "title": "Teams",
@@ -1078,7 +1079,8 @@
       "window": "Last 30 days",
       "byOutcome": "How calls ended",
       "byConsent": "Recording-notice consent",
-      "awaitingMatch": "{n} completed calls are still waiting to be matched with the carrier invoice."
+      "awaitingMatch": "{n} completed calls are still waiting to be matched with the carrier invoice.",
+      "spentSplit": "Calls {calls} · Numbers {numbers}"
     },
     "hours": {
       "always": "Open at all hours",

@@ -466,7 +466,8 @@
     "kpiBroadcastHours": "Ore di trasmissione",
     "kpiWatchHours": "Ore di visione",
     "kpiWebinarSpend": "Spesa webinar",
-    "webinarKpis": "Webinar"
+    "webinarKpis": "Webinar",
+    "kpiPhone": "Chiamate telefoniche"
   },
   "teams": {
     "title": "Team",
@@ -1078,7 +1079,8 @@
       "window": "Ultimi 30 giorni",
       "byOutcome": "Come sono finite le chiamate",
       "byConsent": "Consenso all’avviso di registrazione",
-      "awaitingMatch": "{n} chiamate concluse attendono ancora l’abbinamento con la fattura del carrier."
+      "awaitingMatch": "{n} chiamate concluse attendono ancora l’abbinamento con la fattura del carrier.",
+      "spentSplit": "Chiamate {calls} · Numeri {numbers}"
     },
     "hours": {
       "always": "Aperto a ogni ora",
