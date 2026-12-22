@@ -1186,7 +1186,8 @@
       "costNote": "Tarificación del operador",
       "costNotExposed": "El operador aún no ha expuesto la tarificación de esta llamada",
       "costWaiting": "Esperando a que el operador tarifique la llamada"
-    }
+    },
+    "micBlocked": "El micrófono está bloqueado para este sitio, así que la otra persona no te oiría. Permítelo desde el icono del candado en la barra de direcciones y vuelve a llamar."
   },
   "live": {
     "nav": "Live Connect",
