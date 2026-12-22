@@ -821,10 +821,9 @@ test('the settings page exists and round-trips what an admin saves', async ({ pa
   expect(saved!.blocked_countries).toEqual(['RU', 'BY']);
 });
 
-test('phone settings never offer Enhanced and say when a default was moved off it', async ({
-  page,
-}) => {
+test('no phone screen offers or mentions the tier a phone call cannot use', async ({ page }) => {
   await signIn(page);
+  // An older server still sends the notice; it must not reach a screen.
   await stubApi(page, {
     settingsExtra: { default_engine_notice: { from: 'cartesia', to: 'standard' } },
   });
@@ -842,11 +841,6 @@ test('phone settings never offer Enhanced and say when a default was moved off i
   await page.route(ENGINES_ROUTE, (route) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(engines) }),
   );
-  let dismissed = false;
-  await page.route('**/voip/settings/engine-notice', (route) => {
-    dismissed = true;
-    return route.fulfill({ status: 204 });
-  });
   await page.goto('/en/phone/settings/');
   await expect(page.locator('#settings-form')).toBeVisible();
   const options = await page.locator('#default-tier option').allTextContents();
@@ -854,13 +848,12 @@ test('phone settings never offer Enhanced and say when a default was moved off i
   expect(options).not.toContain('Enhanced');
   await expect(page.locator('#default-tier')).toHaveValue('standard');
 
-  // The change of default is stated with the old and the new name, never silent.
-  await expect(page.locator('#engine-notice')).toBeVisible();
-  await expect(page.locator('#engine-notice-text')).toContainText('Enhanced');
-  await expect(page.locator('#engine-notice-text')).toContainText('Standard');
-  await page.click('#engine-notice-ok');
-  await expect(page.locator('#engine-notice')).toBeHidden();
-  expect(dismissed).toBe(true);
+  await expect(page.locator('main')).not.toContainText(/enhanced|cartesia/i);
+
+  await page.goto('/en/phone/');
+  await page.fill('#number', '+393201234567');
+  await expect(page.locator('#rate')).not.toHaveText('—', { timeout: 10_000 });
+  await expect(page.locator('main')).not.toContainText(/enhanced|cartesia/i);
 });
 
 test('the credits ledger reads as words, links a call row and loads the next page', async ({

@@ -889,8 +889,6 @@
       "saved": "Impostazioni salvate.",
       "retentionDays": "Conserva le registrazioni per (giorni)",
       "retentionHint": "0 le conserva finché non le elimini. Le registrazioni più vecchie vengono rimosse automaticamente.",
-      "engineNotice": "Il livello predefinito era {from}, che non è disponibile per le chiamate telefoniche. Ora è {to}, quindi le chiamate mantengono il prezzo abituale. Scegli Premium qui se preferisci.",
-      "engineNoticeOk": "Ho capito",
       "aiSentiment": "Consenti l’analisi del sentiment AI",
       "recordingUnavailable": "In questo momento la registrazione non è disponibile sul servizio, qualunque sia la scelta fatta qui."
     },
@@ -1196,7 +1194,6 @@
       "total": "Totale al minuto",
       "recording": "Registrazione"
     },
-    "engineMigrated": "Il livello predefinito era Enhanced, non disponibile per le chiamate telefoniche. Ora è Standard; cambialo nelle impostazioni Telefono se preferisci Premium.",
     "carrier": {
       "title": "Dettagli operatore",
       "provider": "Operatore",

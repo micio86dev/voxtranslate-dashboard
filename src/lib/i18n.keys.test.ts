@@ -85,3 +85,22 @@ describe('every key the UI asks for resolves to copy', () => {
     }
   });
 });
+
+describe('phone copy', () => {
+  /** A tier for meetings only. A phone customer cannot choose it, so nothing on a phone screen
+   *  may name it — not as an option, a default, a warning or a notice. */
+  it('never names the tier a phone call cannot use', () => {
+    const named: string[] = [];
+    const visit = (node: unknown, path: string) => {
+      if (typeof node === 'string') {
+        if (/enhanced|cartesia/i.test(node)) named.push(path);
+      } else if (node && typeof node === 'object') {
+        for (const [k, v] of Object.entries(node)) visit(v, `${path}.${k}`);
+      }
+    };
+    for (const [lang, dict] of Object.entries({ enDict, itDict, esDict, deDict, frDict })) {
+      visit((dict as { phone: unknown }).phone, `${lang}.phone`);
+    }
+    expect(named).toEqual([]);
+  });
+});

@@ -889,8 +889,6 @@
       "saved": "Paramètres enregistrés.",
       "retentionDays": "Conserver les enregistrements pendant (jours)",
       "retentionHint": "0 les conserve jusqu'à leur suppression manuelle. Les enregistrements plus anciens sont supprimés automatiquement.",
-      "engineNotice": "Votre niveau par défaut était {from}, indisponible pour les appels téléphoniques. C’est maintenant {to}, les appels gardent donc leur prix habituel. Choisissez Premium ici si vous préférez.",
-      "engineNoticeOk": "Compris",
       "aiSentiment": "Autoriser l’analyse de sentiment IA",
       "recordingUnavailable": "L’enregistrement n’est pas disponible sur ce service pour le moment, quel que soit le choix fait ici."
     },
@@ -1196,7 +1194,6 @@
       "total": "Total par minute",
       "recording": "Enregistrement"
     },
-    "engineMigrated": "Votre niveau par défaut était Enhanced, indisponible pour les appels téléphoniques. C’est maintenant Standard ; modifiez-le dans les réglages Téléphone si vous préférez Premium.",
     "carrier": {
       "title": "Détails de l’opérateur",
       "provider": "Opérateur",
