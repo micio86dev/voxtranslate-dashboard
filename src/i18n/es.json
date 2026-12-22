@@ -864,6 +864,7 @@
       "dtmf_failed": "Las teclas no se enviaron. Inténtalo de nuevo.",
       "recording_delete_failed": "No se pudo eliminar la grabación. Inténtalo de nuevo.",
       "forward_not_supported": "El desvío a otro número aún no está disponible.",
+      "voicemail_needs_notice_only": "No se grabó ningún mensaje: este número pide pulsar una tecla y el buzón de voz requiere la opción con aviso («Se le avisa y puede colgar»).",
       "outside_business_hours": "Fuera del horario de atención.",
       "bad_retention": "El periodo de conservación debe estar entre 0 y 3650 días.",
       "recording_unavailable_organization": "La grabación está desactivada para tu organización. Actívala en los ajustes del teléfono o llama sin grabar.",
@@ -1095,6 +1096,7 @@
       "keep": "Qué guardar de cada llamada",
       "consent": "Cómo se pregunta a quien llama",
       "consentKey": "Pulsa una tecla para aceptar",
+      "consentVoicemailHint": "El buzón de voz solo graba mensajes con «Se le avisa y puede colgar».",
       "consentNotice": "Se le avisa y puede colgar"
     },
     "analytics": {

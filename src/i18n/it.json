@@ -864,6 +864,7 @@
       "dtmf_failed": "I tasti non sono stati inviati. Riprova.",
       "recording_delete_failed": "Impossibile eliminare la registrazione. Riprova.",
       "forward_not_supported": "L’inoltro a un altro numero non è ancora disponibile.",
+      "voicemail_needs_notice_only": "Nessun messaggio registrato: questo numero chiede di premere un tasto, mentre la segreteria richiede l’opzione con avviso (“Viene avvisato e può riagganciare”).",
       "outside_business_hours": "Fuori orario di apertura.",
       "bad_retention": "Il periodo di conservazione deve essere tra 0 e 3650 giorni.",
       "recording_unavailable_organization": "La registrazione è disattivata per la tua organizzazione. Attivala nelle impostazioni del telefono oppure chiama senza registrare.",
@@ -1095,6 +1096,7 @@
       "keep": "Cosa conservare di ogni chiamata",
       "consent": "Come viene chiesto a chi chiama",
       "consentKey": "Preme un tasto per accettare",
+      "consentVoicemailHint": "La segreteria registra messaggi solo con “Viene avvisato e può riagganciare”.",
       "consentNotice": "Viene avvisato e può riagganciare"
     },
     "analytics": {

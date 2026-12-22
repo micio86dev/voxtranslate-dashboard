@@ -126,10 +126,13 @@ const t = useTranslations(lang);
             {t('phone.transcribe')}
           </label>
           <label for="routing-consent" class="label">{t('phone.routing.consent')}</label>
-          <select id="routing-consent" class="field">
+          <select id="routing-consent" class="field" aria-describedby="routing-consent-hint">
             <option value="press_key">{t('phone.routing.consentKey')}</option>
             <option value="notice_only">{t('phone.routing.consentNotice')}</option>
           </select>
+          <p id="routing-consent-hint" class="mt-1 text-xs text-muted">
+            {t('phone.routing.consentVoicemailHint')}
+          </p>
         </fieldset>
 
         <!--

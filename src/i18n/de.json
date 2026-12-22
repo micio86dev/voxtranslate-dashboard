@@ -864,6 +864,7 @@
       "dtmf_failed": "Die Tasten wurden nicht gesendet. Versuche es erneut.",
       "recording_delete_failed": "Die Aufnahme konnte nicht gelöscht werden. Versuche es erneut.",
       "forward_not_supported": "Die Weiterleitung an eine andere Nummer ist noch nicht verfügbar.",
+      "voicemail_needs_notice_only": "Keine Nachricht aufgezeichnet: Diese Nummer verlangt einen Tastendruck, die Mailbox braucht die Option mit Hinweis („Sie werden informiert und können auflegen“).",
       "outside_business_hours": "Außerhalb der Geschäftszeiten.",
       "bad_retention": "Die Aufbewahrungsdauer muss zwischen 0 und 3650 Tagen liegen.",
       "recording_unavailable_organization": "Die Aufnahme ist für Ihre Organisation deaktiviert. Aktivieren Sie sie in den Telefoneinstellungen oder rufen Sie ohne Aufnahme an.",
@@ -1095,6 +1096,7 @@
       "keep": "Was von jedem Anruf gespeichert wird",
       "consent": "Wie Anrufer gefragt werden",
       "consentKey": "Sie stimmen per Tastendruck zu",
+      "consentVoicemailHint": "Die Mailbox nimmt Nachrichten nur mit „Sie werden informiert und können auflegen“ auf.",
       "consentNotice": "Sie werden informiert und können auflegen"
     },
     "analytics": {

@@ -864,6 +864,7 @@
       "dtmf_failed": "The keys were not sent. Try again.",
       "recording_delete_failed": "The recording could not be deleted. Try again.",
       "forward_not_supported": "Forwarding to another number is not available yet.",
+      "voicemail_needs_notice_only": "No message was taken: this number asks callers to press a key, and voicemail needs the notice option (“They are told, and may hang up”).",
       "outside_business_hours": "Outside business hours.",
       "bad_retention": "The retention period must be between 0 and 3650 days.",
       "recording_unavailable_organization": "Recording is turned off for your organisation. Turn it on in phone settings, or call without recording.",
@@ -1095,6 +1096,7 @@
       "keep": "What to keep of each call",
       "consent": "How callers are asked",
       "consentKey": "They press a key to agree",
+      "consentVoicemailHint": "Voicemail takes messages only with “They are told, and may hang up”.",
       "consentNotice": "They are told, and may hang up"
     },
     "analytics": {

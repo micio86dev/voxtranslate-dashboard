@@ -864,6 +864,7 @@
       "dtmf_failed": "Les touches n'ont pas été envoyées. Réessayez.",
       "recording_delete_failed": "L'enregistrement n'a pas pu être supprimé. Réessayez.",
       "forward_not_supported": "Le renvoi vers un autre numéro n’est pas encore disponible.",
+      "voicemail_needs_notice_only": "Aucun message enregistré : ce numéro demande d’appuyer sur une touche, et la messagerie exige l’option avec avis (« Il est informé et peut raccrocher »).",
       "outside_business_hours": "Hors des heures ouvrables.",
       "bad_retention": "La durée de conservation doit être comprise entre 0 et 3650 jours.",
       "recording_unavailable_organization": "L’enregistrement est désactivé pour votre organisation. Activez-le dans les paramètres du téléphone ou appelez sans enregistrer.",
@@ -1095,6 +1096,7 @@
       "keep": "Ce qui est conservé de chaque appel",
       "consent": "Comment l’appelant est interrogé",
       "consentKey": "Il appuie sur une touche pour accepter",
+      "consentVoicemailHint": "La messagerie n’enregistre des messages qu’avec « Il est informé et peut raccrocher ».",
       "consentNotice": "Il est informé et peut raccrocher"
     },
     "analytics": {
