@@ -827,6 +827,20 @@ const t = useTranslations(lang);
         return;
       }
 
+      // Microphone preflight: a call placed with the microphone blocked rings the other
+      // person and then carries no voice from this side. Said now, with the way out, rather
+      // than discovered mid-call. Only an explicit "denied" blocks; an unknown or prompt
+      // state proceeds, because the browser asks when the call page opens the mic.
+      try {
+        const mic = await navigator.permissions?.query({ name: 'microphone' as PermissionName });
+        if (mic?.state === 'denied') {
+          showKeyed(callError, 'phone.micBlocked');
+          return;
+        }
+      } catch {
+        // Permissions API absent (older Safari): fall through, the call page will ask.
+      }
+
       // One request at a time, and none while a call is live: a double click or a held
       // Enter would otherwise place two calls.
       if (!canSubmitDial(phase, dialInFlight)) return;

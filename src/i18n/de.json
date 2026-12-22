@@ -1186,7 +1186,8 @@
       "costNote": "Abrechnung des Anbieters",
       "costNotExposed": "Der Anbieter hat die Abrechnung dieses Anrufs noch nicht bereitgestellt",
       "costWaiting": "Warten auf die Abrechnung durch den Anbieter"
-    }
+    },
+    "micBlocked": "Das Mikrofon ist für diese Seite blockiert, die andere Person würde Sie nicht hören. Erlauben Sie es über das Schloss-Symbol in der Adressleiste und rufen Sie erneut an."
   },
   "live": {
     "nav": "Live Connect",

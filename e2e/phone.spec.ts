@@ -741,6 +741,27 @@ test('an unparseable number is reported before any language problem', async ({ p
   await expect(page.locator('#call-error')).toBeHidden();
 });
 
+test('a blocked microphone stops the call before it rings, and says how to fix it', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'permissions', {
+      value: { query: async () => ({ state: 'denied' }) },
+      configurable: true,
+    });
+  });
+  let placed = 0;
+  page.on('request', (req) => {
+    if (req.method() === 'POST' && /\/voip\/calls$/.test(new URL(req.url()).pathname)) placed += 1;
+  });
+  await openDialer(page);
+  await page.fill('#number', '+393201234567');
+  await expect(page.locator('#rate')).not.toHaveText('—', { timeout: 10_000 });
+  await page.click('#call');
+  await expect(page.locator('#call-error')).toContainText(/microphone is blocked/i);
+  expect(placed).toBe(0);
+});
+
 test('a refusal for credits offers a way to buy some', async ({ page }) => {
   await openDialer(page, {
     dial: { httpStatus: 402, error: 'insufficient_credits' },
