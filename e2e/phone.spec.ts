@@ -1908,6 +1908,9 @@ test('a search shows both prices before anything is bought', async ({ page }) =>
 
   // A number a regulator has not cleared says so rather than being quietly omitted.
   await expect(offers.nth(1)).toContainText(/paperwork required/i);
+  // What the line can do and what will be asked for, before paying. Silence is not a "no".
+  await expect(offers.first()).toContainText('Emergency calls: not stated');
+  await expect(page.locator('#documents')).toContainText(/could not check/i);
 });
 
 test('buying carries a key, and the same button cannot buy twice', async ({ page }) => {

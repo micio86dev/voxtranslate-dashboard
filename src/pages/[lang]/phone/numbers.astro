@@ -165,12 +165,18 @@ const t = useTranslations(lang);
             <option value="local">{t('phone.numbers.kindLocal')}</option>
             <option value="national">{t('phone.numbers.kindNational')}</option>
             <option value="toll_free">{t('phone.numbers.kindTollFree')}</option>
+            <option value="mobile">{t('phone.numbers.kindMobile')}</option>
           </select>
         </div>
         <button type="submit" class="btn-primary text-sm">{t('phone.numbers.find')}</button>
       </form>
 
       <p id="no-offers" class="mt-3 hidden text-sm text-muted">{t('phone.numbers.noOffers')}</p>
+      <div id="before-buying" class="mt-3 hidden rounded-lg border border-line p-3 text-sm">
+        <h3 class="font-medium">{t('phone.numbers.beforeBuying')}</h3>
+        <p id="documents" class="mt-1"></p>
+        <p class="mt-1 text-muted">{t('phone.numbers.porting')}</p>
+      </div>
       <ul id="offers" class="mt-3 grid"></ul>
       <p id="numbers-error" class="mt-3 hidden text-sm text-danger" role="alert"></p>
       <p id="bought" class="mt-3 hidden text-sm text-ok" role="status">
@@ -687,6 +693,15 @@ const t = useTranslations(lang);
       terms.className = 'block text-xs text-muted';
       terms.textContent = t('phone.numbers.terms');
       left.append(e164, price, due, terms);
+      // What the line cannot do is said before it is paid for, and "unknown" is its own word.
+      const limits = document.createElement('span');
+      limits.className = 'block text-xs text-muted';
+      const say = (v: boolean | null | undefined) =>
+        t(v == null ? 'phone.numbers.unknown' : v ? 'phone.diag.yes' : 'phone.diag.no');
+      limits.textContent = `${t('phone.numbers.sms')}: ${say(offer.sms)} · ${t(
+        'phone.numbers.emergency',
+      )}: ${say(offer.emergency)}`;
+      left.append(limits);
 
       if (offer.regulatory_requirement) {
         const flag = document.createElement('span');
@@ -717,6 +732,7 @@ const t = useTranslations(lang);
           e164: offer.e164,
           country: offer.country,
           area_code: ($<HTMLInputElement>('area') as HTMLInputElement).value || undefined,
+          kind: offer.kind,
           purchase_key: purchaseKey,
         });
         if (!res.ok) {
@@ -753,6 +769,17 @@ const t = useTranslations(lang);
       }
       const list = res.data?.offers ?? [];
       $('no-offers')?.classList.toggle('hidden', list.length > 0);
+      const docs = res.data?.required_documents;
+      const say = $('documents');
+      if (say) {
+        say.textContent =
+          docs == null
+            ? t('phone.numbers.documentsUnknown')
+            : docs.length
+              ? `${t('phone.numbers.documents')}: ${docs.join(', ')}`
+              : t('phone.numbers.documentsNone');
+      }
+      $('before-buying')?.classList.toggle('hidden', list.length === 0);
       for (const offer of list) offers?.appendChild(offerRow(offer));
     });
 

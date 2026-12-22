@@ -1057,7 +1057,16 @@
       "showReleased": "Freigegebene Nummern anzeigen",
       "totalNow": "Jetzt fällig: {amount} (erster Monat + Einrichtung)",
       "terms": "Verlängert sich monatlich aus Ihrem Guthaben, bis Sie es beenden; beim Beenden bleibt die Leitung bis zum Ende des bezahlten Zeitraums. Die Anrufer-ID funktioniert nach der Verifizierung der Nummer.",
-      "confirmBuy": "{number} kaufen? Jetzt werden {amount} berechnet, danach {monthly} pro Monat, bis Sie die Verlängerung beenden."
+      "confirmBuy": "{number} kaufen? Jetzt werden {amount} berechnet, danach {monthly} pro Monat, bis Sie die Verlängerung beenden.",
+      "kindMobile": "Mobil",
+      "beforeBuying": "Vor dem Kauf",
+      "documents": "Unterlagen, die angefordert werden",
+      "documentsNone": "Für diese Art von Nummer sind keine Unterlagen nötig.",
+      "documentsUnknown": "Wir konnten nicht prüfen, welche Unterlagen nötig sind. Sie werden möglicherweise nach dem Kauf danach gefragt.",
+      "porting": "Die Mitnahme einer Nummer von oder zu einem anderen Anbieter ist hier noch nicht möglich.",
+      "sms": "SMS",
+      "emergency": "Notrufe",
+      "unknown": "keine Angabe"
     },
     "routing": {
       "answer": "Annehmen",
