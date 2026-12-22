@@ -36,7 +36,47 @@ export interface CaptureInput {
   ai_tasks?: AiTasks;
 }
 
-const OFF_REASONS = new Set(['not_requested', 'org_disabled', 'deployment_disabled']);
+const OFF_REASONS = new Set([
+  'not_requested',
+  'org_disabled',
+  'deployment_disabled',
+  'consent_declined',
+  'consent_timeout',
+  'announcement_failed',
+  'not_answered',
+  'not_started',
+]);
+const RECORDING_ERRORS: Record<string, string> = {
+  start_failed: 'phone.cap.recordingFailed',
+  provider_error: 'phone.cap.recordingFailed',
+  not_delivered: 'phone.cap.recordingNotDelivered',
+};
+
+/** What the deployment can capture, from the settings endpoint. Absent on an older server. */
+export interface CaptureAvailable {
+  recording: boolean;
+  transcription: boolean;
+}
+
+/**
+ * Why a capture cannot be asked for on the next call, or `null` when it can.
+ *
+ * Asked BEFORE the call. A box that could be ticked, was consented to by the person on the
+ * other end, and then did nothing is the failure this replaces.
+ */
+export function captureBlock(
+  orgOn: boolean | undefined,
+  deploymentOn: boolean | undefined,
+): string | null {
+  if (deploymentOn === false) return 'phone.cap.reason.deployment_disabled';
+  if (orgOn === false) return 'phone.cap.reason.org_disabled';
+  return null;
+}
+
+/** Whether a failed transcript can be rebuilt: there is a recording of the call to use. */
+export function canRebuildTranscript(c: CaptureInput): boolean {
+  return c.transcription_status === 'failed' && c.recording_available === true;
+}
 const AI_ERRORS = new Set(['no_transcript', 'insufficient_credits']);
 
 function offReason(reason: string | null | undefined): string {
@@ -92,7 +132,10 @@ export function captureStatus(c: CaptureInput): {
   if (c.recording_available || c.recording_status === 'saved') {
     recording = { state: 'available', reasonKey: null };
   } else if (c.recording_status === 'failed') {
-    recording = { state: 'failed', reasonKey: 'phone.cap.recordingFailed' };
+    recording = {
+      state: 'failed',
+      reasonKey: RECORDING_ERRORS[c.recording_error ?? ''] ?? 'phone.cap.recordingFailed',
+    };
   } else if (c.recording_status === 'deleted') {
     recording = { state: 'deleted', reasonKey: 'phone.cap.recordingDeleted' };
   } else if (c.recording_status === 'pending' || c.recording_status === 'recording') {

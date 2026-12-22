@@ -854,7 +854,9 @@
       "recording_delete_failed": "L'enregistrement n'a pas pu être supprimé. Réessayez.",
       "forward_not_supported": "Le transfert n'est pas encore disponible : l'appelant a été libéré.",
       "outside_business_hours": "Hors des heures ouvrables.",
-      "bad_retention": "La durée de conservation doit être comprise entre 0 et 3650 jours."
+      "bad_retention": "La durée de conservation doit être comprise entre 0 et 3650 jours.",
+      "recording_unavailable_organization": "L’enregistrement est désactivé pour votre organisation. Activez-le dans les paramètres du téléphone ou appelez sans enregistrer.",
+      "recording_unavailable_deployment": "L’enregistrement n’est pas disponible sur ce service pour le moment. Appelez sans enregistrer."
     },
     "settings": {
       "title": "Paramètres des appels téléphoniques",
@@ -889,7 +891,8 @@
       "retentionHint": "0 les conserve jusqu'à leur suppression manuelle. Les enregistrements plus anciens sont supprimés automatiquement.",
       "engineNotice": "Votre niveau par défaut était {from}, indisponible pour les appels téléphoniques. C’est maintenant {to}, les appels gardent donc leur prix habituel. Choisissez Premium ici si vous préférez.",
       "engineNoticeOk": "Compris",
-      "aiSentiment": "Autoriser l’analyse de sentiment IA"
+      "aiSentiment": "Autoriser l’analyse de sentiment IA",
+      "recordingUnavailable": "L’enregistrement n’est pas disponible sur ce service pour le moment, quel que soit le choix fait ici."
     },
     "detail": {
       "title": "Détail de l'appel",
@@ -1150,7 +1153,12 @@
         "not_requested": "Non demandé pour cet appel.",
         "org_disabled": "Désactivé pour votre organisation.",
         "deployment_disabled": "Indisponible sur cet environnement.",
-        "unknown": "Aucun motif enregistré (appel antérieur à ce suivi)."
+        "unknown": "Aucun motif enregistré (appel antérieur à ce suivi).",
+        "consent_declined": "L’autre personne n’a pas donné son accord.",
+        "consent_timeout": "L’autre personne n’a pas répondu à la demande de consentement.",
+        "announcement_failed": "L’annonce n’a pas pu être diffusée, rien n’a donc été conservé.",
+        "not_answered": "L’appel n’a pas reçu de réponse.",
+        "not_started": "L’appel s’est terminé avant que cela puisse commencer."
       },
       "recordingFailed": "Le fournisseur n’a pas pu enregistrer cet appel.",
       "recordingDeleted": "L’enregistrement a été supprimé.",
@@ -1166,7 +1174,10 @@
         "retryError": "Impossible de la relancer."
       },
       "summary": "Résumé IA",
-      "sentiment": "Sentiment IA"
+      "sentiment": "Sentiment IA",
+      "recordingNotDelivered": "L’enregistrement a démarré, mais l’opérateur n’a jamais livré le fichier.",
+      "rebuild": "Transcrire depuis l’enregistrement",
+      "rebuildError": "La transcription n’a pas pu être reconstituée."
     },
     "keypadFailed": "La touche n’a pas pu être envoyée. L’appel est peut-être terminé.",
     "callerShown": "Le destinataire verra {n}",

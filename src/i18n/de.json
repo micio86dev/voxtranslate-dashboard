@@ -854,7 +854,9 @@
       "recording_delete_failed": "Die Aufnahme konnte nicht gelöscht werden. Versuche es erneut.",
       "forward_not_supported": "Die Weiterleitung ist noch nicht verfügbar, der Anrufer wurde freigegeben.",
       "outside_business_hours": "Außerhalb der Geschäftszeiten.",
-      "bad_retention": "Die Aufbewahrungsdauer muss zwischen 0 und 3650 Tagen liegen."
+      "bad_retention": "Die Aufbewahrungsdauer muss zwischen 0 und 3650 Tagen liegen.",
+      "recording_unavailable_organization": "Die Aufnahme ist für Ihre Organisation deaktiviert. Aktivieren Sie sie in den Telefoneinstellungen oder rufen Sie ohne Aufnahme an.",
+      "recording_unavailable_deployment": "Die Aufnahme ist in diesem Dienst derzeit nicht verfügbar. Rufen Sie ohne Aufnahme an."
     },
     "settings": {
       "title": "Einstellungen für Telefonanrufe",
@@ -889,7 +891,8 @@
       "retentionHint": "0 behält sie, bis du sie löschst. Ältere Aufnahmen werden automatisch entfernt.",
       "engineNotice": "Ihre Standardstufe war {from}, die für Telefonanrufe nicht verfügbar ist. Jetzt ist es {to}, die Anrufpreise bleiben also gleich. Wählen Sie hier Premium, wenn Sie das bevorzugen.",
       "engineNoticeOk": "Verstanden",
-      "aiSentiment": "KI-Stimmungsanalyse erlauben"
+      "aiSentiment": "KI-Stimmungsanalyse erlauben",
+      "recordingUnavailable": "Die Aufnahme ist in diesem Dienst derzeit nicht verfügbar, unabhängig von der Auswahl hier."
     },
     "detail": {
       "title": "Anrufdetails",
@@ -1150,7 +1153,12 @@
         "not_requested": "Für diesen Anruf nicht angefordert.",
         "org_disabled": "Für Ihre Organisation deaktiviert.",
         "deployment_disabled": "In dieser Umgebung nicht verfügbar.",
-        "unknown": "Kein Grund erfasst (Anruf vor dieser Protokollierung)."
+        "unknown": "Kein Grund erfasst (Anruf vor dieser Protokollierung).",
+        "consent_declined": "Die andere Person hat nicht zugestimmt.",
+        "consent_timeout": "Die andere Person hat die Einwilligungsfrage nicht beantwortet.",
+        "announcement_failed": "Die Ansage konnte nicht abgespielt werden, daher wurde nichts gespeichert.",
+        "not_answered": "Der Anruf wurde nicht angenommen.",
+        "not_started": "Der Anruf endete, bevor es beginnen konnte."
       },
       "recordingFailed": "Der Anbieter konnte diesen Anruf nicht aufzeichnen.",
       "recordingDeleted": "Die Aufzeichnung wurde gelöscht.",
@@ -1166,7 +1174,10 @@
         "retryError": "Der Neustart ist fehlgeschlagen."
       },
       "summary": "KI-Zusammenfassung",
-      "sentiment": "KI-Stimmungsanalyse"
+      "sentiment": "KI-Stimmungsanalyse",
+      "recordingNotDelivered": "Die Aufnahme wurde gestartet, aber der Anbieter hat keine Datei geliefert.",
+      "rebuild": "Aus der Aufnahme transkribieren",
+      "rebuildError": "Das Transkript konnte nicht wiederhergestellt werden."
     },
     "keypadFailed": "Die Taste konnte nicht gesendet werden. Der Anruf ist möglicherweise beendet.",
     "callerShown": "Der Empfänger sieht {n}",

@@ -107,10 +107,12 @@ const t = useTranslations(lang);
           <label class="flex items-center gap-2 text-sm">
             <input id="opt-record" type="checkbox" class="checkbox" />
             {t('phone.record')}
+            <span id="record-why" class="hidden text-xs text-muted"></span>
           </label>
           <label class="flex items-center gap-2 text-sm">
             <input id="opt-transcribe" type="checkbox" class="checkbox" checked />
             {t('phone.transcribe')}
+            <span id="transcribe-why" class="hidden text-xs text-muted"></span>
           </label>
           <label class="flex items-center gap-2 text-sm">
             <input id="opt-ai" type="checkbox" class="checkbox" />
@@ -257,6 +259,7 @@ const t = useTranslations(lang);
 </BaseLayout>
 
 <script>
+  import { captureBlock } from '../../scripts/phone-capture';
   import { onPage } from '../../scripts/nav';
   import { boot } from '../../scripts/app-boot';
   import {
@@ -476,12 +479,46 @@ const t = useTranslations(lang);
     // AI analysis has nothing to analyse without a transcript. Reflected in the UI so the
     // checkbox is not silently ignored by the server.
     function syncAi() {
-      const ok = !!optTranscribe?.checked;
+      const ok = !!optTranscribe?.checked && !optTranscribe.disabled;
       if (optAi) optAi.disabled = !ok;
       if (!ok && optAi) optAi.checked = false;
       if (optSentiment) optSentiment.disabled = !ok;
       if (!ok && optSentiment) optSentiment.checked = false;
       aiHint?.classList.toggle('hidden', ok);
+    }
+
+    /**
+     * Take away the boxes that would do nothing, and say why, before the call.
+     *
+     * The recipient is asked to consent to what is ticked here. A recording that could never
+     * be made was ticked, consented to, and then reported as unavailable.
+     */
+    function lockUnavailableCaptures() {
+      const s = settings.data;
+      if (!s) return;
+      const rows: [HTMLInputElement | null, string, string | null][] = [
+        [
+          optRecord,
+          'record-why',
+          captureBlock(s.recording_enabled, s.capture_available?.recording),
+        ],
+        [
+          optTranscribe,
+          'transcribe-why',
+          captureBlock(s.transcription_enabled, s.capture_available?.transcription),
+        ],
+      ];
+      for (const [box, whyId, key] of rows) {
+        if (!box || !key) continue;
+        box.checked = false;
+        box.disabled = true;
+        const why = $(whyId);
+        if (why) {
+          why.textContent = t(key);
+          why.classList.remove('hidden');
+        }
+      }
+      syncAi();
     }
 
     function renderDisclosure(q: VoipQuote) {
@@ -574,20 +611,6 @@ const t = useTranslations(lang);
       if (q.rate_stale) notes.push(t('phone.rateStale'));
       if (q.ignored_default_engine) notes.push(t('phone.defaultTierIgnored'));
       if (settings.data?.default_engine_notice) notes.push(t('phone.engineMigrated'));
-      // A ticked box that the organisation or deployment has switched off would silently do
-      // nothing. Say so before the call, not after, when the section is simply missing.
-      const blocked = q.capture_blocked;
-      if (blocked) {
-        const ticked: [boolean, string | null][] = [
-          [!!optRecord?.checked, blocked.recording],
-          [!!optTranscribe?.checked, blocked.transcription],
-        ];
-        for (const [on, why] of ticked) {
-          if (on && (why === 'org_disabled' || why === 'deployment_disabled')) {
-            notes.push(t(`phone.cap.reason.${why}`));
-          }
-        }
-      }
       // The "default" choice names the number it stands for, so the person choosing sees
       // what the recipient will actually see rather than an abstract "organisation default".
       const defaultOpt = callerIdSel?.querySelector<HTMLOptionElement>('option[value=""]');
@@ -784,6 +807,7 @@ const t = useTranslations(lang);
       el?.addEventListener('change', () => void refreshQuote());
     }
     syncAi();
+    lockUnavailableCaptures();
 
     async function pollCall() {
       if (!activeCall) return;

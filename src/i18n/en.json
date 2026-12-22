@@ -854,7 +854,9 @@
       "recording_delete_failed": "The recording could not be deleted. Try again.",
       "forward_not_supported": "Forwarding is not available yet, so the caller was released.",
       "outside_business_hours": "Outside business hours.",
-      "bad_retention": "The retention period must be between 0 and 3650 days."
+      "bad_retention": "The retention period must be between 0 and 3650 days.",
+      "recording_unavailable_organization": "Recording is turned off for your organisation. Turn it on in phone settings, or call without recording.",
+      "recording_unavailable_deployment": "Recording is not available on this service right now. Call without recording."
     },
     "settings": {
       "title": "Phone call settings",
@@ -889,7 +891,8 @@
       "retentionHint": "0 keeps them until you delete them. Older recordings are removed automatically.",
       "engineNotice": "Your default tier was {from}, which is not available for phone calls. It is now {to}, so calls keep their usual price. Choose Premium here if you prefer it.",
       "engineNoticeOk": "Got it",
-      "aiSentiment": "Allow AI sentiment analysis"
+      "aiSentiment": "Allow AI sentiment analysis",
+      "recordingUnavailable": "Recording is not available on this service right now, whatever is chosen here."
     },
     "detail": {
       "title": "Call detail",
@@ -1150,7 +1153,12 @@
         "not_requested": "Not requested for this call.",
         "org_disabled": "Turned off for your organisation.",
         "deployment_disabled": "Not available on this deployment.",
-        "unknown": "No reason was recorded (call placed before this was tracked)."
+        "unknown": "No reason was recorded (call placed before this was tracked).",
+        "consent_declined": "The other person did not agree to it.",
+        "consent_timeout": "The other person did not answer the consent question.",
+        "announcement_failed": "The announcement could not be played, so nothing was kept.",
+        "not_answered": "The call was not answered.",
+        "not_started": "The call ended before it could start."
       },
       "recordingFailed": "The provider could not record this call.",
       "recordingDeleted": "The recording was deleted.",
@@ -1166,7 +1174,10 @@
         "retryError": "It could not be started again."
       },
       "summary": "AI summary",
-      "sentiment": "AI sentiment"
+      "sentiment": "AI sentiment",
+      "recordingNotDelivered": "The recording was started, but the provider never delivered a file.",
+      "rebuild": "Transcribe from the recording",
+      "rebuildError": "The transcript could not be rebuilt."
     },
     "keypadFailed": "The key could not be sent. The call may have ended.",
     "callerShown": "Shown to the recipient as {n}",

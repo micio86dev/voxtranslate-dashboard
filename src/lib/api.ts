@@ -1321,6 +1321,8 @@ export interface VoipSettings {
   consent_refused_action: string;
   recording_enabled: boolean;
   transcription_enabled: boolean;
+  /** What this deployment can capture at all, whatever the organisation chose. */
+  capture_available?: import('../scripts/phone-capture').CaptureAvailable;
   ai_analysis_enabled: boolean;
   ai_summary_enabled?: boolean;
   ai_sentiment_enabled?: boolean;
@@ -1882,6 +1884,17 @@ export interface VoipAnalytics {
   /** The same figure, split: what calls cost (net of the hold handed back) and what numbers cost. */
   calls_credits_spent?: number;
   numbers_credits_spent?: number;
+}
+
+/** Rebuild a failed transcript from the call's recording. Free of charge. */
+export function retryCallTranscript(
+  orgId: string,
+  callId: string,
+): Promise<ApiResult<{ status: string }>> {
+  return request(
+    'POST',
+    `/api/business/organizations/${orgId}/voip/calls/${callId}/transcript/retry`,
+  );
 }
 
 /** Ask for the failed half of a call's analysis again. 409 when nothing can be retried. */

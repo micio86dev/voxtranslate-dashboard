@@ -854,7 +854,9 @@
       "recording_delete_failed": "Impossibile eliminare la registrazione. Riprova.",
       "forward_not_supported": "L'inoltro non è ancora disponibile: il chiamante è stato rilasciato.",
       "outside_business_hours": "Fuori orario di apertura.",
-      "bad_retention": "Il periodo di conservazione deve essere tra 0 e 3650 giorni."
+      "bad_retention": "Il periodo di conservazione deve essere tra 0 e 3650 giorni.",
+      "recording_unavailable_organization": "La registrazione è disattivata per la tua organizzazione. Attivala nelle impostazioni del telefono oppure chiama senza registrare.",
+      "recording_unavailable_deployment": "In questo momento la registrazione non è disponibile sul servizio. Chiama senza registrare."
     },
     "settings": {
       "title": "Impostazioni chiamate telefoniche",
@@ -889,7 +891,8 @@
       "retentionHint": "0 le conserva finché non le elimini. Le registrazioni più vecchie vengono rimosse automaticamente.",
       "engineNotice": "Il livello predefinito era {from}, che non è disponibile per le chiamate telefoniche. Ora è {to}, quindi le chiamate mantengono il prezzo abituale. Scegli Premium qui se preferisci.",
       "engineNoticeOk": "Ho capito",
-      "aiSentiment": "Consenti l’analisi del sentiment AI"
+      "aiSentiment": "Consenti l’analisi del sentiment AI",
+      "recordingUnavailable": "In questo momento la registrazione non è disponibile sul servizio, qualunque sia la scelta fatta qui."
     },
     "detail": {
       "title": "Dettaglio chiamata",
@@ -1150,7 +1153,12 @@
         "not_requested": "Non richiesta per questa chiamata.",
         "org_disabled": "Disattivata per la tua organizzazione.",
         "deployment_disabled": "Non disponibile su questo ambiente.",
-        "unknown": "Nessun motivo registrato (chiamata effettuata prima di questo tracciamento)."
+        "unknown": "Nessun motivo registrato (chiamata effettuata prima di questo tracciamento).",
+        "consent_declined": "L’altra persona non ha dato il consenso.",
+        "consent_timeout": "L’altra persona non ha risposto alla richiesta di consenso.",
+        "announcement_failed": "Non è stato possibile riprodurre l’avviso, quindi non è stato conservato nulla.",
+        "not_answered": "La chiamata non ha avuto risposta.",
+        "not_started": "La chiamata è terminata prima che potesse iniziare."
       },
       "recordingFailed": "Il provider non è riuscito a registrare questa chiamata.",
       "recordingDeleted": "La registrazione è stata eliminata.",
@@ -1166,7 +1174,10 @@
         "retryError": "Non è stato possibile riavviarla."
       },
       "summary": "Riassunto AI",
-      "sentiment": "Sentiment AI"
+      "sentiment": "Sentiment AI",
+      "recordingNotDelivered": "La registrazione è stata avviata, ma l’operatore non ha mai consegnato il file.",
+      "rebuild": "Trascrivi dalla registrazione",
+      "rebuildError": "Non è stato possibile ricostruire la trascrizione."
     },
     "keypadFailed": "Impossibile inviare il tasto. La chiamata potrebbe essere terminata.",
     "callerShown": "Il destinatario vedrà {n}",

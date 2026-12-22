@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { canRetryAi, captureStatus, type CaptureInput } from './phone-capture';
+import {
+  canRebuildTranscript,
+  canRetryAi,
+  captureBlock,
+  captureStatus,
+  type CaptureInput,
+} from './phone-capture';
 
 const base: CaptureInput = { recording_status: 'none', transcription_status: 'none' };
 
@@ -76,5 +82,29 @@ describe('the two halves of the analysis', () => {
     expect(canRetryAi({ report: { status: 'failed', error: 'no_transcript' } })).toBe(false);
     expect(canRetryAi({ report: { status: 'running', error: null } })).toBe(false);
     expect(canRetryAi(undefined)).toBe(false);
+  });
+});
+
+describe('a capture that cannot be made', () => {
+  it('is blocked before the call, naming the deployment before the organisation', () => {
+    expect(captureBlock(true, true)).toBeNull();
+    expect(captureBlock(false, true)).toBe('phone.cap.reason.org_disabled');
+    expect(captureBlock(true, false)).toBe('phone.cap.reason.deployment_disabled');
+    expect(captureBlock(true, undefined)).toBeNull(); // older server: do not guess
+  });
+
+  it('says a recording never arrived rather than that it could not be made', () => {
+    const st = captureStatus({
+      ...base,
+      recording_status: 'failed',
+      recording_error: 'not_delivered',
+    });
+    expect(st.recording.reasonKey).toBe('phone.cap.recordingNotDelivered');
+  });
+
+  it('can be rebuilt only when the call was recorded', () => {
+    const failed = { ...base, transcription_status: 'failed' };
+    expect(canRebuildTranscript({ ...failed, recording_available: true })).toBe(true);
+    expect(canRebuildTranscript({ ...failed, recording_available: false })).toBe(false);
   });
 });
