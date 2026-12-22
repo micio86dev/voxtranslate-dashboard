@@ -715,7 +715,7 @@
     "contact": "Name des Kontakts (optional)",
     "record": "Diesen Anruf aufzeichnen",
     "transcribe": "Diesen Anruf transkribieren",
-    "aiAnalysis": "KI-Zusammenfassung und Stimmung",
+    "aiAnalysis": "KI-Zusammenfassung",
     "aiNeedsTranscript": "Die KI-Analyse benötigt die Transkription.",
     "estimate": "Geschätzte Kosten",
     "perMinute": "pro Minute",
@@ -887,7 +887,8 @@
       "retentionDays": "Aufnahmen aufbewahren (Tage)",
       "retentionHint": "0 behält sie, bis du sie löschst. Ältere Aufnahmen werden automatisch entfernt.",
       "engineNotice": "Ihre Standardstufe war {from}, die für Telefonanrufe nicht verfügbar ist. Jetzt ist es {to}, die Anrufpreise bleiben also gleich. Wählen Sie hier Premium, wenn Sie das bevorzugen.",
-      "engineNoticeOk": "Verstanden"
+      "engineNoticeOk": "Verstanden",
+      "aiSentiment": "KI-Stimmungsanalyse erlauben"
     },
     "detail": {
       "title": "Anrufdetails",
@@ -1187,7 +1188,8 @@
       "costNotExposed": "Der Anbieter hat die Abrechnung dieses Anrufs noch nicht bereitgestellt",
       "costWaiting": "Warten auf die Abrechnung durch den Anbieter"
     },
-    "micBlocked": "Das Mikrofon ist für diese Seite blockiert, die andere Person würde Sie nicht hören. Erlauben Sie es über das Schloss-Symbol in der Adressleiste und rufen Sie erneut an."
+    "micBlocked": "Das Mikrofon ist für diese Seite blockiert, die andere Person würde Sie nicht hören. Erlauben Sie es über das Schloss-Symbol in der Adressleiste und rufen Sie erneut an.",
+    "aiSentiment": "KI-Stimmungsanalyse"
   },
   "live": {
     "nav": "Live Connect",
