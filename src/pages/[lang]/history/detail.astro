@@ -80,6 +80,7 @@ const TRANSLATE_LANGS = ['it', 'en', 'es', 'de', 'fr', 'pt', 'ja', 'zh', 'ar', '
     type AiFeatureState,
   } from '../../../scripts/call-ai';
   import { showsRoomRecording } from '../../../scripts/session-recording';
+  import { lineTime, transcriptMessageKey } from '../../../scripts/transcript-view';
 
   // Coerces before escaping: some fields below come from a loosely-shape-checked array
   // (`isSentimentRow` only guarantees `speakers`/`key_moments` ARE arrays, not that every
@@ -238,14 +239,9 @@ const TRANSLATE_LANGS = ['it', 'en', 'es', 'de', 'fr', 'pt', 'ja', 'zh', 'ar', '
     }
     const doc = res.data;
     void loadAiSections(sessionId, doc.status, aiRequested, t);
-    if (doc.status === 'processing' || doc.status === 'none') {
-      msg.textContent = t(
-        doc.status === 'processing' ? 'transcript.processing' : 'transcript.none',
-      );
-      return;
-    }
-    if (doc.status === 'failed') {
-      msg.textContent = t('transcript.failed');
+    const missing = transcriptMessageKey(doc.status, doc.reason);
+    if (missing) {
+      msg.textContent = t(missing);
       return;
     }
 
@@ -265,8 +261,14 @@ const TRANSLATE_LANGS = ['it', 'en', 'es', 'de', 'fr', 'pt', 'ja', 'zh', 'ar', '
       body.innerHTML = segs
         .map(
           (s) => `<div class="card py-3">
-            <div class="text-xs font-semibold text-brand">${esc(s.speaker_name)}</div>
+            <div class="text-xs font-semibold text-brand">${esc(s.speaker_name)}
+              <span class="font-mono font-normal text-muted">${lineTime(s.start_ms)}</span></div>
             <div class="mt-1">${esc(s.text)}</div>
+            ${
+              s.original_text
+                ? `<div class="mt-1 text-sm text-muted" lang="${esc(s.original_lang)}">${esc(s.original_text)}</div>`
+                : ''
+            }
           </div>`,
         )
         .join('');

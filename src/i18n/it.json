@@ -277,7 +277,8 @@
     "sentimentMoodPositive": "Positivo",
     "sentimentMoodNegative": "Negativo",
     "sentimentMoodNeutral": "Neutro",
-    "sentimentMoodMixed": "Contrastante"
+    "sentimentMoodMixed": "Contrastante",
+    "noSpeech": "La chiamata è terminata senza che venisse rilevato parlato, quindi non c’è una trascrizione."
   },
   "credits": {
     "title": "Crediti e fatturazione",

@@ -397,7 +397,9 @@ const t = useTranslations(lang);
 
     // Offer the conversation only when there is one to offer. A link into an empty
     // transcript reads as a broken page rather than as a call nobody recorded.
-    const captured = call.transcription_status !== 'none' || call.recording_status !== 'none';
+    // `ready` is decided by the server from the words actually stored, so this link and the
+    // page behind it can no longer disagree. Every other state is explained above.
+    const captured = call.transcription_status === 'ready';
     if (captured) {
       $('conversation')?.classList.remove('hidden');
       $('conversation')?.classList.add('grid');

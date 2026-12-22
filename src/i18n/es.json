@@ -277,7 +277,8 @@
     "sentimentMoodPositive": "Positivo",
     "sentimentMoodNegative": "Negativo",
     "sentimentMoodNeutral": "Neutro",
-    "sentimentMoodMixed": "Mixto"
+    "sentimentMoodMixed": "Mixto",
+    "noSpeech": "La llamada terminó sin que se captara voz, por lo que no hay transcripción."
   },
   "credits": {
     "title": "Créditos y facturación",
