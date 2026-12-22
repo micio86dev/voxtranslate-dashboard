@@ -341,6 +341,7 @@ const KNOWN_REASONS = new Set([
   'recording_delete_failed',
   'forward_not_supported',
   'outside_business_hours',
+  'voicemail_needs_notice_only',
   'bad_retention',
   'inbound_unavailable',
   'inbound_price_missing',
