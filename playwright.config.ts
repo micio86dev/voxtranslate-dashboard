@@ -45,5 +45,11 @@ export default defineConfig({
     baseURL: process.env.E2E_BASE || 'http://127.0.0.1:4322',
     // The dashboard has no video; a trace on failure is worth far more than screenshots.
     trace: 'retain-on-failure',
+    // The dialer opens the microphone before it places a call. Chromium's synthetic device
+    // stands in for one, granted, so the specs exercise the real capture path; the spec for a
+    // refused microphone overrides `getUserMedia` itself.
+    launchOptions: {
+      args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
+    },
   },
 });
