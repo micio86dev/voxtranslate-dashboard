@@ -1142,7 +1142,21 @@
       "other": "Plattform & Medien",
       "total": "Gesamt pro Minute"
     },
-    "engineMigrated": "Ihre Standardstufe war Enhanced, die für Telefonanrufe nicht verfügbar ist. Jetzt ist es Standard; ändern Sie sie in den Telefon-Einstellungen, wenn Sie Premium bevorzugen."
+    "engineMigrated": "Ihre Standardstufe war Enhanced, die für Telefonanrufe nicht verfügbar ist. Jetzt ist es Standard; ändern Sie sie in den Telefon-Einstellungen, wenn Sie Premium bevorzugen.",
+    "carrier": {
+      "title": "Anbieterdetails",
+      "provider": "Anbieter",
+      "legs": "Anruf-IDs des Anbieters",
+      "started": "Beginn",
+      "answered": "Angenommen",
+      "ended": "Ende",
+      "hangup": "Auflegegrund",
+      "sip": "SIP-Code",
+      "billed": "Vom Anbieter berechnet",
+      "costNote": "Abrechnung des Anbieters",
+      "costNotExposed": "Der Anbieter hat die Abrechnung dieses Anrufs noch nicht bereitgestellt",
+      "costWaiting": "Warten auf die Abrechnung durch den Anbieter"
+    }
   },
   "live": {
     "nav": "Live Connect",

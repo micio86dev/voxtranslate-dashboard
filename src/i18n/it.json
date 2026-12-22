@@ -1142,7 +1142,21 @@
       "other": "Piattaforma e media",
       "total": "Totale al minuto"
     },
-    "engineMigrated": "Il livello predefinito era Enhanced, non disponibile per le chiamate telefoniche. Ora è Standard; cambialo nelle impostazioni Telefono se preferisci Premium."
+    "engineMigrated": "Il livello predefinito era Enhanced, non disponibile per le chiamate telefoniche. Ora è Standard; cambialo nelle impostazioni Telefono se preferisci Premium.",
+    "carrier": {
+      "title": "Dettagli operatore",
+      "provider": "Operatore",
+      "legs": "ID chiamata operatore",
+      "started": "Avvio",
+      "answered": "Risposta",
+      "ended": "Fine",
+      "hangup": "Causa di chiusura",
+      "sip": "Codice SIP",
+      "billed": "Fatturato dall’operatore",
+      "costNote": "Tariffazione operatore",
+      "costNotExposed": "L’operatore non ha ancora esposto la tariffazione di questa chiamata",
+      "costWaiting": "In attesa che l’operatore tariffi la chiamata"
+    }
   },
   "live": {
     "nav": "Live Connect",

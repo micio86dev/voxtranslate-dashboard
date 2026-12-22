@@ -1142,7 +1142,21 @@
       "other": "Platform & media",
       "total": "Total per minute"
     },
-    "engineMigrated": "Your default tier was Enhanced, which is not available for phone calls. It is now Standard; change it in Phone settings if you prefer Premium."
+    "engineMigrated": "Your default tier was Enhanced, which is not available for phone calls. It is now Standard; change it in Phone settings if you prefer Premium.",
+    "carrier": {
+      "title": "Carrier details",
+      "provider": "Carrier",
+      "legs": "Carrier call ids",
+      "started": "Started",
+      "answered": "Answered",
+      "ended": "Ended",
+      "hangup": "Hangup cause",
+      "sip": "SIP code",
+      "billed": "Billed by the carrier",
+      "costNote": "Carrier rating",
+      "costNotExposed": "The carrier has not exposed this call’s rating yet",
+      "costWaiting": "Waiting for the carrier to rate the call"
+    }
   },
   "live": {
     "nav": "Live Connect",

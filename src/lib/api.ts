@@ -1244,6 +1244,10 @@ export interface VoipCallDetail extends Omit<VoipCallSummary, 'recipient_masked'
     };
   } | null;
   provider_leg_ids?: string[];
+  provider?: string;
+  provider_region?: string | null;
+  billed_sec?: number | null;
+  provider_cost_reason?: string | null;
   /**
    * `'pending'` until the provider rates the leg, then `'final'`.
    *

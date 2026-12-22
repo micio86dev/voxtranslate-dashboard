@@ -1142,7 +1142,21 @@
       "other": "Plataforma y medios",
       "total": "Total por minuto"
     },
-    "engineMigrated": "Tu nivel predeterminado era Enhanced, que no está disponible para llamadas telefónicas. Ahora es Standard; cámbialo en los ajustes de Teléfono si prefieres Premium."
+    "engineMigrated": "Tu nivel predeterminado era Enhanced, que no está disponible para llamadas telefónicas. Ahora es Standard; cámbialo en los ajustes de Teléfono si prefieres Premium.",
+    "carrier": {
+      "title": "Detalles del operador",
+      "provider": "Operador",
+      "legs": "ID de llamada del operador",
+      "started": "Inicio",
+      "answered": "Respuesta",
+      "ended": "Fin",
+      "hangup": "Causa de colgado",
+      "sip": "Código SIP",
+      "billed": "Facturado por el operador",
+      "costNote": "Tarificación del operador",
+      "costNotExposed": "El operador aún no ha expuesto la tarificación de esta llamada",
+      "costWaiting": "Esperando a que el operador tarifique la llamada"
+    }
   },
   "live": {
     "nav": "Live Connect",
